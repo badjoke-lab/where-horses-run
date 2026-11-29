@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs'
+      - 'scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs'
       - '.github/workflows/calendar-denmark-fyens-trav-staging.yml'
   workflow_dispatch:
 permissions:
@@ -23,3 +24,7 @@ jobs:
           node scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs --as-of=2026-11-29 --days=30 --output=.calendar-staging/denmark-fyens-full.json
           node scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs --as-of=2026-12-04 --days=3 --output=.calendar-staging/denmark-fyens-near.json
           node -e "const a=require('./.calendar-staging/denmark-fyens-full.json'),b=require('./.calendar-staging/denmark-fyens-near.json');if(a.records.length!==2||b.records.length!==1||a.public_writes||b.public_writes)process.exit(1)"
+          node --check scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs
+          node scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs --as-of=2026-11-29 --days=30 --output=.calendar-staging/denmark-fyens-reviewed-full.json
+          node scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs --as-of=2026-12-04 --days=3 --output=.calendar-staging/denmark-fyens-reviewed-near.json
+          node -e "const a=require('./.calendar-staging/denmark-fyens-reviewed-full.json'),b=require('./.calendar-staging/denmark-fyens-reviewed-near.json');if(a.records.length!==2||b.records.length!==1||a.records.some(r=>!r.meeting_id||r.capability_rank!=='C'||r.acquisition_completion.disposition!=='implementation_gap'))process.exit(1)"
