@@ -80,6 +80,16 @@ jobs:
           node scripts/check-calendar-non-running-evidence-registry.mjs
           node scripts/check-calendar-unified-audit-coverage.mjs
 
+      - name: Retain normalized Thailand smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thailand-rbsc-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .calendar-thailand/thailand.json
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
+
   refresh:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
