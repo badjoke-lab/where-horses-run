@@ -10,6 +10,8 @@ import {classifyAcquisitionCompletion} from './acquisition-completion.mjs';
 export const SOURCE='https://www.fvb-odense.dk/kalender/';
 export const CROSSCHECK='https://www.danskhv.dk/media/cxndkwo2/travkalender-december-2026-endelig.pdf';
 export const VENUE='Fyens Væddeløbsbane';
+export const RACECOURSE_ID='denmark--fyens-vaeddeloebsbane';
+export const AUTHORITY_ID='fyens-vaeddeloebsbane';
 export const OBSERVATIONS=Object.freeze(['2026-12-04','2026-12-12']);
 export const REVIEW_DATE='2026-11-29';
 export const TIMEZONE='Europe/Copenhagen';
@@ -30,7 +32,7 @@ export function buildIntake({asOf,days=30,observations=OBSERVATIONS}){
   const until=end.toISOString().slice(0,10);
   const records=observations.filter(d=>d>=asOf&&d<until).sort().map(d=>{
     const row={country_id:'denmark',racing_code:'harness',physical_venue_name:VENUE,
-      racecourse_id:null,date:d,timezone:TIMEZONE,
+      racecourse_id:RACECOURSE_ID,authority_id:AUTHORITY_ID,date:d,timezone:TIMEZONE,
       first_race_time_local:null,last_race_time_local:null,timetable_rows:[],
       source:{official_url:SOURCE,crosscheck_url:CROSSCHECK,checked_date:REVIEW_DATE,
         extraction_method:'bounded_editorial_review_no_network'},
@@ -45,14 +47,22 @@ export function buildIntake({asOf,days=30,observations=OBSERVATIONS}){
     country_id:'denmark',source_access:'reviewed_no_network',
     rights_status:'REVIEW_REQUIRED',rights_review_scope:'One venue, two bare dates only; no recurring source fetch; terms applicability not resolved',
     raw_body_retained:false,production_routing:false,canonical_writes:false,public_writes:false,
-    blockers:['canonical_physical_venue_identity','source_method_field_rights_review','higher_detail_route_review','stream_scope_review'],
+    blockers:['source_method_field_rights_review','higher_detail_route_review','stream_scope_review'],
     window:{start_date:asOf,end_date_exclusive:until,days,coverage_claim:'two dated venue observations only; absence is not non-running evidence'},
     records};
 }
 function selfTest(){
   const out=buildIntake({asOf:'2026-11-29'});
   assert.deepEqual(out.records.map(r=>r.date),OBSERVATIONS);
-  assert(out.records.every(r=>r.capability_rank==='C'&&r.racecourse_id===null&&r.first_race_time_local===null&&r.last_race_time_local===null&&r.timetable_rows.length===0&&r.acquisition_completion.disposition==='implementation_gap'));
+  assert(out.records.every(r=>r.capability_rank==='C'&&r.racecourse_id===RACECOURSE_ID&&r.first_race_time_local===null&&r.last_race_time_local===null&&r.timetable_rows.length===0&&r.acquisition_completion.disposition==='implementation_gap'));
+  const venues=JSON.parse(fs.readFileSync('data/static/racecourses.json','utf8'));
+  const venue=venues.filter(v=>v.id===RACECOURSE_ID);
+  assert.equal(venue.length,1);
+  assert.equal(venue[0].country_id,'denmark');
+  assert.equal(venue[0].status,'active');
+  assert(venue[0].racing_types.includes('harness-racing'));
+  const inventory=JSON.parse(fs.readFileSync('data/static/authority-source-inventory.json','utf8'));
+  assert.equal(inventory.records.filter(r=>r.authority_id===AUTHORITY_ID&&r.official_source_id==='fyens-venue-calendar').length,1);
   assert.equal(out.production_routing,false);
   assert.equal(out.canonical_writes,false);
   assert.equal(out.public_writes,false);
