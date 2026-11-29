@@ -232,7 +232,11 @@ assert.equal(executionPaths.split('node scripts/timetable/run-denmark-klampenbor
 assert.equal(executionPaths.split('--artifact=.calendar-unified/denmark.json').length - 1, 4, 'Denmark artifact must pass exclusion and apply layers in both execution paths');
 assert.equal(executionPaths.split('--authority-id=klampenborg-galopbane').length - 1, 2, 'Denmark Klampenborg observations must be applied in both execution paths');
 assert.equal(executionPaths.split('--racing-system-id=denmark-klampenborg-system').length - 1, 2, 'Denmark apply path must bind its canonical racing system in both execution paths');
-assert.equal(executionPaths.split('--timezone=Europe/Copenhagen').length - 1, 2, 'Denmark apply path must bind Europe/Copenhagen in both execution paths');
+assert.equal(executionPaths.split('node scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs').length - 1, 2, 'Fyens must be collected in both normal and latest-main rebuild paths');
+assert.equal(executionPaths.split('--artifact=.calendar-unified/denmark-fyens-trav.json').length - 1, 4, 'Fyens artifact must pass exclusion and apply layers in both execution paths');
+assert.equal(executionPaths.split('--authority-id=fyens-vaeddeloebsbane').length - 1, 2, 'Fyens observations must be applied in both execution paths');
+assert.equal(executionPaths.split('--racing-system-id=denmark-fyens-trav-system').length - 1, 2, 'Fyens apply path must bind its canonical racing system in both execution paths');
+assert.equal(executionPaths.split('--timezone=Europe/Copenhagen').length - 1, 4, 'Both Denmark systems must bind Europe/Copenhagen in both execution paths');
 assert.equal(executionPaths.split('node scripts/timetable/run-dominican-hvc-official-window.mjs').length - 1, 2, 'Dominican HVC must be collected in both normal and latest-main rebuild paths');
 assert.equal(executionPaths.split('--artifact=.calendar-unified/dominican-hvc.json').length - 1, 4, 'Dominican HVC artifact must pass exclusion and apply layers in both execution paths');
 assert.equal(executionPaths.split('--authority-id=hipodromo-v-centenario').length - 1, 2, 'Dominican HVC observations must be applied in both execution paths');
