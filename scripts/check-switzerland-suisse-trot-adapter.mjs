@@ -9,6 +9,16 @@ assert.equal(rows[2].racecourse_id,'switzerland--iena-avenches');
 const rec=buildSuisseTrotRecord(rows[0],{checkedAt:'2026-10-01T00:00:00Z'});
 assert.equal(rec.capability_rank,'C');assert.equal(rec.first_race_time_local,null);
 
+// Both official lists explicitly empty, with their annual calendar reference.
+const empty='<h1>CALENDRIER 2026</h1><h2>Prochaines courses</h2><p>Pas d’événement actuellement programmé.</p><h2>Calendrier complet</h2><a>CALENDRIER 2026 - update 09.06.2026</a><p>Pas d’événement actuellement programmé.</p>';
+assert.deepEqual(parseSuisseTrotCalendarHtml(empty),[]);
+assert.throws(()=>parseSuisseTrotCalendarHtml('<h1>CALENDRIER 2026</h1>'),/meeting rows missing/);
+assert.throws(()=>parseSuisseTrotCalendarHtml(empty.replace('Prochaines courses','Autres informations')),/meeting rows missing/);
+assert.throws(()=>parseSuisseTrotCalendarHtml(empty+'<h4>UNKNOWN – 6 DECEMBRE 2026</h4>'),/meeting rows missing/);
+assert.throws(()=>parseSuisseTrotCalendarHtml(empty+'<p>Afficher plus</p>'),/meeting rows missing/);
+assert.throws(()=>parseSuisseTrotCalendarHtml(empty.replace('update 09.06.2026','')),/meeting rows missing/);
+assert.equal(parseSuisseTrotCalendarHtml(html+'<p>Pas d’événement actuellement programmé.</p>').length,4);
+
 if(process.env.GITHUB_EVENT_NAME==='pull_request'){
   const output='.swiss-trot-live-'+process.pid+'.json';
   try{

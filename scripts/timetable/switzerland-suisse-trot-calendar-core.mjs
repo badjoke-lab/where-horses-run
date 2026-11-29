@@ -43,7 +43,22 @@ export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={})
     });
   }
   const out=[...new Map(rows.map(r=>[r.date+'|'+r.racecourse_id,r])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
-  if(!out.length) throw new Error('Suisse Trot meeting rows missing');
+  if(!out.length){
+    // The live lists can explicitly be empty between seasons. The generic
+    // empty-state text is also present on non-empty pages: require both
+    // calendar sections and reject any candidate meeting date or row.
+    const normalized=norm(text).replace(/[’‘]/g,"'");
+    const upcoming=normalized.indexOf('prochaines courses');
+    const complete=normalized.indexOf('calendrier complet',upcoming+1);
+    const notice=/pas d[' ]evenement actuellement programme/;
+    const hasAnnual=/calendrier\s+2026\s*-\s*update\s+\d{2}\.\d{2}\.\d{4}/.test(normalized);
+    const noDatedText=!/\b\d{1,2}\s+(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+20\d{2}\b/.test(normalized);
+    const noMore=/afficher plus|load more/i.test(normalized)===false;
+    if(upcoming>=0&&complete>upcoming&&hasAnnual&&noDatedText&&noMore
+      &&notice.test(normalized.slice(upcoming,complete))&&notice.test(normalized.slice(complete))
+      &&[...text.matchAll(rx)].length===0) return [];
+    throw new Error('Suisse Trot meeting rows missing');
+  }
   return out;
 }
 
