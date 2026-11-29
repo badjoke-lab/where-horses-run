@@ -105,6 +105,9 @@ refresh_non_japan_on_main() {
   node scripts/timetable/run-denmark-klampenborg-official-window.mjs \
     --days="${DAYS}" \
     --output=.calendar-unified/denmark.json
+  node scripts/timetable/run-denmark-fyens-trav-reviewed-window.mjs \
+    --days="${DAYS}" \
+    --output=.calendar-unified/denmark-fyens-trav.json
   node scripts/timetable/run-hungary-kincsem-galopp-official-window.mjs \
     --days="${DAYS}" \
     --output=.calendar-unified/hungary.json
@@ -258,6 +261,7 @@ refresh_non_japan_on_main() {
   --artifact=.calendar-unified/jamaica.json \
   --artifact=.calendar-unified/czech.json \
   --artifact=.calendar-unified/denmark.json \
+  --artifact=.calendar-unified/denmark-fyens-trav.json \
   --artifact=.calendar-unified/hungary.json \
   --artifact=.calendar-unified/dominican-hvc.json \
   --artifact=.calendar-unified/norway-dnt.json \
@@ -504,6 +508,12 @@ refresh_non_japan_on_main() {
     --country-id=denmark \
     --authority-id=klampenborg-galopbane \
     --racing-system-id=denmark-klampenborg-system \
+    --timezone=Europe/Copenhagen
+  node scripts/timetable/apply-official-rolling-observations.mjs \
+    --artifact=.calendar-unified/denmark-fyens-trav.json \
+    --country-id=denmark \
+    --authority-id=fyens-vaeddeloebsbane \
+    --racing-system-id=denmark-fyens-trav-system \
     --timezone=Europe/Copenhagen
   node scripts/timetable/apply-official-rolling-observations.mjs \
     --artifact=.calendar-unified/hungary.json \
