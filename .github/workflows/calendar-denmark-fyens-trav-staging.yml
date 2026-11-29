@@ -1,0 +1,25 @@
+name: Calendar Denmark Fyens harness staging
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs'
+      - '.github/workflows/calendar-denmark-fyens-trav-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staged-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate staged intake
+        run: |
+          node --check scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs
+          node scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs --self-test
+          node scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs --as-of=2026-11-29 --days=30 --output=.calendar-staging/denmark-fyens-full.json
+          node scripts/timetable/run-denmark-fyens-trav-staged-intake.mjs --as-of=2026-12-04 --days=3 --output=.calendar-staging/denmark-fyens-near.json
+          node -e "const a=require('./.calendar-staging/denmark-fyens-full.json'),b=require('./.calendar-staging/denmark-fyens-near.json');if(a.records.length!==2||b.records.length!==1||a.public_writes||b.public_writes)process.exit(1)"
