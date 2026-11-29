@@ -38,7 +38,7 @@ const pad=v=>String(Number(v)).padStart(2,'0');
 export function isRbscIncompleteResponse(html){
   if(typeof html!=='string'||!html.trim()) return true;
   const text=visibleText(html);
-  return text.length<80&&!/\\bUPCOMING\\s+RACE\\s+DAYS\\b|\\bRACING\\s+CALENDAR\\s+20\\d{2}\\b/i.test(text);
+  return text.length<80&&!/\bUPCOMING\s+RACE\s+DAYS\b|\bRACING\s+CALENDAR\s+20\d{2}\b/i.test(text);
 }
 
 export function parseRbscRacingCalendarPage(html,{sourceUrl=THAILAND_SOURCE_URL}={}){
