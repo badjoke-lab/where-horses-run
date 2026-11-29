@@ -2089,6 +2089,31 @@
       "supports_rank_upgrade_retry": false,
       "pending_fields": [],
       "operator_notes": "Only independently announced 2026-11-21 National Day scheduled meeting at physical Al Rahba track. One ONA-origin manually reviewed bare fact pair, no source automation. Not full Oman season, other venues, times, racecards or LIVE. Source-specific E2 conditional use."
+    },
+    {
+      "system_id": "denmark-fyens-trav-system",
+      "country_id": "denmark",
+      "authority_id": "fyens-vaeddeloebsbane",
+      "profile_status": "active",
+      "primary_runner": "github_actions",
+      "fallback_runner": null,
+      "schedule_source_id": "fyens-venue-calendar",
+      "detail_source_id": "fyens-venue-calendar",
+      "schedule_adapter_id": "denmark-fyens-trav-reviewed-window-v1",
+      "detail_adapter_id": "denmark-fyens-trav-reviewed-window-v1",
+      "technical_capability_rank": "C",
+      "collection_target_rank": "best_available",
+      "public_ceiling": "C",
+      "supported_observation_ranks": [
+        "C"
+      ],
+      "supports_date_window": true,
+      "supports_cross_month_window": true,
+      "supports_selected_meetings": false,
+      "supports_source_visible_horizon": false,
+      "supports_rank_upgrade_retry": false,
+      "pending_fields": [],
+      "operator_notes": "Limited reviewed import of two December 2026 date/venue facts; no live external requests; no season-wide coverage or current higher-detail source claim. New dates and source methods require review."
     }
   ]
 }
