@@ -66,7 +66,7 @@ jobs:
             let parsed=0,parseError=null;
             try { parsed=parseRbscRacingCalendarPage(html).length; } catch(e) { parseError=String(e?.message??e); }
             console.log(JSON.stringify({http:response.status,final_url:response.url,content_type:response.headers.get('content-type'),html_chars:html.length,visible_chars:text.length,parsed_dates:parsed,parse_error:parseError,
-              markers:{upcoming_raw:/UPCOMING/i.test(html),upcoming_visible:/\\bUPCOMING\\b/i.test(text),race_days_visible:/\\bRACE\\s+DAYS\\b/i.test(text),upcoming_race_days_visible:/\\bUPCOMING\\s+RACE\\s+DAYS\\b/i.test(text),racing_calendar_2026:/RACING\\s+CALENDAR\\s+2026/i.test(text),feature_races:/FEATURE\\s+RACES/i.test(text),month_year:/\\b(?:NOVEMBER|DECEMBER|JANUARY|FEBRUARY)\\s+20\\d{2}\\b/i.test(text),challenge:/cloudflare|attention required|enable javascript|access denied/i.test(text)}}));
+              markers:{upcoming_raw:/UPCOMING/i.test(html),upcoming_visible:/\bUPCOMING\b/i.test(text),race_days_visible:/\bRACE\s+DAYS\b/i.test(text),upcoming_race_days_visible:/\bUPCOMING\s+RACE\s+DAYS\b/i.test(text),racing_calendar_2026:/RACING\s+CALENDAR\s+2026/i.test(text),feature_races:/FEATURE\s+RACES/i.test(text),month_year:/\b(?:NOVEMBER|DECEMBER|JANUARY|FEBRUARY)\s+20\d{2}\b/i.test(text),challenge:/cloudflare|attention required|enable javascript|access denied/i.test(text)}}));
           } catch(error) { console.log(JSON.stringify({source_probe_error:String(error?.message??error)})); }
           NODE
       - name: Exercise Thailand production path
@@ -79,6 +79,16 @@ jobs:
           node scripts/check-calendar-public-map-parity.mjs
           node scripts/check-calendar-non-running-evidence-registry.mjs
           node scripts/check-calendar-unified-audit-coverage.mjs
+
+      - name: Retain normalized Thailand smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thailand-rbsc-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .calendar-thailand/thailand.json
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
 
   refresh:
     if: github.event_name != 'pull_request'
@@ -126,3 +136,13 @@ jobs:
           }
           source scripts/timetable/persist-country-on-main.sh
           persist_country_on_main 'Thailand' '${{ steps.scope.outputs.scope }}' recollect_on_main
+
+      - name: Retain normalized Thailand acquisition diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thailand-rbsc-refresh-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .calendar-thailand/thailand.json
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
