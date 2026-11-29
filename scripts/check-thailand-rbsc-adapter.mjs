@@ -27,6 +27,9 @@ assert.throws(()=>parseRbscRacingCalendarPage('<h2>UPCOMING RACE DAYS</h2><p>25 
 assert.throws(()=>parseRbscRacingCalendarPage('<h2>UPCOMING RACE DAYS</h2><p>no dates</p><h2>FEATURE RACES</h2>'),/month\/year sections missing/);
 
 assert.ok(isRbscIncompleteResponse('<html><body><main>Please try again later.</main></body></html>'));
+assert.equal(isRbscIncompleteResponse('<h2>UPCOMING RACE DAYS</h2>'),false);
+assert.equal(isRbscIncompleteResponse('<h2>RACING CALENDAR 2026</h2>'),false);
+assert.throws(()=>parseRbscRacingCalendarPage('<h2>UPCOMING RACE DAYS</h2>'),/boundary missing/);
 assert.equal(isRbscIncompleteResponse(html),false);
 assert.equal(isRbscIncompleteResponse(upcomingHtml),false);
 
