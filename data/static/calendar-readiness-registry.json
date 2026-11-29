@@ -6844,7 +6844,54 @@
         "Source disappearance does not mean cancellation."
       ],
       "notes": "Oman Horse Racing Club's 2026/27 National Day announcement carried by ONA/Al Watan; human-reviewed one-date date/venue source. Original RHRC recurring source remains blocked."
+    },
+    {
+      "readiness_id": "denmark--denmark-fyens-trav-system--fyens-venue-calendar",
+      "country_id": "denmark",
+      "country_tracker_delivery_no": "19",
+      "system_id": "denmark-fyens-trav-system",
+      "system_name_en": "Fyens harness racing (reviewed date intake)",
+      "authority_source_key": "denmark/fyens-vaeddeloebsbane/fyens-venue-calendar",
+      "racecourse_ids": [
+        "denmark--fyens-vaeddeloebsbane"
+      ],
+      "coverage_scope": "single_racecourse",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "html",
+      "access_mode": "direct",
+      "automation_mode": "manual_confirmation",
+      "refresh_classes": [
+        "manual",
+        "near_meeting"
+      ],
+      "readiness": "prototype_ready",
+      "implementation_status": "candidate_active",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "partial",
+      "checked_date": "2026-11-29",
+      "evidence_reviewed_at": "2026-11-29",
+      "revalidation_trigger": "New individual official dated notice or explicit correction; do not infer future dates or cancellation from absence.",
+      "blocked_reason": null,
+      "source_test_ref": "docs/timetable-source-tests/19-denmark/fyens-trav-december-2026-reviewed-source.json",
+      "limitations": [
+        "Two reviewed December 2026 dates only.",
+        "No recurring network acquisition, no race times, no national coverage claim.",
+        "Higher detail acquisition remains an implementation gap."
+      ],
+      "notes": "Candidate profile for two individually reviewed venue facts, subject to review before production promotion."
     }
   ],
-  "last_updated": "2026-11-21"
+  "last_updated": "2026-11-29"
 }
