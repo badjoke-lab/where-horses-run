@@ -118,6 +118,18 @@ assert.deepEqual(wyndham2026.records.map(row=>[
   ['2026-11-15','young-quinn-raceway','12:00'],
 ]);
 
+// HRNZ final calendar explicitly names Orari; the date-specific tentative
+// programme corroborates the physical venue (2026-12-20).
+const explicitDecember=parseHrnzFinalCalendarItems([
+  {page:1,page_width:pageWidth,str:'20-Dec',x:474.36,y:763.8},
+  {page:1,page_width:pageWidth,str:'Geraldine TC@Orari(x10) 1:30pm',x:350.64,y:726.72},
+  {page:2,page_width:pageWidth,str:'21-Dec',x:474.36,y:763.8},
+  {page:2,page_width:pageWidth,str:'Auckland TC@Unknown Venue(x9) 5:00pm',x:350.64,y:726.72},
+],{seasonStartYear:2026,sourceUrl:HRNZ_FINAL_CALENDAR_URL});
+assert.deepEqual(explicitDecember.records.map(r=>[r.date,r.racecourse_id,r.first_race_time_local]),[['2026-12-20','orari-racecourse','13:30']]);
+assert.equal(explicitDecember.unknown_venues.length,1);
+assert.equal(explicitDecember.unknown_venues[0].date,'2026-12-21');
+
 const checkedAt='2026-09-23T00:00:00Z';
 const fixture=buildNztrFixtureRecord(schedule[0],{checkedAt,programmeUrl:landing.programme_url});
 assert.equal(fixture.capability_rank,'C');

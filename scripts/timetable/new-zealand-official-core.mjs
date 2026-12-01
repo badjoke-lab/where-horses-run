@@ -233,6 +233,7 @@ const HRNZ_FALLBACK_DATE_VENUES = Object.freeze({
 const HRNZ_EXPLICIT_VENUES = Object.freeze({
   'ascot-park':'Ascot Park Raceway',
   'timaru':'Phar Lap Raceway',
+  'orari':'Orari',
   'gore':'Gore Raceway',
   'methven':'Mt Harding Racecourse',
   'cambridge':'Cambridge Raceway',
@@ -251,7 +252,8 @@ function hrnzCalendarIsoDate(token,seasonStartYear){
 function hrnzFallbackVenue(clubLabel,date,explicitVenue){
   if(explicitVenue){
     const explicit=HRNZ_EXPLICIT_VENUES[slugify(explicitVenue)];
-    if(explicit) return explicit;
+    // Never substitute a club's usual course for an unrecognized explicit venue.
+    return explicit ?? null;
   }
   const clubKey=slugify(clubLabel).replace(/-p$/,'');
   return HRNZ_FALLBACK_DATE_VENUES[`${date}/${clubKey}`] ?? HRNZ_FALLBACK_CLUB_VENUES[clubKey] ?? null;
