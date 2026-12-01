@@ -90,4 +90,10 @@ assert.deepEqual(validateCalendarAuthorityMetadataV1({
   evidence_support: record.evidence_support,
 }), []);
 
+// The 2027 approval was published in the 2026 normative index.
+const combinedIndex=indexHtml+'<a href="/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/25514">Decreto D.G. n. 634258 del 17/11/2026 di approvazione del calendario tecnico delle corse ippiche per l\'anno 2027, privo di montepremi e stanziamenti</a>';
+assert.match(parseItalyMasafLatestCalendarPageUrl(combinedIndex,{year:2027}).url,/25514$/);
+assert.throws(()=>parseItalyMasafLatestCalendarPageUrl(indexHtml,{year:2027}),/2027 calendar page not discovered/);
+assert.throws(()=>parseItalyMasafCalendarAttachmentUrl(pageHtml,{baseUrl:latest.url,year:2027}),/2027 calendar attachment not discovered/);
+
 console.log('ITALY_MASAF_ADAPTER: pass');
