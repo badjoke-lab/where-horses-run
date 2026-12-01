@@ -58,4 +58,15 @@ assert.equal(mannheim.capability_rank,'C');
 assert.equal(mannheim.acquisition_completion.disposition,'pending_publication');
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:dresden.acquisition_attempt,acquisition_completion:dresden.acquisition_completion,evidence_support:dresden.evidence_support}),[]);
 
+assert.throws(()=>parseGermanyAnnualCalendarText(pdfText,{year:2027}),/year mismatch/);
+assert.throws(()=>parseGermanyAnnualCalendarText('RENNTERMINE 2026\nRENNTERMINE 2027\n01.01. Dortmund',{year:2027}),/year mismatch/);
+assert.equal(parseGermanyAnnualCalendarText('RENNTERMINE 2027\n01.01. Dortmund',{year:2027,sourceUrl:'https://example.test/2027.pdf'}).records[0].date,'2027-01-01');
+
+// A year-aware calendar HTML fallback must preserve the explicit source year.
+const nextYearHtml=html.replaceAll('26.09.26','02.01.27').replaceAll('27.09.26','03.01.27');
+const nextYear=parseGermanyCalendarHtml(nextYearHtml);
+assert.equal(nextYear.parse_failures.length,0);
+assert.deepEqual([...new Set(nextYear.race_rows.map(row=>row.date))],['2027-01-02','2027-01-03']);
+assert.throws(()=>parseGermanyAnnualCalendarText('01.01. Dortmund',{year:2027}),/year mismatch/);
+
 console.log('GERMANY_DEUTSCHER_GALOPP_ADAPTER: pass');

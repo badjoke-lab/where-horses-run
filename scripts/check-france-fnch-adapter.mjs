@@ -8,6 +8,7 @@ import {
   buildFnchMixedMeetingRecord,
   buildFnchProgrammeRecord,
   parseFnchProgrammeText,
+  parseFnchSplitHeaderItems,
   parseFnchRegionalProgrammePage,
   resolveFranceRacecourseId,
 } from './timetable/france-fnch-core.mjs';
@@ -139,6 +140,14 @@ assert.deepEqual(parseFnchProgrammeText(laTesteProgramme),[
   {label:'Race 2',post_time_local:'12:23'},
   {label:'Race 3',post_time_local:'12:55'},
 ]);
+// Synthetic split headers mirror the two-line structure; no live times are hardcoded.
+assert.deepEqual(parseFnchProgrammeText('1e Course\nOpérations: 10h00 - Départ: 10h25\n2e Course\nOpérations: 10h30 - Départ: 10h55'),[
+  {label:'Race 1',post_time_local:'10:25'},{label:'Race 2',post_time_local:'10:55'}
+]);
+const splitItems=[{x:30,y:100,value:'1'},{x:38,y:100,value:'e'},{x:45,y:100,value:'Course'},{x:98,y:91,value:'Départ'},{x:122,y:91,value:':'},{x:128,y:91,value:'10 h 25'},
+{x:30,y:60,value:'2'},{x:38,y:60,value:'e'},{x:45,y:60,value:'Course'},{x:98,y:51,value:'Départ'},{x:122,y:51,value:'10h55'}];
+assert.deepEqual(parseFnchSplitHeaderItems([splitItems]),[{label:'Race 1',post_time_local:'10:25'},{label:'Race 2',post_time_local:'10:55'}]);
+assert.deepEqual(parseFnchSplitHeaderItems([splitItems.slice(0,-1)]),[],'missing departure time must not be guessed');
 const checkedAt='2026-09-22T10:00:00Z';
 const pending=buildFnchFixtureRecord(galop,{checkedAt});
 assert.equal(pending.capability_rank,'C');
@@ -155,7 +164,8 @@ assert.equal(detailed.acquisition_completion.disposition,'complete_current_best_
 assert.equal(detailed.acquisition_completion.higher_rank_open,false);
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:detailed.acquisition_attempt,acquisition_completion:detailed.acquisition_completion,evidence_support:detailed.evidence_support}),[]);
 
-if(process.env.GITHUB_ACTIONS==='true'){
+// Live source failures must remain visible without preventing unrelated collectors from running.
+if(process.env.GITHUB_ACTIONS==='true' && process.env.WHR_FNCH_LIVE_PROBE!=='0'){
   const galopOutput='.france-galop-live-'+process.pid+'.json';
   const letrotOutput='.france-letrot-live-'+process.pid+'.json';
   try{

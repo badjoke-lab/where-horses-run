@@ -82,32 +82,32 @@ export function resolveItalyRacecourse(code) {
   return { venue_code: normalized, racecourse_id: row[0], venue_label: row[1] };
 }
 
-export function parseItalyMasafLatestCalendarPageUrl(html, { baseUrl = ITALY_NORMATIVE_INDEX_URL } = {}) {
+export function parseItalyMasafLatestCalendarPageUrl(html, { baseUrl = ITALY_NORMATIVE_INDEX_URL, year = 2026 } = {}) {
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new Error('Invalid MASAF calendar year');
   const candidates = [];
+  const target = new RegExp("calendario (?:tecnico |nazionale )?(?:delle )?corse ippiche.*?(?:anno\\s+)" + year + "\\b", 'i');
   for (const match of String(html ?? '').matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const text = visibleText(match[2]);
-    if (!/modifica del calendario delle corse ippiche per l['’]anno 2026/i.test(text)) continue;
-    const date = text.match(/(\d{2})\/(\d{2})\/(2026)/);
+    if (!target.test(text) || !/modifica|approvazione/i.test(text)) continue;
+    const date = text.match(/(\d{2})\/(\d{2})\/(20\d{2})/);
     if (!date) continue;
-    candidates.push({
-      iso: `${date[3]}-${date[2]}-${date[1]}`,
-      url: absoluteMasafUrl(match[1], baseUrl),
-    });
+    candidates.push({iso: date[3]+'-'+date[2]+'-'+date[1], url:absoluteMasafUrl(match[1],baseUrl)});
   }
-  candidates.sort((a, b) => b.iso.localeCompare(a.iso));
-  if (!candidates.length) throw new Error('MASAF 2026 calendar amendment page not discovered');
+  candidates.sort((a,b)=>b.iso.localeCompare(a.iso));
+  if (!candidates.length) throw new Error('MASAF '+year+' calendar page not discovered');
   return candidates[0];
 }
 
-export function parseItalyMasafCalendarAttachmentUrl(html, { baseUrl } = {}) {
+export function parseItalyMasafCalendarAttachmentUrl(html, { baseUrl, year = 2026 } = {}) {
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new Error('Invalid MASAF calendar year');
+  const target = new RegExp('Calendario (?:tecnico |nazionale )?(?:delle )?corse ippiche.*\\b'+year+'\\b','i');
   const candidates = [];
   for (const match of String(html ?? '').matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const text = visibleText(match[2]);
-    if (!/ALLEGATO\s*(?:n\.?\s*)?1\b/i.test(text)) continue;
-    if (!/Calendario (?:nazionale delle )?corse ippiche.*2026/i.test(text)) continue;
-    candidates.push(absoluteMasafUrl(match[1], baseUrl));
+    if (!/ALLEGATO\s*(?:n\.?\s*)?1\b/i.test(text) || !target.test(text)) continue;
+    candidates.push(absoluteMasafUrl(match[1],baseUrl));
   }
-  if (!candidates.length) throw new Error('MASAF calendar attachment not discovered');
+  if (!candidates.length) throw new Error('MASAF '+year+' calendar attachment not discovered');
   return candidates[0];
 }
 
@@ -313,7 +313,7 @@ export function buildItalyMasafMeetingRecord(row, { checkedAt } = {}) {
     route_id: 'masaf-national-calendar-pdf',
     confidence: 'high',
     review_status: 'needs_review',
-    notes: `Official MASAF 2026 national calendar observation; venue code ${row.venue_code}; source race-day code ${row.race_code}; discipline ${row.discipline}. This source establishes date and physical racecourse only; first-race and per-race post times are not inferred.`,
+    notes: `Official MASAF ${row.date.slice(0,4)} national calendar observation; venue code ${row.venue_code}; source race-day code ${row.race_code}; discipline ${row.discipline}. This source establishes date and physical racecourse only; first-race and per-race post times are not inferred.`,
     detail_observation: {
       status: 'not_applicable',
       evaluated_capability_rank: 'C',

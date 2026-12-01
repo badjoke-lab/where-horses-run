@@ -93,7 +93,9 @@ function venueAtStart(text) {
 
 export function parseGermanyAnnualCalendarText(text, { year = 2026, sourceUrl = GERMANY_ANNUAL_PDF_URL } = {}) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Germany annual calendar text must be non-empty');
-  if (!/RENNTERMINE\s+2026/i.test(text)) throw new Error('Deutscher Galopp annual calendar fingerprint missing');
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new Error('Invalid Deutscher Galopp fixture year');
+  const sourceYears = [...new Set([...text.matchAll(/RENNT?TERMINE\s+(20\d{2})\b/gi)].map(match => Number(match[1])))];
+  if (sourceYears.length !== 1 || sourceYears[0] !== year) throw new Error('Deutscher Galopp annual calendar fingerprint/year mismatch');
 
   const records = [];
   const unknown_lines = [];

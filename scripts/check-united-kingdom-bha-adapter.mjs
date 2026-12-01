@@ -79,4 +79,11 @@ assert.deepEqual(validateCalendarAuthorityMetadataV1({
   evidence_support:record.evidence_support,
 }),[]);
 
+// Year-specific fixture discovery must never select a different year's list.
+assert.match(parseBhaFullYearPage(landing,{year:2027}),/2027_Fixture_List\.pdf$/);
+assert.equal(parseBhaFullYearPage(landing,{year:2028}),null);
+const decRows=parseBhaFixturePdfItems([{page:1,x:30,y:700,str:'31-Dec'},{page:1,x:250,y:700,str:'KEMPTON PARK'}],{year:2026,sourceUrl:BHA_2026_FIXTURE_PDF_URL});
+const janRows=parseBhaFixturePdfItems([{page:1,x:30,y:700,str:'1-Jan'},{page:1,x:250,y:700,str:'NEWCASTLE'}],{year:2027,sourceUrl:parseBhaFullYearPage(landing,{year:2027})});
+assert.deepEqual([...decRows,...janRows].map(row=>row.date),['2026-12-31','2027-01-01']);
+
 console.log('UNITED_KINGDOM_BHA_ADAPTER: pass');
