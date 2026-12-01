@@ -58,4 +58,8 @@ assert.equal(mannheim.capability_rank,'C');
 assert.equal(mannheim.acquisition_completion.disposition,'pending_publication');
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:dresden.acquisition_attempt,acquisition_completion:dresden.acquisition_completion,evidence_support:dresden.evidence_support}),[]);
 
+assert.throws(()=>parseGermanyAnnualCalendarText(pdfText,{year:2027}),/year mismatch/);
+assert.throws(()=>parseGermanyAnnualCalendarText('RENNTERMINE 2026\nRENNTERMINE 2027\n01.01. Dortmund',{year:2027}),/year mismatch/);
+assert.equal(parseGermanyAnnualCalendarText('RENNTERMINE 2027\n01.01. Dortmund',{year:2027,sourceUrl:'https://example.test/2027.pdf'}).records[0].date,'2027-01-01');
+
 console.log('GERMANY_DEUTSCHER_GALOPP_ADAPTER: pass');
