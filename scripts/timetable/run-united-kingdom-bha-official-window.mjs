@@ -136,7 +136,7 @@ for(const year of years){
 rows=[...new Map(rows.map(row=>[row.date+'/'+row.racecourse_id,row])).values()]
   .sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 const fixturePdfUrl=annualSources.find(source=>source.status==='success')?.source_url??null;
-const acquisitionStatus=sourceErrors.length?(sourceErrors.some(error=>error.stage==='fixture_pdf_parse')?'parse_error':'network_error'):'success';
+const acquisitionStatus=sourceErrors.length?(sourceErrors.some(error=>error.stage==='fixture_pdf_parse')?'parser_failure':'network_error'):'success';
 
 const records=rows.map(row=>buildBhaFixtureRecord(row,{checkedAt:generatedAt}));
 const canonicalRows=readCanonicalMeetings(canonicalPath);
