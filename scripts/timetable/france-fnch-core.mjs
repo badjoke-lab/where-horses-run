@@ -238,6 +238,9 @@ export function parseFnchProgrammeText(text) {
     .replace(/[\u2010\u2011\u2013\u2014]/g, '-');
 
   const patterns = [
+    // Cagnes obstacle programmes print the race heading and operation/departure
+    // times on separate lines. Only the explicitly labelled departure is used.
+    /(?:^|\n)\s*(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course[ \t]*\n[ \t]*operations[ \t]*:?[ \t]*\d{1,2}[ \t]*h\.?[ \t]*\d{2}[ \t]*[-:]?[ \t]*(?:\n[ \t]*)?de\s*part[ \t]*:?[ \t]*(\d{1,2})[ \t]*h\.?[ \t]*(\d{2})\b/gi,
     /(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course\s*[-:]*\s*de\s*part\s*:\s*(\d{1,2})\s*h\.?\s*(\d{2})/gi,
     /(?:^|\n)\s*(\d{1,2})\s*(?:\n+\s*|\s{2,})(\d{1,2})\s*h\s*(\d{2})\b/gi,
     // Current FNCH PDFs can render compact single-line race-number/time headers,
@@ -267,6 +270,37 @@ export function parseFnchProgrammeText(text) {
   if (rows.some((row, index) => row.number !== index + 1)) return [];
   if (rows.some((row, index) => index > 0 && row.post_time_local <= rows[index - 1].post_time_local)) return [];
   return rows.map(({ number, ...row }) => row);
+}
+
+// Geometry-based fallback for programmes with separate Course and Départ labels.
+// Require a one-to-one association, contiguous race numbering and increasing
+// departure times; never infer a missing number or use the operations time.
+export function parseFnchSplitHeaderItems(pages) {
+  const rows=[];
+  for (const page of pages) {
+    const items=page.filter(item=>item && Number.isFinite(item.x) && Number.isFinite(item.y));
+    const line=(y,minX,maxX)=>items.filter(item=>Math.abs(item.y-y)<=2 && item.x>=minX && item.x<=maxX)
+      .sort((a,b)=>a.x-b.x).map(item=>item.value).join(' ');
+    const headings=items.filter(item=>/^(?:\d{1,2}\s*(?:e|er|re|ere|eme)?\s*)?course$/i.test(normalized(item.value).trim()));
+    const departures=items.filter(item=>/^de\s*part\s*:?$/i.test(normalized(item.value).trim()));
+    for(const heading of headings){
+      const title=normalized(line(heading.y,heading.x-45,heading.x+2)).trim();
+      const number=title.match(/(?:^|\s)(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course$/i);
+      if(!number)continue;
+      const nearby=departures.filter(item=>heading.y-item.y>=3 && heading.y-item.y<=20 && item.x>=heading.x && item.x-heading.x<=150);
+      if(nearby.length!==1)return [];
+      const dep=nearby[0];
+      const labelled=normalized(line(dep.y,dep.x-1,dep.x+100));
+      const time=labelled.match(/^de\s*part\s*:?\s*(\d{1,2})\s*h\.?\s*(\d{2})\b/i);
+      if(!time||Number(time[1])>23||Number(time[2])>59)return [];
+      rows.push({number:Number(number[1]),label:'Race '+Number(number[1]),post_time_local:pad(Number(time[1]))+':'+pad(Number(time[2]))});
+    }
+    // A departure without a matching race heading is not a complete parse.
+    if(headings.length!==departures.length)return [];
+  }
+  rows.sort((a,b)=>a.number-b.number);
+  if(!rows.length||rows.some((row,i)=>row.number!==i+1||(i>0&&row.post_time_local<=rows[i-1].post_time_local)))return [];
+  return rows.map(({number,...row})=>row);
 }
 
 function evidence(url, checkedAt) {
