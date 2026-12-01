@@ -389,6 +389,8 @@ Use a compact footer focused on durable navigation/legal/source information. New
 
 Map failure must not remove ordinary list access, meeting information, racecourse links, date navigation, or reviewed official-source links.
 
+A missing reviewed location is a map-coverage gap, not invalid meeting evidence. Rolling Calendar collection, canonical/public persistence and site builds must continue for otherwise eligible meeting records. Map projection must omit the unreviewed point without inventing coordinates or deleting the meeting. Normal refresh emits the exact missing racecourse IDs, countries and affected meeting counts; an independent strict map-coverage audit remains failing until the gap is repaired. This does not relax meeting validation, reviewed-source publication gates, or location schema/integrity checks.
+
 Runtime map fetching is limited to approved rendering resources plus the generated local reviewed-location projection. Runtime racing-data acquisition remains prohibited.
 
 The UI must never introduce participant, horse, jockey, trainer, odds, result, payout, prediction, betting, complete-racecard, raw-source, embedded-video, or direct-stream data outside the existing explicit public contracts.

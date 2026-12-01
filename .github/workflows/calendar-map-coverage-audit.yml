@@ -1,0 +1,26 @@
+name: Calendar map coverage audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 3 * * *'
+  workflow_run:
+    workflows: ['Calendar unified official refresh', 'Calendar near official refresh']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  map-coverage:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+      - name: Strict reviewed map coverage audit (independent of persistence)
+        run: node scripts/check-calendar-public-map-parity.mjs --strict

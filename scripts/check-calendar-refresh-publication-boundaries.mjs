@@ -1,5 +1,46 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// A newly discovered, identified venue without reviewed coordinates must not
+// prevent unrelated meetings from being saved. Strict map audit remains red.
+{
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'whr-map-gap-'));
+  try {
+    const listPath = path.join(root, 'data/generated/timetable/public/meeting-list.json');
+    const registryPath = path.join(root, 'data/static/racecourse-locations-v1.json');
+    fs.mkdirSync(path.dirname(listPath), { recursive: true });
+    fs.mkdirSync(path.dirname(registryPath), { recursive: true });
+    const list = { schema_version: 'public-timetable-meeting-list-v0', meetings: [
+      { meeting_id: 'known', racecourse_id: 'known-venue', country_id: 'japan' },
+      { meeting_id: 'missing', racecourse_id: 'new-venue', country_id: 'new-zealand' },
+    ] };
+    const known = { id: 'known-venue', location: { latitude: 35, longitude: 139, precision: 'venue', verification_state: 'reviewed', location_last_checked: '2026-12-02' } };
+    const registry = { schema_version: 'racecourse-locations-v1', locations: [known] };
+    fs.writeFileSync(listPath, JSON.stringify(list));
+    fs.writeFileSync(registryPath, JSON.stringify(registry));
+    const script = fileURLToPath(new URL('./check-calendar-public-map-parity.mjs', import.meta.url));
+    const run = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' });
+    const rolling = run();
+    assert.equal(rolling.status, 0, rolling.stderr);
+    assert.match(rolling.stdout, /PUBLIC_CALENDAR_MAP_PARITY: incomplete/);
+    assert.match(rolling.stdout, /new-venue/);
+    assert.match(rolling.stdout, /"meeting_count":1/);
+    assert.equal(run('--strict').status, 1, 'strict map coverage audit must fail');
+    assert.deepEqual(JSON.parse(fs.readFileSync(listPath)), list, 'map audit must not modify meetings');
+    assert.deepEqual(JSON.parse(fs.readFileSync(registryPath)), registry, 'map audit must not invent coordinates');
+    registry.locations.push({ ...known, id: 'new-venue' });
+    fs.writeFileSync(registryPath, JSON.stringify(registry));
+    assert.equal(run('--strict').status, 0, 'complete map coverage passes strict audit');
+    registry.locations.push(known);
+    fs.writeFileSync(registryPath, JSON.stringify(registry));
+    assert.equal(run().status, 1, 'corrupt duplicate location ids must still fail');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+
 import './check-calendar-field-publication-diagnostics.mjs';
 
 const workflow = fs.readFileSync('.github/workflows/calendar-unified-official-refresh.yml', 'utf8');
