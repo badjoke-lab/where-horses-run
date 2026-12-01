@@ -107,7 +107,7 @@ function artifactFor({ systemId, records, start, end, days, generatedAt, sourceU
       error_code: sourceErrors.length ? 'calendar_fetch_failed' : null,
     },
     discovery: {
-      method: 'masaf_2026_normative_index_latest_calendar_amendment_plus_pdf',
+      method: 'masaf_normative_index_latest_calendar_by_year_plus_pdf',
       normative_index_url: ITALY_NORMATIVE_INDEX_URL,
       calendar_page_url: calendarPageUrl,
       schedule_source_url: sourceUrl,
@@ -120,8 +120,8 @@ function artifactFor({ systemId, records, start, end, days, generatedAt, sourceU
       start_date: start,
       end_date_exclusive: end,
       days,
-      coverage_claim: sourceErrors.length ? 'acquisition_failed_preserve_verified_state' : 'official_national_calendar_source_visible_horizon',
-      coverage_note: 'The latest discovered official MASAF 2026 national racing calendar is the meeting-date and physical-racecourse mother set. Trot and gallop contexts are retained separately; obstacle-coded days are retained in the MASAF gallop system and mixed-coded days are represented in both systems. No first-race or per-race post time is inferred. Source omission, acquisition failure, or parser failure never proves non-running.',
+      coverage_claim: sourceErrors.length ? (records.length ? 'partial_source_visible_horizon' : 'acquisition_failed_preserve_verified_state') : 'official_national_calendar_source_visible_horizon',
+      coverage_note: 'The latest discovered official MASAF national racing calendar for each verified source year is the meeting-date and physical-racecourse mother set. Trot and gallop contexts are retained separately; obstacle-coded days are retained in the MASAF gallop system and mixed-coded days are represented in both systems. No first-race or per-race post time is inferred. Source omission, acquisition failure, or parser failure never proves non-running.',
     },
     records,
     diagnostics: {
@@ -144,31 +144,61 @@ const end = plusDays(start, days);
 const generatedAt = new Date().toISOString();
 
 const sourceErrors = [];
-let parseFailures = [];
-let unknownVenues = [];
-let allRows = [];
+const parseFailures = [];
+const unknownVenues = [];
+const allRows = [];
+const annualSources = [];
+const years = [...new Set(Array.from({length:days},(_,i)=>Number(plusDays(start,i).slice(0,4))))];
 let scheduleSourceUrl = null;
 let calendarPageUrl = null;
 let amendmentDate = null;
 
-try {
-  const index = await getText(ITALY_NORMATIVE_INDEX_URL);
-  const discovered = parseItalyMasafLatestCalendarPageUrl(index.text, { baseUrl: index.url });
-  calendarPageUrl = discovered.url;
-  amendmentDate = discovered.iso;
-  const page = await getText(calendarPageUrl);
-  scheduleSourceUrl = parseItalyMasafCalendarAttachmentUrl(page.text, { baseUrl: page.url });
-  const pages = await getPdfPages(scheduleSourceUrl);
-  const parsed = parseItalyMasafCalendarPages(pages, { year: Number(start.slice(0, 4)), sourceUrl: scheduleSourceUrl });
-  allRows = parsed.records;
-  parseFailures = parsed.parse_failures;
-  unknownVenues = parsed.unknown_venues;
-} catch (error) {
-  sourceErrors.push({
-    stage: 'masaf_calendar_discovery_or_pdf',
-    source_url: scheduleSourceUrl ?? calendarPageUrl ?? ITALY_NORMATIVE_INDEX_URL,
-    error: String(error?.message ?? error),
-  });
+for (const year of years) {
+  let yearSource = null;
+  let yearPage = null;
+  let stage = 'masaf_calendar_discovery';
+  try {
+    // Next year's approved calendar can appear in the previous year's index.
+    const discoveredPages = [];
+    for (const indexYear of [year,year-1]) {
+      const indexUrl = new URL(ITALY_NORMATIVE_INDEX_URL);
+      indexUrl.searchParams.set('YY',String(indexYear));
+      try {
+        const index = await getText(indexUrl.href);
+        discoveredPages.push(parseItalyMasafLatestCalendarPageUrl(index.text,{baseUrl:index.url,year}));
+      } catch (error) {
+        annualSources.push({year,index_year:indexYear,status:'index_not_resolved',source_url:indexUrl.href,error:String(error?.message??error)});
+      }
+    }
+    discoveredPages.sort((a,b)=>b.iso.localeCompare(a.iso));
+    const discovered = discoveredPages[0];
+    if (!discovered) throw Error('No official MASAF calendar discovered for '+year);
+    yearPage = discovered.url;
+    const page = await getText(yearPage);
+    yearSource = parseItalyMasafCalendarAttachmentUrl(page.text,{baseUrl:page.url,year});
+    stage = 'masaf_calendar_pdf_fetch';
+    const pages = await getPdfPages(yearSource);
+    stage = 'masaf_calendar_pdf_parse';
+    // Retain the verified legacy 2026 route. For newly introduced years require
+    // an explicit target-year calendar title in the PDF before assigning dates.
+    if (year !== 2026) {
+      const text = pages.flatMap(page=>page.items.map(item=>item.str)).join(' ').replace(/\s+/g,' ');
+      if (!new RegExp('CALENDARIO (?:CORSE IPPICHE|IPPICO DI SERVIZIO) ANNO '+year+'\\b','i').test(text)) throw Error('MASAF PDF calendar year title mismatch: '+year);
+    }
+    const parsed = parseItalyMasafCalendarPages(pages,{year,sourceUrl:yearSource});
+    if (!parsed.records.length) throw Error('MASAF calendar produced zero annual records: '+year);
+    allRows.push(...parsed.records);
+    parseFailures.push(...parsed.parse_failures.map(row=>({...row,year})));
+    unknownVenues.push(...parsed.unknown_venues.map(row=>({...row,year})));
+    scheduleSourceUrl ??= yearSource;
+    calendarPageUrl ??= yearPage;
+    amendmentDate ??= discovered.iso;
+    annualSources.push({year,status:'success',source_url:yearSource,calendar_page_url:yearPage,amendment_date:discovered.iso,rows:parsed.records.length});
+  } catch (error) {
+    const failure={year,stage,source_url:yearSource??yearPage??ITALY_NORMATIVE_INDEX_URL,error:String(error?.message??error)};
+    sourceErrors.push(failure);
+    annualSources.push({...failure,status:'source_error'});
+  }
 }
 
 const rows = allRows.filter((row) => inWindow(row.date, start, end));
@@ -184,7 +214,11 @@ const trotArtifact = artifactFor({
   systemId: ITALY_TROT_SYSTEM_ID, records: trotRecords, start, end, days, generatedAt,
   sourceUrl: scheduleSourceUrl, calendarPageUrl, amendmentDate, sourceErrors, parseFailures, unknownVenues,
 });
+gallopArtifact.discovery.annual_sources = annualSources;
+gallopArtifact.discovery.requested_years = years;
 gallopArtifact.discovery.parsed_rows_all_systems = allRows.length;
+trotArtifact.discovery.annual_sources = annualSources;
+trotArtifact.discovery.requested_years = years;
 trotArtifact.discovery.parsed_rows_all_systems = allRows.length;
 
 write(gallopOutput, gallopArtifact);
