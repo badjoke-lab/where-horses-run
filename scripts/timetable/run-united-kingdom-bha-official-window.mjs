@@ -94,31 +94,49 @@ const canonicalPath=arg('canonical','data/generated/timetable/canonical/meetings
 if(!output) throw new Error('--output=<path> is required');
 if(!/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('--as-of must be YYYY-MM-DD');
 if(!Number.isInteger(days)||days<1||days>62) throw new Error('--days must be 1..62');
-const year=Number(start.slice(0,4));
 const end=plusDays(start,days);
-if(Number(end.slice(0,4))!==year&&end.slice(5)!=='01-01'){
-  throw new Error('BHA window currently requires one fixture-list year; split cross-year refresh at 1 January');
-}
 const generatedAt=new Date().toISOString();
-
-let landingUrl=BHA_FULL_YEAR_URL;
-let fixturePdfUrl=year===2026?BHA_2026_FIXTURE_PDF_URL:null;
+const years=[...new Set(Array.from({length:days},(_,i)=>Number(plusDays(start,i).slice(0,4))))];
 const sourceWarnings=[];
+const sourceErrors=[];
+const annualSources=[];
+const supplement=loadSupplement();
+let landingUrl=BHA_FULL_YEAR_URL;
+let landing=null;
 try{
-  const landing=await getHtml(BHA_FULL_YEAR_URL);
+  landing=await getHtml(BHA_FULL_YEAR_URL);
   landingUrl=landing.url;
-  fixturePdfUrl=parseBhaFullYearPage(landing.html,{year,sourceUrl:landing.url})??fixturePdfUrl;
 }catch(error){
   sourceWarnings.push({stage:'full_year_landing',source_url:BHA_FULL_YEAR_URL,error:String(error?.message??error)});
 }
-if(!fixturePdfUrl) throw new Error(`No BHA fixture PDF discovered for ${year}`);
-
-const items=await getPdfItems(fixturePdfUrl);
-let rows=parseBhaFixturePdfItems(items,{year,sourceUrl:fixturePdfUrl});
-const supplement=loadSupplement();
-if(supplement) rows=applyReviewedBhaSupplement(rows,supplement);
-rows=rows.filter(row=>inWindow(row.date,start,end));
-if(!rows.length) throw new Error('BHA fixture PDF produced zero meetings in requested window');
+let rows=[];
+for(const year of years){
+  let fixturePdfUrl=year===2026?BHA_2026_FIXTURE_PDF_URL:null;
+  let stage='fixture_discovery';
+  try{
+    if(landing) fixturePdfUrl=parseBhaFullYearPage(landing.html,{year,sourceUrl:landing.url})??fixturePdfUrl;
+    if(!fixturePdfUrl) throw new Error('No BHA fixture PDF discovered for '+year);
+    stage='fixture_pdf_fetch';
+    const items=await getPdfItems(fixturePdfUrl);
+    stage='fixture_pdf_parse';
+    let yearRows=parseBhaFixturePdfItems(items,{year,sourceUrl:fixturePdfUrl});
+    if(!yearRows.length) throw new Error('BHA fixture PDF produced zero annual meetings for '+year);
+    // Never let a reviewed supplement introduce records from an unverified year.
+    if(supplement) yearRows=applyReviewedBhaSupplement(yearRows,{
+      ...supplement,fixtures:(supplement.fixtures??[]).filter(row=>String(row.date??'').startsWith(String(year)+'-')),
+    });
+    rows.push(...yearRows.filter(row=>inWindow(row.date,start,end)));
+    annualSources.push({year,source_url:fixturePdfUrl,status:'success',pdf_items:items.length,annual_meetings:yearRows.length});
+  }catch(error){
+    const failure={year,stage,source_url:fixturePdfUrl??BHA_FULL_YEAR_URL,error:String(error?.message??error)};
+    sourceErrors.push(failure);
+    annualSources.push({year,source_url:failure.source_url,status:'source_error',stage});
+  }
+}
+rows=[...new Map(rows.map(row=>[row.date+'/'+row.racecourse_id,row])).values()]
+  .sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
+const fixturePdfUrl=annualSources.find(source=>source.status==='success')?.source_url??null;
+const acquisitionStatus=sourceErrors.length?(sourceErrors.some(error=>error.stage==='fixture_pdf_parse')?'parse_error':'network_error'):'success';
 
 const records=rows.map(row=>buildBhaFixtureRecord(row,{checkedAt:generatedAt}));
 const canonicalRows=readCanonicalMeetings(canonicalPath);
@@ -159,16 +177,18 @@ const artifact={
   raw_body_retained:false,
   acquisition_attempt:{
     attempted_at:generatedAt,
-    status:'success',
+    status:acquisitionStatus,
     source_id:BHA_SOURCE_ID,
     route_id:'bha-annual-fixture-pdf',
-    error_code:null,
+    error_code:sourceErrors.length?'bha_fixture_year_incomplete':null,
   },
   discovery:{
     method:'official_bha_full_year_fixture_pdf_plus_reviewed_transfer_overrides',
     landing_url:landingUrl,
     fixture_pdf_url:fixturePdfUrl,
-    annual_rows:items.length,
+    annual_rows:annualSources.reduce((sum,source)=>sum+(source.pdf_items??0),0),
+    annual_sources:annualSources,
+    requested_years:years,
     reviewed_supplement_applied:Boolean(supplement),
     non_running_source_id:BHA_NON_RUNNING_SOURCE_ID,
     non_running_source_status:nonRunningStatus,
@@ -178,13 +198,15 @@ const artifact={
     start_date:start,
     end_date_exclusive:end,
     days,
-    coverage_claim:'official_annual_fixture_list_with_reviewed_overrides',
+    coverage_claim:sourceErrors.length?'partial_source_visible_horizon':'official_annual_fixture_list_with_reviewed_overrides',
     coverage_note:'BHA annual fixture-list evidence supplies meeting date and racecourse only. Reviewed BHA transfer corrections are applied where present. Race times are not inferred, and source absence or acquisition failure is never treated as non-running evidence.',
   },
   records,
   meeting_presence_records:boundNonRunning.meeting_presence_records,
   diagnostics:{
     source_warnings:sourceWarnings,
+    source_errors:sourceErrors.filter(error=>error.stage!=='fixture_pdf_parse'),
+    parse_failures:sourceErrors.filter(error=>error.stage==='fixture_pdf_parse'),
     unknown_venues:[],
     detail_conflict:[],
     non_running:nonRunningDiagnostics,
@@ -200,6 +222,8 @@ console.log(JSON.stringify({
   fixture_pdf_url:fixturePdfUrl,
   reviewed_supplement_applied:Boolean(supplement),
   source_warnings:sourceWarnings.length,
+  acquisition_status:acquisitionStatus,
+  annual_sources:annualSources,
   confirmed_non_running_count:artifact.meeting_presence_records.length,
   non_running_source_status:nonRunningStatus,
   raw_body_retained:false,
