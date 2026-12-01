@@ -155,7 +155,8 @@ assert.equal(detailed.acquisition_completion.disposition,'complete_current_best_
 assert.equal(detailed.acquisition_completion.higher_rank_open,false);
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:detailed.acquisition_attempt,acquisition_completion:detailed.acquisition_completion,evidence_support:detailed.evidence_support}),[]);
 
-if(process.env.GITHUB_ACTIONS==='true'){
+// Live source failures must remain visible without preventing unrelated collectors from running.
+if(process.env.GITHUB_ACTIONS==='true' && process.env.WHR_FNCH_LIVE_PROBE!=='0'){
   const galopOutput='.france-galop-live-'+process.pid+'.json';
   const letrotOutput='.france-letrot-live-'+process.pid+'.json';
   try{
