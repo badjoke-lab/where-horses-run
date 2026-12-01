@@ -336,6 +336,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  france-live-probe:
+    # External source availability is measured independently of persistence.
+    # A failing probe remains a failing job; it does not block other jobs.
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+      - name: Install dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Validate live FNCH programme acquisition
+        run: node scripts/check-france-fnch-adapter.mjs
+
   smoke:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -373,7 +390,7 @@ jobs:
           node scripts/check-ireland-hri-fixtures-adapter.mjs
           node scripts/check-peru-monterrico-adapter.mjs
           node scripts/check-saudi-jcsa-adapter.mjs
-          node scripts/check-france-fnch-adapter.mjs
+          WHR_FNCH_LIVE_PROBE=0 node scripts/check-france-fnch-adapter.mjs
           node scripts/check-france-letrot-non-running-health.mjs
           node scripts/check-new-zealand-official-adapter.mjs
           node scripts/check-united-kingdom-bha-adapter.mjs
@@ -558,7 +575,7 @@ jobs:
           node scripts/check-ireland-hri-fixtures-adapter.mjs
           node scripts/check-peru-monterrico-adapter.mjs
           node scripts/check-saudi-jcsa-adapter.mjs
-          node scripts/check-france-fnch-adapter.mjs
+          WHR_FNCH_LIVE_PROBE=0 node scripts/check-france-fnch-adapter.mjs
           node scripts/check-france-letrot-non-running-health.mjs
           node scripts/check-new-zealand-official-adapter.mjs
           node scripts/check-united-kingdom-bha-adapter.mjs
