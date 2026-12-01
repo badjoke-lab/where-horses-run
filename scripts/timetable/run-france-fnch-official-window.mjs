@@ -14,6 +14,8 @@ import {
   buildFnchMixedMeetingRecord,
   buildFnchProgrammeRecord,
   parseFnchRegionalProgrammePage,
+  parseFnchProgrammeText,
+  parseFnchSplitHeaderItems,
 } from './france-fnch-core.mjs';
 import {
   FRANCE_GALOP_NON_RUNNING_ARCHIVE_URL,
@@ -66,7 +68,7 @@ function pdfJsLayoutLines(items){
     .map(row=>row.items.sort((a,b)=>a.x-b.x).map(item=>item.value).join(' ').replace(/\s+/g,' ').trim())
     .filter(Boolean);
 }
-async function getPdfText(url){
+async function getPdfText(url,{programme=false}={}){
   const response=await fetch(url,{redirect:'follow',headers:{
     'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)',
     accept:'application/pdf,*/*;q=0.8','accept-language':'fr-FR,fr;q=0.9,en;q=0.7'
@@ -78,6 +80,7 @@ async function getPdfText(url){
   const pdf=await getDocument({data:bytes,disableWorker:true}).promise;
   const sequentialLines=[];
   const layoutLines=[];
+  const geometryPages=[];
   for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber+=1){
     const page=await pdf.getPage(pageNumber);
     const content=await page.getTextContent();
@@ -92,11 +95,21 @@ async function getPdfText(url){
     if(line) sequentialLines.push(line);
 
     layoutLines.push(...pdfJsLayoutLines(content.items));
+    if(programme)geometryPages.push(content.items.filter(item=>'str' in item && String(item.str??'').trim()).map(item=>({value:String(item.str).replace(/\s+/g,' ').trim(),x:Number(item.transform?.[4]),y:Number(item.transform?.[5])})));
   }
 
   const sequentialText=sequentialLines.join('\n');
   const layoutText=layoutLines.join('\n');
-  return raceHeaderCount(layoutText)>raceHeaderCount(sequentialText)?layoutText:sequentialText;
+  const primary=raceHeaderCount(layoutText)>raceHeaderCount(sequentialText)?layoutText:sequentialText;
+  if(!programme)return primary;
+  const candidates=[primary,primary===layoutText?sequentialText:layoutText];
+  const geometry=parseFnchSplitHeaderItems(geometryPages);
+  if(geometry.length)candidates.push(geometry.map(row=>row.label.replace('Race ','')+' '+row.post_time_local.replace(':','h')).join('\n'));
+  const parsed=candidates.map(text=>({text,rows:parseFnchProgrammeText(text)})).filter(item=>item.rows.length);
+  if(!parsed.length)return primary;
+  const best=parsed.sort((a,b)=>b.rows.length-a.rows.length)[0];
+  if(parsed.some(candidate=>candidate.rows.some((row,index)=>row.post_time_local!==best.rows[index]?.post_time_local)))return 'Conflicting programme departure observations';
+  return best.text;
 }
 function canonicalMeetings(file){
   if(!fs.existsSync(file)) return [];
@@ -166,7 +179,7 @@ for(const row of rows){
   }
   if(!row.programme_url){records.push(buildFnchFixtureRecord(row,{checkedAt:generatedAt}));continue;}
   try{
-    const programmeText=await getPdfText(row.programme_url);
+    const programmeText=await getPdfText(row.programme_url,{programme:true});
     const record=buildFnchProgrammeRecord(row,{checkedAt:generatedAt,programmeText});records.push(record);
     if(record.detail_observation?.status==='parser_failure') parseFailures.push({system_key:row.system_key,stage:'programme_pdf',date:row.date,racecourse_id:row.racecourse_id,source_url:row.programme_url,error:'race_times_not_parsed'});
   }catch(error){
