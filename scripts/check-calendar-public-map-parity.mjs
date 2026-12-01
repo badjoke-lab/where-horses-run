@@ -18,6 +18,16 @@ assert(Array.isArray(meetingList.meetings), 'public meeting list must contain me
 assert(Array.isArray(registry.locations), 'racecourse location registry must contain locations[]');
 assert(meetingList.meetings.length > 0, 'public Calendar meeting list must not be empty');
 
+assert.equal(registry.schema_version, 'racecourse-locations-v1', 'unexpected location registry schema');
+const ids = new Set();
+for (const entry of registry.locations) {
+  assert(typeof entry?.id === 'string' && entry.id.trim(), 'location entry must have an id');
+  assert(!ids.has(entry.id), `duplicate location id: ${entry.id}`);
+  ids.add(entry.id);
+}
+for (const meeting of meetingList.meetings) {
+  assert(typeof meeting?.racecourse_id === 'string' && meeting.racecourse_id.trim(), 'meeting must have a racecourse_id');
+}
 const publishableIds = new Set(
   registry.locations
     .filter((entry) => isPublishableRacecourseMapLocation(entry))
@@ -56,11 +66,25 @@ if (missing.length > 0) {
     })
     .join(', ');
 
-  assert.fail(
-    `public Calendar map coverage incomplete: ${missing.length} racecourse(s) missing publishable location: ${detail}`
-  );
-}
-
+  // A missing reviewed location is a map coverage gap, not invalid meeting evidence.
+  // Keep the default refresh/build path non-blocking only for this class of gap.
+  const gaps = missing.map(racecourse_id => ({
+    racecourse_id,
+    country_ids: [...(countryByRacecourse.get(racecourse_id) ?? [])].sort(),
+    meeting_count: meetingList.meetings.filter(m => m.racecourse_id === racecourse_id).length,
+  }));
+  console.log('PUBLIC_CALENDAR_MAP_COVERAGE:', JSON.stringify({
+    status: 'incomplete', meeting_count: meetingList.meetings.length,
+    racecourse_count: publicRacecourseIds.length, missing_count: gaps.length, gaps,
+  }));
+  const message = `public Calendar map coverage incomplete: ${missing.length} racecourse(s) missing publishable location: ${detail}`;
+  if (process.argv.includes('--strict')) {
+    assert.fail(message);
+  }
+  console.warn(`::warning title=Calendar map coverage::${message}`);
+  console.log('PUBLIC_CALENDAR_MAP_PARITY: incomplete (meeting persistence may continue; no coordinates inferred)');
+} else {
 console.log(
   `PUBLIC_CALENDAR_MAP_PARITY: pass (${meetingList.meetings.length} meetings, ${publicRacecourseIds.length} racecourses, ${publishableIds.size} publishable locations)`
 );
+}
