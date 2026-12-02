@@ -43,8 +43,22 @@ if(sourceErrors.length||parseFailures.length){
     monthKeys.add(date.slice(0,7));
   }
   try{
-    const index=await getHtml(THAILAND_EVENTS_URL);
-    const urls=discoverRbscMonthlyNoticeUrls(index.html,{months:[...months],sourceUrl:index.url});
+    // These reviewed, first-party notice URLs are only candidates, never cached
+    // meeting observations. A fresh response must pass the explicit date parser.
+    const reviewedNoticeUrls={
+      '2026-12':[
+        'https://www.rbsc.org/events/horse-racing-in-december-7/?from=1',
+        'https://www.rbsc.org/events/horse-racing-in-december-8/'
+      ]
+    };
+    let discovered=[];
+    let indexUrl=THAILAND_EVENTS_URL;
+    try{
+      const index=await getHtml(THAILAND_EVENTS_URL);
+      indexUrl=index.url;
+      discovered=discoverRbscMonthlyNoticeUrls(index.html,{months:[...months],sourceUrl:index.url});
+    }catch(e){sourceWarnings.push({stage:'rbsc_monthly_index',source_url:THAILAND_EVENTS_URL,error:String(e?.message??e)});}
+    const urls=[...new Set([...monthKeys].flatMap(key=>reviewedNoticeUrls[key]??[]).concat(discovered))];
     const byMonth=new Map();
     for(const url of urls){
       try{
@@ -63,7 +77,7 @@ if(sourceErrors.length||parseFailures.length){
     sourceWarnings.push(...sourceErrors.map(e=>({...e,stage:'primary_'+e.stage})),...parseFailures.map(e=>({...e,stage:'primary_'+e.stage})));
     for(const key of monthKeys) if(!byMonth.has(key)||byMonth.get(key).conflict) sourceWarnings.push({stage:'rbsc_monthly_notice_coverage',month:key,error:'No unambiguous monthly notice evidence; no absence inferred'});
     sourceErrors.length=0;parseFailures.length=0;
-    allRows=recovered;sourceUrl=index.url;fallbackUsed=true;
+    allRows=recovered;sourceUrl=indexUrl;fallbackUsed=true;
   }catch(e){sourceWarnings.push({stage:'rbsc_monthly_notice_fallback',error:String(e?.message??e)});}
 }
 const status=sourceErrors.length?'network_error':(parseFailures.length?'parser_failure':'success');
@@ -80,4 +94,4 @@ const artifact={
   diagnostics:{source_errors:sourceErrors,parse_failures:parseFailures,unknown_venues:[],source_warnings:sourceWarnings}
 };
 write(output,artifact);
-console.log(JSON.stringify({output,start_date:start,end_date_exclusive:end,source_visible_rows:allRows.length,window_rows:visible.length,meetings_emitted:records.length,dates:records.map(r=>r.date),rank_counts:ranks(records),completion_counts:completions(records),source_errors:sourceErrors.length,parse_failures:parseFailures.length,raw_body_retained:false}));
+console.log(JSON.stringify({output,start_date:start,end_date_exclusive:end,source_visible_rows:allRows.length,window_rows:visible.length,meetings_emitted:records.length,dates:records.map(r=>r.date),rank_counts:ranks(records),completion_counts:completions(records),source_errors:sourceErrors.length,parse_failures:parseFailures.length,fallback_used:fallbackUsed,source_warnings:sourceWarnings,raw_body_retained:false}));
