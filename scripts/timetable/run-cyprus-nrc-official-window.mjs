@@ -11,34 +11,43 @@ function write(file,value){const t=path.resolve(file);fs.mkdirSync(path.dirname(
 function ranks(records){return Object.fromEntries(['C','B','B+','A','A+'].map(rank=>[rank,records.filter(r=>r.capability_rank===rank).length]));}
 function completions(records){return Object.fromEntries(['promoted','complete_current_best_available','pending_publication','retry_required','implementation_gap','not_applicable'].map(n=>[n,records.filter(r=>r.acquisition_completion?.disposition===n).length]));}
 
-async function getHtml(url,{timeoutMs=20000}={}){
+function approvedNrcUrl(value){
+  const u=new URL(value);
+  if(u.protocol!=='https:'||!['www.nicosiaraceclub.com.cy','nicosiaraceclub.com.cy'].includes(u.hostname)||u.username||u.password) throw new Error('NRC URL outside approved HTTPS hosts: '+u.hostname);
+  return u.href;
+}
+
+function curlVerified(url,{timeoutMs,accept}){
+  const body=execFileSync('curl',['-L','--proto','=https','--proto-redir','=https','--max-redirs','5','--fail','--silent','--show-error','--max-time',String(Math.ceil(timeoutMs/1000)),'--user-agent','Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','--header','Accept: '+accept,'--header','Accept-Language: en-US,en;q=0.9,el;q=0.7','--write-out','\n%{url_effective}',approvedNrcUrl(url)],{encoding:null,maxBuffer:8*1024*1024});
+  const marker=body.lastIndexOf(10);
+  if(marker<1) throw new Error('curl returned empty body or missing final URL');
+  return {buffer:body.subarray(0,marker),url:approvedNrcUrl(body.subarray(marker+1).toString('utf8'))};
+}
+
+async function getVerified(url,{timeoutMs=20000,accept}={}){
+  approvedNrcUrl(url);
   try{
-    const r=await fetch(url,{redirect:'follow',headers:{'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','accept':'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5','accept-language':'en-US,en;q=0.9,el;q=0.7'},signal:AbortSignal.timeout(timeoutMs)});
-    if(!r.ok) throw new Error('HTTP '+r.status+' '+url);
-    return {html:await r.text(),url:r.url||url};
+    const r=await fetch(url,{redirect:'follow',headers:{'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','accept':accept,'accept-language':'en-US,en;q=0.9,el;q=0.7'},signal:AbortSignal.timeout(timeoutMs)});
+    const final=approvedNrcUrl(r.url||url);
+    if(!r.ok) throw new Error('HTTP '+r.status+' '+final);
+    const buffer=Buffer.from(await r.arrayBuffer());
+    if(!buffer.length) throw new Error('empty response '+final);
+    return {buffer,url:final};
   }catch(fetchError){
-    try{
-      const html=execFileSync('curl',['-L','--fail','--silent','--show-error','--max-time',String(Math.ceil(timeoutMs/1000)),'--user-agent','Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','--header','Accept-Language: en-US,en;q=0.9,el;q=0.7',url],{encoding:'utf8',maxBuffer:8*1024*1024});
-      if(!html.trim()) throw new Error('curl returned empty body');
-      return {html,url};
-    }catch(curlError){throw new Error('fetch failed; curl fallback failed: '+String(curlError?.message??curlError)+'; fetch error: '+String(fetchError?.message??fetchError));}
+    try{return curlVerified(url,{timeoutMs,accept});}
+    catch(curlError){throw new Error('fetch failed: '+String(fetchError?.cause?.code??fetchError?.message??fetchError)+'; curl fallback failed: '+String(curlError?.message??curlError));}
   }
 }
 
+async function getHtml(url,{timeoutMs=20000}={}){
+  const r=await getVerified(url,{timeoutMs,accept:'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'});
+  return {html:r.buffer.toString('utf8'),url:r.url};
+}
+
 async function getBuffer(url,{timeoutMs=20000}={}){
-  try{
-    const r=await fetch(url,{redirect:'follow',headers:{'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','accept':'application/pdf,*/*;q=0.5'},signal:AbortSignal.timeout(timeoutMs)});
-    if(!r.ok) throw new Error('HTTP '+r.status+' '+url);
-    const buf=Buffer.from(await r.arrayBuffer());
-    if(!buf.length) throw new Error('empty PDF '+url);
-    return {buffer:buf,url:r.url||url};
-  }catch(fetchError){
-    try{
-      const buf=execFileSync('curl',['-L','--fail','--silent','--show-error','--max-time',String(Math.ceil(timeoutMs/1000)),'--user-agent','Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)',url],{encoding:null,maxBuffer:8*1024*1024});
-      if(!buf?.length) throw new Error('curl returned empty PDF');
-      return {buffer:buf,url};
-    }catch(curlError){throw new Error('fetch failed; curl fallback failed: '+String(curlError?.message??curlError)+'; fetch error: '+String(fetchError?.message??fetchError));}
-  }
+  const r=await getVerified(url,{timeoutMs,accept:'application/pdf,*/*;q=0.5'});
+  if(r.buffer.subarray(0,5).toString('ascii')!=='%PDF-') throw new Error('NRC response is not a PDF: '+r.url);
+  return r;
 }
 
 async function pdfText(buffer){
