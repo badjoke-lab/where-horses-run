@@ -49,7 +49,7 @@ jobs:
       - name: Exercise Cyprus 30-day production path
         run: |
           mkdir -p .calendar-cyprus
-          node scripts/timetable/run-cyprus-nrc-official-window.mjs --as-of=2026-10-02 --days=30 --output=.calendar-cyprus/nrc.json
+          node scripts/timetable/run-cyprus-nrc-official-window.mjs --days=30 --output=.calendar-cyprus/nrc.json
           node scripts/timetable/apply-official-rolling-observations.mjs --artifact=.calendar-cyprus/nrc.json --country-id=cyprus --authority-id=nicosia-race-club --racing-system-id=nicosia-national-racing-system --timezone=Europe/Nicosia
           node scripts/check-calendar-public-country-support.mjs
           node scripts/check-calendar-public-map-parity.mjs
