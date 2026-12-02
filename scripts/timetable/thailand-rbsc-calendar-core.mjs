@@ -107,6 +107,57 @@ export function parseRbscRacingCalendarPage(html,{sourceUrl=THAILAND_SOURCE_URL}
   return out;
 }
 
+
+export const THAILAND_EVENTS_URL='https://www.rbsc.org/events/';
+
+// Monthly notices are positive-only evidence, not a complete annual fixture list.
+export function discoverRbscMonthlyNoticeUrls(html,{months,sourceUrl=THAILAND_EVENTS_URL}={}){
+  const wanted=new Set(months??[]);
+  const result=new Map();
+  for(const hit of String(html??'').matchAll(/href\s*=\s*["']([^"']+)["']/gi)){
+    let url;
+    try{url=new URL(decodeHtml(hit[1]),sourceUrl);}catch{continue;}
+    if(url.protocol!=='https:'||url.hostname!=='www.rbsc.org') continue;
+    const match=url.pathname.match(/^\/events\/horse-racing-in-([a-z]+)(?:-\d+)?\/?$/i);
+    if(!match) continue;
+    const month=match[1].toLowerCase();
+    if(!wanted.has(month)) continue;
+    url.search='';url.hash='';
+    const urls=result.get(month)??[];
+    if(!urls.includes(url.href)&&urls.length<4) urls.push(url.href);
+    result.set(month,urls);
+  }
+  return [...result.values()].flat();
+}
+
+export function parseRbscMonthlyNotice(html,{sourceUrl}={}){
+  const url=new URL(sourceUrl);
+  const slug=url.pathname.match(/^\/events\/horse-racing-in-([a-z]+)(?:-\d+)?\/?$/i);
+  if(url.protocol!=='https:'||url.hostname!=='www.rbsc.org'||!slug) throw new Error('Not an RBSC monthly racing notice');
+  const month=slug[1].toLowerCase(),monthNo=MONTHS[month];
+  if(!monthNo) throw new Error('Unknown RBSC notice month');
+  const text=visibleText(html).replace(/(\d)\s+(st|nd|rd|th)\b/gi,'$1$2');
+  const sentence=text.match(/\bThe upcoming horse racing will be on\s+([^.!?]+)\./i);
+  if(!sentence) throw new Error('Explicit RBSC racing dates missing');
+  const body=sentence[1].trim();
+  const yearMatch=body.match(/\b(20\d{2})\s*$/);
+  if(!yearMatch) throw new Error('Explicit RBSC notice year missing');
+  const year=Number(yearMatch[1]);
+  const dateText=body.slice(0,yearMatch.index).trim();
+  const part=dateText.split(/\s*(?:,|\band\b|&)\s*/i).filter(Boolean);
+  const rows=[];
+  const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  for(let i=0;i<part.length;i++){
+    const m=part[i].match(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+([a-z]+))?$/i);
+    if(!m|| (m[3]&&m[3].toLowerCase()!==month) || (i===part.length-1&&!m[3])) throw new Error('Ambiguous RBSC monthly notice date');
+    const day=Number(m[2]),date=year+'-'+monthNo+'-'+pad(day),dt=new Date(Date.UTC(year,Number(monthNo)-1,day));
+    if(dt.toISOString().slice(0,10)!==date||weekdays[dt.getUTCDay()]!==m[1].toLowerCase()) throw new Error('RBSC notice date/weekday mismatch');
+    rows.push({date,racecourse_id:THAILAND_RACECOURSE_ID,venue_name:'The Royal Bangkok Sports Club Racecourse',source_url:sourceUrl,extraction_method:'official_rbsc_monthly_racing_notice'});
+  }
+  if(!rows.length) throw new Error('No explicit RBSC notice dates');
+  return [...new Map(rows.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+
 function evidence(url,checkedAt){
   return {source_id:THAILAND_SOURCE_ID,official_source_url:url,observed_at:checkedAt,successfully_verified_at:checkedAt,acquisition_method:'automatic'};
 }
@@ -120,9 +171,9 @@ export function buildThailandMeetingRecord(row,{checkedAt}={}){
     racecourse_id:THAILAND_RACECOURSE_ID,date:row.date,timezone:THAILAND_TIMEZONE,
     racing_type:'thoroughbred-flat',
     first_race_time_local:null,last_race_time_local:null,timetable_rows:[],
-    source:{source_id:THAILAND_SOURCE_ID,official_url:row.source_url,checked_at:checkedAt,extraction_method:'official_rbsc_racing_calendar_2026'},
+    source:{source_id:THAILAND_SOURCE_ID,official_url:row.source_url,checked_at:checkedAt,extraction_method:row.extraction_method??'official_rbsc_racing_calendar'},
     route_id:'rbsc-racing-calendar-official-window',confidence:'high',review_status:'needs_review',
-    notes:'The official RBSC Racing page confirms the 2026 meeting date at the fixed Royal Bangkok Sports Club racecourse. General racing-hours guidance is not interpreted as meeting-specific first/last post time; automatic publication remains rank C.',
+    notes:'An official RBSC racing calendar or monthly notice confirms the meeting date at the fixed Royal Bangkok Sports Club racecourse. General racing-hours guidance is not interpreted as meeting-specific first/last post time; automatic publication remains rank C.',
     detail_observation:{status:'not_applicable',evaluated_capability_rank:'C',race_count:0,calendar_url:row.source_url},
     acquisition_attempt:{attempted_at:checkedAt,status:'success',source_id:THAILAND_SOURCE_ID,route_id:'rbsc-racing-calendar-official-window',error_code:null},
     evidence_support:{meeting_identity:e,meeting_date:e}
