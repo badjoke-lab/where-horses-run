@@ -35,7 +35,20 @@ async function getVerified(url,{timeoutMs=20000,accept}={}){
     return {buffer,url:final};
   }catch(fetchError){
     try{return curlVerified(url,{timeoutMs,accept});}
-    catch(curlError){throw new Error('fetch failed: '+String(fetchError?.cause?.code??fetchError?.message??fetchError)+'; curl fallback failed: '+String(curlError?.message??curlError));}
+    catch(curlError){
+      const original='fetch failed: '+String(fetchError?.cause?.code??fetchError?.message??fetchError)+'; curl fallback failed: '+String(curlError?.message??curlError);
+      const code=fetchError?.cause?.code;
+      if(!['UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY'].includes(code)) throw new Error(original);
+      try{
+        const raw=execFileSync('python3',['scripts/timetable/fetch-nrc-verified-chain.py',approvedNrcUrl(url),String(Math.ceil(timeoutMs/1000)),accept],{encoding:null,maxBuffer:12*1024*1024,timeout:90000});
+        const result=JSON.parse(raw.toString('utf8'));
+        const final=approvedNrcUrl(result.url);
+        const buffer=Buffer.from(result.body_base64,'base64');
+        if(!buffer.length) throw new Error('empty verified-chain response');
+        console.log('NRC_VERIFIED_CHAIN_FALLBACK '+JSON.stringify({url:final,issuer:result.issuer,trust:'system_roots_only'}));
+        return {buffer,url:final};
+      }catch(chainError){throw new Error(original+'; verified intermediate fallback failed: '+String(chainError?.message??chainError));}
+    }
   }
 }
 
