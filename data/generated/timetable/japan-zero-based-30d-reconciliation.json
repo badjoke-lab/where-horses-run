@@ -1,6 +1,6 @@
 {
   "schema_version": "japan-zero-based-30d-reconciliation-v1",
-  "checked_at": "2026-12-01T21:03:28.765Z",
+  "checked_at": "2026-12-02T12:32:30.526Z",
   "range": {
     "start": "2026-12-02",
     "end_exclusive": "2027-01-01",
@@ -579,11 +579,10 @@
     {
       "meeting_id": "nar-kochi-racecourse-2026-12-05",
       "acquisition_group": "nar-standard",
-      "outcome": "details_pending",
-      "reason": "scheduled_pending_details",
-      "official_rank": "C",
-      "public_rank": "C",
-      "acquisition_completion": "pending_publication",
+      "outcome": "update",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
           "source_id": "nar-monthly-schedule-racelist",
@@ -624,11 +623,10 @@
     {
       "meeting_id": "nar-kochi-racecourse-2026-12-06",
       "acquisition_group": "nar-standard",
-      "outcome": "details_pending",
-      "reason": "scheduled_pending_details",
-      "official_rank": "C",
-      "public_rank": "C",
-      "acquisition_completion": "pending_publication",
+      "outcome": "update",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
           "source_id": "nar-monthly-schedule-racelist",
@@ -2550,9 +2548,9 @@
       "meeting_id": "banei-obihiro-racecourse-2026-12-04",
       "acquisition_group": "banei",
       "outcome": "no_op",
-      "official_rank": "A",
-      "public_rank": "A",
-      "acquisition_completion": "implementation_gap",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
           "source_id": "banei-official-monthly-schedule-nar-detail",
@@ -2871,8 +2869,8 @@
         "https://www.jra.go.jp/keiba/calendar2026/2026/12/1227.html"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:28.765Z",
-      "fetch_ended_at": "2026-12-01T21:03:35.662Z"
+      "fetch_started_at": "2026-12-02T12:32:30.527Z",
+      "fetch_ended_at": "2026-12-02T12:32:36.911Z"
     },
     {
       "source_id": "nar-monthly-convene-info",
@@ -2913,8 +2911,8 @@
           "2026-12-31"
         ]
       },
-      "fetch_started_at": "2026-12-01T21:03:35.663Z",
-      "fetch_ended_at": "2026-12-01T21:03:36.196Z",
+      "fetch_started_at": "2026-12-02T12:32:36.911Z",
+      "fetch_ended_at": "2026-12-02T12:32:38.731Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 101,
@@ -2966,8 +2964,8 @@
           "2026-12-31"
         ]
       },
-      "fetch_started_at": "2026-12-01T21:03:46.286Z",
-      "fetch_ended_at": "2026-12-01T21:03:48.476Z",
+      "fetch_started_at": "2026-12-02T12:32:50.059Z",
+      "fetch_ended_at": "2026-12-02T12:32:51.166Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 12,
@@ -3037,8 +3035,8 @@
         }
       ],
       "supplemental_failures": [],
-      "fetch_started_at": "2026-12-01T21:03:36.196Z",
-      "fetch_ended_at": "2026-12-01T21:03:36.992Z"
+      "fetch_started_at": "2026-12-02T12:32:38.731Z",
+      "fetch_ended_at": "2026-12-02T12:32:39.488Z"
     },
     {
       "source_id": "iwatekeiba-official-calendar",
@@ -3090,8 +3088,8 @@
         "https://www.iwatekeiba.or.jp/calendar/2026_12"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:36.992Z",
-      "fetch_ended_at": "2026-12-01T21:03:37.562Z"
+      "fetch_started_at": "2026-12-02T12:32:39.488Z",
+      "fetch_ended_at": "2026-12-02T12:32:40.084Z"
     },
     {
       "source_id": "hyogo-urban-keiba-official-calendar",
@@ -3143,8 +3141,8 @@
         "https://www.sonoda-himeji.jp/schedule/2026/12"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:37.562Z",
-      "fetch_ended_at": "2026-12-01T21:03:38.550Z"
+      "fetch_started_at": "2026-12-02T12:32:40.085Z",
+      "fetch_ended_at": "2026-12-02T12:32:40.962Z"
     },
     {
       "source_id": "tokai-region-joint-official-calendar",
@@ -3203,8 +3201,8 @@
         "end": "2027-03-31"
       },
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:38.550Z",
-      "fetch_ended_at": "2026-12-01T21:03:40.031Z"
+      "fetch_started_at": "2026-12-02T12:32:40.962Z",
+      "fetch_ended_at": "2026-12-02T12:32:42.336Z"
     },
     {
       "source_id": "hokkaido-keiba-official-calendar",
@@ -3258,8 +3256,8 @@
       "requested_month_count": 1,
       "successful_month_count": 1,
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:40.031Z",
-      "fetch_ended_at": "2026-12-01T21:03:40.814Z"
+      "fetch_started_at": "2026-12-02T12:32:42.336Z",
+      "fetch_ended_at": "2026-12-02T12:32:45.075Z"
     },
     {
       "source_id": "kanazawa-keiba-official-calendar",
@@ -3354,8 +3352,8 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:40.814Z",
-      "fetch_ended_at": "2026-12-01T21:03:42.756Z"
+      "fetch_started_at": "2026-12-02T12:32:45.075Z",
+      "fetch_ended_at": "2026-12-02T12:32:47.026Z"
     },
     {
       "source_id": "kochi-keiba-official-calendar",
@@ -3426,8 +3424,8 @@
       "published_plan_as_of": "2026-02-26",
       "schedule_status": "official_published_plan_subject_to_change",
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:42.756Z",
-      "fetch_ended_at": "2026-12-01T21:03:43.918Z"
+      "fetch_started_at": "2026-12-02T12:32:47.026Z",
+      "fetch_ended_at": "2026-12-02T12:32:48.148Z"
     },
     {
       "source_id": "saga-keiba-official-calendar",
@@ -3621,8 +3619,8 @@
       },
       "schedule_status": "annual_official_plan_plus_published_monthly_positive_union",
       "failures": [],
-      "fetch_started_at": "2026-12-01T21:03:43.918Z",
-      "fetch_ended_at": "2026-12-01T21:03:46.285Z"
+      "fetch_started_at": "2026-12-02T12:32:48.148Z",
+      "fetch_ended_at": "2026-12-02T12:32:50.059Z"
     }
   ],
   "mother_set_complete": false,
