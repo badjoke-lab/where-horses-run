@@ -23,14 +23,17 @@ export function parseNrcSchedulePage(html,{sourceUrl=CYPRUS_SCHEDULE_URL}={}){
   for(const m of html.matchAll(rx)){
     const month=MONTH_NUMBER[String(m[2]).toLowerCase()];
     if(!month) continue;
-    rows.push({month,label:m[3],url:new URL(m[1],sourceUrl).href});
+    if(MONTH_NUMBER[m[3].slice(0,3).toLowerCase()]!==month) throw new Error('NRC link month mismatch');
+    const url=new URL(m[1],sourceUrl);
+    if(url.protocol!=='https:'||!['www.nicosiaraceclub.com.cy','nicosiaraceclub.com.cy'].includes(url.hostname)) throw new Error('NRC schedule document outside approved HTTPS hosts');
+    rows.push({month,label:m[3],url:url.href});
   }
   const out=[...new Map(rows.map(r=>[r.month,r])).values()].sort((a,b)=>a.month-b.month);
   if(!out.length) throw new Error('NRC monthly schedule PDF links missing');
   return out;
 }
 
-export function parseNrcSchedulePdfText(text,{sourceUrl}={}){
+export function parseNrcSchedulePdfText(text,{sourceUrl,expectedMonth}={}){
   if(typeof text!=='string'||!text.trim()) throw new Error('NRC schedule PDF text must be non-empty');
   if(!/Performance\s+Date\s+Day\s+Start\s+Time/i.test(text)) throw new Error('NRC monthly schedule PDF fingerprint missing');
   const rows=[];
@@ -39,6 +42,8 @@ export function parseNrcSchedulePdfText(text,{sourceUrl}={}){
     const month=Number(m[2]);
     const day=Number(m[1]);
     const date=String(year)+'-'+pad(month)+'-'+pad(day);
+    if(new Date(Date.UTC(year,month-1,day)).toISOString().slice(0,10)!==date) throw new Error('NRC invalid calendar date: '+date);
+    if(expectedMonth!==undefined&&month!==expectedMonth) throw new Error('NRC monthly PDF month mismatch: '+date);
     rows.push({date,racecourse_id:CYPRUS_RACECOURSE_ID,venue_name:'Nicosia Racecourse',source_url:sourceUrl});
   }
   const out=[...new Map(rows.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -66,4 +71,14 @@ export function buildCyprusMeetingRecord(row,{checkedAt}={}){
   const capability_rank=deriveBestAvailableRank(record,[]);
   record.acquisition_completion=classifyAcquisitionCompletion({...record,capability_rank},{technical_capability_rank:'C'});
   return {...record,capability_rank};
+}
+
+/** Only independently verified positive observations may be emitted.
+ * A failed month must not erase another month's eligible dates.
+ */
+export function resolveNrcWindow({rows,requestedMonths,verifiedMonths,sourceErrors,parseFailures,start,end}){
+  const inWindow=rows.filter(r=>r.date>=start&&r.date<end);
+  const complete=requestedMonths.every(key=>verifiedMonths.includes(key))&&!sourceErrors.length&&!parseFailures.length;
+  const status=complete||inWindow.length>0?'success':sourceErrors.length?'network_error':'parser_failure';
+  return {status,coverage_claim:complete?'official_source_visible_horizon':inWindow.length?'source_visible_partial':'acquisition_failed_preserve_verified_state',rows:status==='success'?inWindow:[]};
 }

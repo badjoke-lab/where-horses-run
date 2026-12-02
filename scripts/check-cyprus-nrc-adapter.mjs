@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {buildCyprusMeetingRecord,parseNrcSchedulePage,parseNrcSchedulePdfText} from './timetable/cyprus-nrc-calendar-core.mjs';
+import {buildCyprusMeetingRecord,parseNrcSchedulePage,parseNrcSchedulePdfText,resolveNrcWindow} from './timetable/cyprus-nrc-calendar-core.mjs';
 
 const html='<h1>Race Meetings Schedule</h1><a href="#" onClick="MM_openBrWindow(\'html_pages/schedule_oct.pdf\',\'\',\'toolbar=no\')">October</a><a href="#" onClick="MM_openBrWindow(\'html_pages/schedule_nov.pdf\',\'\',\'toolbar=no\')">November</a>';
 const links=parseNrcSchedulePage(html);
@@ -18,6 +18,14 @@ assert.equal(rec.last_race_time_local,null);
 assert.deepEqual(rec.timetable_rows,[]);
 assert.equal(rec.racecourse_id,'cyprus--nicosia-racecourse');
 
+assert.throws(()=>parseNrcSchedulePdfText(text,{expectedMonth:11}),/month mismatch/);
+assert.throws(()=>parseNrcSchedulePdfText(text.replace('01/10/26','31/02/26')),/invalid calendar date/);
+assert.throws(()=>parseNrcSchedulePage(html.replace('schedule_oct.pdf','schedule_dec.pdf')),/link month mismatch/);
+const partial=resolveNrcWindow({rows,requestedMonths:['2026-10','2026-11'],verifiedMonths:['2026-10'],sourceErrors:[{month:'2026-11'}],parseFailures:[],start:'2026-10-01',end:'2026-11-15'});
+assert.equal(partial.status,'success');
+assert.equal(partial.coverage_claim,'source_visible_partial');
+assert.deepEqual(partial.rows,rows);
+assert.equal(resolveNrcWindow({rows:[],requestedMonths:['2026-11'],verifiedMonths:[],sourceErrors:[{}],parseFailures:[],start:'2026-11-01',end:'2026-11-15'}).status,'network_error');
 // PR smoke uses deterministic fixtures; scheduled production owns live source status.
 if(process.env.GITHUB_ACTIONS==='true' && process.env.WHR_SKIP_LIVE_ADAPTER_CHECK!=='1'){
   const output='.cyprus-live-'+process.pid+'.json';
