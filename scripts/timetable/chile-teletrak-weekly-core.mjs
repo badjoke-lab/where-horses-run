@@ -1,3 +1,4 @@
+import { recordDetailAcquisitionAttempt } from './detail-acquisition-attempt.mjs';
 import { deriveBestAvailableRank } from './best-available-rank.mjs';
 
 export const CHILE_TELETRAK_URL = 'https://teletrak.cl/';
@@ -413,5 +414,5 @@ export function enrichChileTeletrakCandidateWithProgrammeResults(candidate, { re
     };
     return { ...enriched, capability_rank: deriveBestAvailableRank(enriched, rows) };
   });
-  return { ...candidate, adapter_id: CHILE_TELETRAK_DETAIL_ADAPTER_ID, records };
+  return { ...candidate, adapter_id: CHILE_TELETRAK_DETAIL_ADAPTER_ID, records: records.map(record => recordDetailAcquisitionAttempt(record, { checkedAt: checked.toISOString(), sourceId: 'chile-teletrak-linked-programme' })) };
 }
