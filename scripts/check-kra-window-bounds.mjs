@@ -81,3 +81,19 @@ assert.deepEqual(assessKraWindowCoverage(2026, '2027-01-01', 30), {
 });
 
 console.log('KRA_WINDOW_BOUNDS: pass');
+
+const { buildKraDetailObservation } = await import('./timetable/kra-todayrace-core.mjs');
+const { recordDetailAcquisitionAttempt } = await import('./timetable/detail-acquisition-attempt.mjs');
+const { validateCalendarAuthorityMetadataV1 } = await import('./timetable/calendar-authority-metadata.mjs');
+for (const [detail_observation, expected] of [
+  [buildKraDetailObservation({ detail: { capability_rank: 'C' }, collectedStatus: 'success' }), 'source_error'],
+  [buildKraDetailObservation({ detail: null, collectedStatus: 'timeout' }), 'network_error'],
+  [buildKraDetailObservation({ detail: null, collectedStatus: 'invalid_json' }), 'parser_failure'],
+  [buildKraDetailObservation({ detail: { capability_rank: 'A', classifier: { race_count: 8 } }, collectedStatus: 'success' }), 'success'],
+  [{ status: 'unsupported' }, 'implementation_gap'],
+  [{ status: 'not_published' }, 'pending_publication'],
+]) {
+  const { acquisition_attempt } = recordDetailAcquisitionAttempt({ detail_observation }, { checkedAt: '2026-12-03T00:00:00Z', sourceId: 'kra-today-race' });
+  assert.equal(acquisition_attempt.status, expected);
+  assert.deepEqual(validateCalendarAuthorityMetadataV1({ acquisition_attempt }), []);
+}

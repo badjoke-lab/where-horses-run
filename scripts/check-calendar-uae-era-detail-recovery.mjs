@@ -106,3 +106,19 @@ console.log(JSON.stringify({
   official_hostname: uaeEraDetailContractV1.official_hostname,
   public_ceiling: uaeEraDetailContractV1.public_ceiling,
 }));
+
+const { classifyEraDetailOutcome, recordDetailAcquisitionAttempt } = await import('./timetable/detail-acquisition-attempt.mjs');
+const { validateCalendarAuthorityMetadataV1 } = await import('./timetable/calendar-authority-metadata.mjs');
+for (const [detail, childStatus, expected] of [
+  [null, 'timeout', 'network_error'],
+  [null, 'invalid_json', 'parser_failure'],
+  [null, 'child_failed', 'source_error'],
+  [{ publication_status: 'not_published', source_errors: [] }, 'success', 'pending_publication'],
+  [{ publication_status: 'not_published', source_errors: ['failure'] }, 'success', 'source_error'],
+  [{ classification: { rank: 'A' }, source_errors: [] }, 'success', 'success'],
+  [{ classification: { rank: 'C' }, source_errors: [] }, 'success', 'source_error'],
+  [{ presence_observation: { state: 'confirmed_non_running' } }, 'success', 'not_applicable'],
+]) {
+  const { acquisition_attempt } = recordDetailAcquisitionAttempt({ detail_observation: classifyEraDetailOutcome(detail, childStatus) }, { checkedAt: '2026-12-03T00:00:00Z', sourceId: 'era-racecard-public-timetable' });
+  if (acquisition_attempt.status !== expected || validateCalendarAuthorityMetadataV1({ acquisition_attempt }).length) throw new Error('ERA attempt mismatch: ' + JSON.stringify({ acquisition_attempt, expected }));
+}

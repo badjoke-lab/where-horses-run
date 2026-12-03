@@ -1,3 +1,4 @@
+import { recordDetailAcquisitionAttempt } from './detail-acquisition-attempt.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -321,7 +322,7 @@ const artifact = {
     detail_collection: detailCollection,
   },
   window: { start_date: startDate, end_date_exclusive: endDateExclusive, days },
-  records,
+  records: records.map(record => recordDetailAcquisitionAttempt(record, { checkedAt: generatedAt, sourceId: 'kra-today-race' })),
 };
 const absolute = path.resolve(output);
 fs.mkdirSync(path.dirname(absolute), { recursive: true });
