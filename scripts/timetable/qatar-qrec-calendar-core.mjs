@@ -33,7 +33,7 @@ function evidence(url,checkedAt){
 export function buildQatarMeetingRecord(meeting,{checkedAt,sourceUrl=QATAR_SOURCE_URL}={}){
   const racecourse=resolveQrecRacecourse(meeting?.meetingName);
   if(!racecourse) throw new Error('unknown QREC venue: '+String(meeting?.meetingName??''));
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(meeting?.date??''))) throw new Error('invalid QREC meeting date');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(meeting?.date??''))||!Number.isFinite(Date.parse(meeting.date+'T00:00:00Z'))||new Date(meeting.date+'T00:00:00Z').toISOString().slice(0,10)!==meeting.date) throw new Error('invalid QREC meeting date');
   const races=Array.isArray(meeting?.races)?meeting.races:[];
   const rows=races.map((race,index)=>({
     label:'Race '+(index+1),
@@ -41,7 +41,6 @@ export function buildQatarMeetingRecord(meeting,{checkedAt,sourceUrl=QATAR_SOURC
     race_name:typeof race?.name==='string'&&race.name.trim()?race.name.trim():null,
     distance_m:Number.isInteger(Number(race?.distance))&&Number(race.distance)>0?Number(race.distance):null,
   }));
-  const validTimes=rows.map(row=>row.post_time_local).filter(Boolean);
   const meetingId='qatar-qrec-'+racecourse.id.replace(/^qatar--/,'')+'-'+meeting.date;
   const e=evidence(sourceUrl,checkedAt);
   const record={
@@ -49,8 +48,8 @@ export function buildQatarMeetingRecord(meeting,{checkedAt,sourceUrl=QATAR_SOURC
     authority_id:QATAR_AUTHORITY_ID,racing_system_id:QATAR_SYSTEM_ID,
     racecourse_id:racecourse.id,date:meeting.date,timezone:QATAR_TIMEZONE,
     racing_type:'thoroughbred-and-arabian-flat',
-    first_race_time_local:validTimes[0]??null,
-    last_race_time_local:validTimes.at(-1)??null,
+    first_race_time_local:rows[0]?.post_time_local??null,
+    last_race_time_local:rows.at(-1)?.post_time_local??null,
     timetable_rows:rows,
     source:{source_id:QATAR_SOURCE_ID,official_url:sourceUrl,checked_at:checkedAt,extraction_method:'official_qrec_public_api'},
     route_id:'qrec-public-api-official-window',confidence:'high',review_status:'needs_review',

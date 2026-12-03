@@ -100,7 +100,7 @@ if(!sourceErrors.length){
     }
   }
 }
-const attemptStatus=sourceErrors.length?'network_error':(parseFailures.length?'parse_error':'success');
+const attemptStatus=sourceErrors.length?'network_error':(parseFailures.length||unknownVenues.length?'parser_failure':'success');
 const artifact={
   schema_version:'qatar-qrec-official-window-candidates-v1',
   generated_at:generatedAt,
@@ -111,9 +111,9 @@ const artifact={
   source_id:QATAR_SOURCE_ID,
   collection_target_rank:'best_available',
   raw_body_retained:false,
-  acquisition_attempt:{attempted_at:generatedAt,status:attemptStatus,source_id:QATAR_SOURCE_ID,route_id:'qrec-public-api-official-window',error_code:sourceErrors.length?'qrec_api_failed':(parseFailures.length?'qrec_normalize_failed':null)},
+  acquisition_attempt:{attempted_at:generatedAt,status:attemptStatus,source_id:QATAR_SOURCE_ID,route_id:'qrec-public-api-official-window',error_code:sourceErrors.length?'qrec_api_failed':(parseFailures.length?'qrec_normalize_failed':(unknownVenues.length?'qrec_unknown_venue':null))},
   discovery:{method:'official_qrec_public_frontend_api',source_url:sourceUrl,source_visible_rows:allMeetings.length,window_visible_rows:inWindow.length,rank_counts:ranks(records),completion_counts:completions(records)},
-  window:{start_date:start,end_date_exclusive:end,days,coverage_claim:'official_api_window_filtered_locally',coverage_note:'The QREC public API can return meetings beyond the requested query range; this runner filters strictly to the requested local date window. A 00:00 postTime is unpublished, not midnight. Source absence or API failure is not cancellation/non-running evidence.'},
+  window:{start_date:start,end_date_exclusive:end,days,coverage_claim:attemptStatus==='success'?'official_api_window_filtered_locally':(records.length?'source_visible_partial':'acquisition_failed_preserve_verified_state'),coverage_note:'The QREC public API can return meetings beyond the requested query range; this runner filters strictly to the requested local date window. A 00:00 postTime is unpublished, not midnight. Source absence or API failure is not cancellation/non-running evidence.'},
   records,
   diagnostics:{source_errors:sourceErrors,parse_failures:parseFailures,unknown_venues:unknownVenues,source_warnings:sourceWarnings}
 };
