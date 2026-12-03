@@ -1,5 +1,5 @@
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { TJK_STATIC_CALENDAR_URL, parseTjkStaticCalendarItems } from './tjk-static-calendar-core.mjs';
+import { TJK_STATIC_CALENDAR_URL, TJK_STATIC_CALENDAR_YEAR, parseTjkStaticCalendarItems } from './tjk-static-calendar-core.mjs';
 import { ENTRY_URL, parseTjkDate } from './tjk-current-future-candidates.mjs';
 
 export const ANNUAL_PAGE_URL = 'https://www.tjk.org/TR/YarisSever/Query/Page/YillikYarisProgramiCoklu';
@@ -160,7 +160,12 @@ export async function discoverAnnualFixtures({ startDate, endDateExclusive, fetc
       error_code: error?.name === 'TimeoutError' ? 'timeout' : 'fetch_error',
     });
 
+    let fallbackStartDate = startDate;
+    let staticCovered = false;
+    const staticYearStart = `${TJK_STATIC_CALENDAR_YEAR}-01-01`;
+    const staticYearEnd = `${TJK_STATIC_CALENDAR_YEAR + 1}-01-01`;
     try {
+      if (startDate < staticYearStart || startDate >= staticYearEnd) throw new Error('static calendar year outside requested start');
       const staticCalendar = await fetchStaticAnnualCalendar(startDate, endDateExclusive, fetchImpl);
       pages.push({
         page_number: null,
@@ -169,7 +174,11 @@ export async function discoverAnnualFixtures({ startDate, endDateExclusive, fetc
         annual_fixture_count: staticCalendar.annual_fixture_count,
         window_fixture_count: staticCalendar.fixtures.length,
       });
-      return {
+      if (endDateExclusive > staticYearEnd) {
+        for (const fixture of staticCalendar.fixtures) all.set(fixture.candidate_id, fixture);
+        fallbackStartDate = staticYearEnd;
+        staticCovered = true;
+      } else return {
         fixtures: staticCalendar.fixtures,
         pages,
         source_url: TJK_STATIC_CALENDAR_URL,
@@ -190,7 +199,7 @@ export async function discoverAnnualFixtures({ startDate, endDateExclusive, fetc
       });
     }
 
-    const cursor = new Date(`${startDate}T00:00:00Z`);
+    const cursor = new Date(`${fallbackStartDate}T00:00:00Z`);
     const end = new Date(`${endDateExclusive}T00:00:00Z`);
     const fallbackDays = [];
     while (cursor < end) {
@@ -225,14 +234,14 @@ export async function discoverAnnualFixtures({ startDate, endDateExclusive, fetc
       }));
       for (const result of results) {
         pages.push(result.page);
-        for (const fixture of result.fixtures) all.set(fixture.candidate_id, fixture);
+        for (const fixture of result.fixtures) all.set(fixture.candidate_id, { ...fixture, source_id: 'tjk-annual-programme-page-fallback' });
       }
     }
     return {
       fixtures: [...all.values()].sort((a, b) => a.date.localeCompare(b.date) || Number(a.racecourse_source_id) - Number(b.racecourse_source_id)),
       pages,
       source_url: ANNUAL_PAGE_URL,
-      schedule_source_id: 'tjk-annual-programme-page-fallback',
+      schedule_source_id: staticCovered ? 'tjk-static-annual-calendar' : 'tjk-annual-programme-page-fallback',
       daily_entry_url: ENTRY_URL,
     };
   }
