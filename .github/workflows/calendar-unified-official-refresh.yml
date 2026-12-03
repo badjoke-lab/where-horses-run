@@ -371,6 +371,9 @@ jobs:
           for url in 'https://www.tjk.org/robots.txt' 'https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami'; do
             curl --silent --show-error --connect-timeout 8 --max-time 20 --output /dev/null --write-out 'HTTP=%{http_code} DNS=%{time_namelookup} TCP=%{time_connect} TLS=%{time_appconnect} FIRST_BYTE=%{time_starttransfer} TOTAL=%{time_total}\n' "$url" || true
           done
+      - name: Probe two published official TJK programme PDFs without persistence
+        run: node scripts/timetable/probe-tjk-published-programme-pdf.mjs
+        continue-on-error: true
       - name: Collect actual TJK near-window evidence without publishing
         run: |
           node scripts/timetable/run-tjk-current-best-available.mjs --days=3 --output=.calendar-probe/tjk.json
