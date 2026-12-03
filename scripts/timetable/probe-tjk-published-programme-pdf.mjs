@@ -62,6 +62,18 @@ for (const s of specimens) {
     try {
       if(pdf.numPages>40) throw new Error('Unexpected page count');
       for(let i=1;i<=pdf.numPages;i++) pages.push((await (await pdf.getPage(i)).getTextContent()).items.map(x=>x.str??'').join(' '));
+      const normalized=pages.map(p=>normalizeTjkCalendarToken(p).replace(/\s+/g,' '));
+      console.log('TJK_PDF_LAYOUT: '+JSON.stringify({
+        venue:s.venue,pages:pdf.numPages,
+        page_text_lengths:normalized.map(p=>p.length),
+        identity_markers:normalized.slice(0,3).map(p=>({
+          hipodromu:p.includes('HIPODROMU'),resmi_program:p.includes('RESMI PROGRAM'),
+          venue:p.includes(s.venue),expected_date:p.includes(s.date),
+          numeric_dates:[...new Set(p.match(/\b\d{1,2}[.\/-]\d{1,2}[.\/-]20\d{2}\b/g)??[])].slice(0,8),
+          month_dates:[...new Set(p.match(/\b\d{1,2}\s+ARALIK\s+20\d{2}\b/g)??[])].slice(0,8),
+          race_headers:[...p.matchAll(/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*(?:KOSU|YARIS)\s*[-–—:]?\s*([01]?\d|2[0-3])[.:]([0-5]\d)\b/g)].map(m=>({race:Number(m[1]),time:m[2].padStart(2,'0')+':'+m[3]}))
+        }))
+      }));
       const rows=parseProgrammePages(pages,s);
       console.log('TJK_PDF_LIVE: '+JSON.stringify({url:s.url,venue:s.venue,race_count:rows.length,first:rows[0].post_time_local,last:rows.at(-1).post_time_local,status:'success'}));
       ok++;
