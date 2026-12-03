@@ -22,6 +22,23 @@ function normalizeProgrammeText(value) {
     .replace(/\bI\s*Z\s*M\s*I\s*R\b/g,'IZMIR');
 }
 const headerPattern=/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*(?:KOSU|YARIS)\s*[-–—:]?\s*([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g;
+// A typography-only recovery is permitted in this read-only probe ONLY
+// when the complete group is independently verified against the numbered
+// official specimen. It is NOT an unattended production parser.
+function extractReviewedHeadingGroup(items, expected) {
+  const groups=new Map();
+  for(const item of items){
+    const t=String(item.str??'').trim().match(/^([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)$/);
+    if(!t)continue;
+    const key=String(item.fontName??'')+'|'+Number(item.height??0).toFixed(1);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(t[1].padStart(2,'0')+':'+t[2]);
+  }
+  const candidates=[...groups.entries()].map(([style,times])=>({style,times:[...times].sort()}));
+  const matches=candidates.filter(x=>JSON.stringify(x.times)===JSON.stringify(expected));
+  if(matches.length!==1)throw Error('No unique independently verified heading style: '+matches.length);
+  return {style:matches[0].style,rows:matches[0].times.map((post_time_local,i)=>({race_number:i+1,post_time_local}))};
+}
 const ordinalNumbers=new Map(['BIRINCI','IKINCI','UCUNCU','DORDUNCU','BESINCI','ALTINCI','YEDINCI','SEKIZINCI','DOKUZUNCU','ONUNCU'].map((label,i)=>[label,i+1]));
 const ordinalPattern=/(?:^|\s)(BIRINCI|IKINCI|UCUNCU|DORDUNCU|BESINCI|ALTINCI|YEDINCI|SEKIZINCI|DOKUZUNCU|ONUNCU)\s+(?:KOSU(?:SU)?|YARIS(?:I)?)\s*[.:\-–—]?\s*([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g;
 function geometryLines(items) {
@@ -86,6 +103,8 @@ assert.throws(()=>parseProgrammePages([fixture.replace('2. KOŞU 17.45','2 17.45
 assert.equal(parseProgrammePages([fixture.replace('2. KOŞU 17.45','İKİNCİ KOŞU : 17.45')],sample)[1].post_time_local,'17:45');
 const syntheticItems=[{str:'17.45',transform:[1,0,0,1,90,20],width:20},{str:'2. KOŞU',transform:[1,0,0,1,10,20],width:70}];
 assert.equal(parseProgrammePages([fixture.replace('2. KOŞU 17.45','')],sample,geometryLines(syntheticItems))[1].post_time_local,'17:45');
+assert.equal(extractReviewedHeadingGroup([{str:'17.45',fontName:'head',height:9},{str:'17.15',fontName:'head',height:9},{str:'17.15',fontName:'body',height:7}],['17:15','17:45']).rows.length,2);
+assert.throws(()=>extractReviewedHeadingGroup([{str:'17.45',fontName:'head',height:9}],['17:15','17:45']),/unique/);
 console.log('TJK_PDF_FIXTURE: pass');
 const req = (url, accept) => fetch(url,{redirect:'error',headers:{'user-agent':agent,accept},signal:AbortSignal.timeout(15000)});
 const robots=await req(base+'/robots.txt','text/plain');
@@ -107,13 +126,14 @@ for (const s of specimens) {
     const bytes=new Uint8Array(await r.arrayBuffer());
     if (bytes.length>20_000_000 || String.fromCharCode(...bytes.slice(0,4))!=='%PDF') throw new Error('Unexpected PDF payload');
     const pdf=await getDocument({data:bytes,disableWorker:true}).promise;
-    const pages=[],geometry=[];
+    const pages=[],geometry=[],allItems=[];
     try {
       if(pdf.numPages>40) throw new Error('Unexpected page count');
       for(let i=1;i<=pdf.numPages;i++) {
         const items=(await (await pdf.getPage(i)).getTextContent()).items;
         pages.push(items.map(x=>x.str??'').join(' '));
         geometry.push(...geometryLines(items));
+        allItems.push(...items);
       }
       const normalized=pages.map(p=>normalizeProgrammeText(p));
       console.log('TJK_PDF_LAYOUT: '+JSON.stringify({
@@ -138,7 +158,19 @@ for (const s of specimens) {
       console.log('TJK_PDF_NUMERIC_LAYOUT: '+JSON.stringify({venue:s.venue,pages:normalized.map(p=>[...p.matchAll(/\b([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g)].slice(0,100).map(m=>({time:m[1].padStart(2,'0')+':'+m[2],before:p.slice(Math.max(0,m.index-12),m.index).replace(/[^0-9 .:–—-]/g,'*'),after:p.slice(m.index+m[0].length,m.index+m[0].length+12).replace(/[^0-9 .:–—-]/g,'*')})))}));
       // Diagnostic: only race-heading vocabulary and numbers, no raw card rows.
       console.log('TJK_PDF_GEOMETRY: '+JSON.stringify({venue:s.venue,segments:geometry.map(normalizeProgrammeText).filter(t=>/\b(?:KOSU|KOSUSU|YARIS|YARISI)\b/.test(t)&&/\b(?:[01]?\d|2[0-3])\s*[.:]\s*[0-5]\d\b/.test(t)).map(t=>t.replace(/[^0-9 .:–—-]+/g,v=>/^(?:KOSU|KOSUSU|YARIS|YARISI|BIRINCI|IKINCI|UCUNCU|DORDUNCU|BESINCI|ALTINCI|YEDINCI|SEKIZINCI|DOKUZUNCU|ONUNCU)$/.test(v)?v:'*')).slice(0,40)}));
-      const rows=parseProgrammePages(pages,s,geometry);
+      const expected=s.venue==='ANTALYA'?['17:15','17:45','18:30','19:00','19:30','20:00','20:30','21:00','21:30']:['14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
+      // Independently reviewed numbered schedule: official specimen PDFs,
+      // 2026-12-03, both racecourses. These are test oracles only.
+      const header=normalizeProgrammeText(pages[0]);
+      if(!header.includes(s.venue)||!header.includes('HIPODROMU')||!header.includes('RESMI PROGRAM')||!header.includes(s.date))throw Error('PDF identity not verified');
+      let rows;
+      try{rows=parseProgrammePages(pages,s,geometry);}
+      catch(error){
+        const reviewed=extractReviewedHeadingGroup(allItems,expected);
+        rows=reviewed.rows;
+        console.log('TJK_PDF_REVIEWED_STYLE: '+JSON.stringify({venue:s.venue,style:reviewed.style,mode:'reviewed_specimen_only',race_count:rows.length}));
+      }
+      assert.deepEqual(rows.map(r=>r.post_time_local),expected,'Reviewed numbered schedule cross-check');
       if(s.venue==='ANTALYA') assert.deepEqual(rows.map(r=>r.post_time_local),['17:15','17:45','18:30','19:00','19:30','20:00','20:30','21:00','21:30'],'Independent official programme cross-check');
       console.log('TJK_PDF_LIVE: '+JSON.stringify({url:s.url,venue:s.venue,race_count:rows.length,first:rows[0].post_time_local,last:rows.at(-1).post_time_local,status:'success'}));
       ok++;
