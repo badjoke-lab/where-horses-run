@@ -1,0 +1,20 @@
+name: Calendar fixed date refresh gap
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/fixed-date-refresh-gap.mjs'
+      - 'scripts/timetable/run-*-2026-*-window.mjs'
+      - 'scripts/check-calendar-fixed-date-refresh-gap.mjs'
+      - '.github/workflows/calendar-fixed-date-refresh-gap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-calendar-fixed-date-refresh-gap.mjs
