@@ -10,8 +10,20 @@ const specimens = [
   { url: base + '/resmiprogram/2026/20261203-resmi-program-Antalya.pdf', venue:'ANTALYA', date:'3 ARALIK 2026', races:9 },
   { url: base + '/resmiprogram/2026/20261203-resmi-program-%C4%B0zmir.pdf', venue:'IZMIR', date:'3 ARALIK 2026', races:8 },
 ];
+// PDF fonts can encode Turkish letters as legacy Western glyphs and insert
+// whitespace inside words. Limit repairs to explicit known racing labels.
+function normalizeProgrammeText(value) {
+  return normalizeTjkCalendarToken(String(value).normalize('NFKC')
+    .replace(/[Þþ]/g,'Ş').replace(/[Ðð]/g,'Ğ').replace(/[\u00ad\u200b]/g,''))
+    .replace(/\s+/g,' ')
+    .replace(/\bK\s*O\s*S\s*U\b/g,'KOSU')
+    .replace(/\bH\s*I\s*P\s*O\s*D\s*R\s*O\s*M\s*U\b/g,'HIPODROMU')
+    .replace(/\bA\s*N\s*T\s*A\s*L\s*Y\s*A\b/g,'ANTALYA')
+    .replace(/\bI\s*Z\s*M\s*I\s*R\b/g,'IZMIR');
+}
+const headerPattern=/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*(?:KOSU|YARIS)\s*[-–—:]?\s*([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g;
 export function parseProgrammePages(pages, specimen) {
-  const normalized = pages.map(p => normalizeTjkCalendarToken(p).replace(/\s+/g,' '));
+  const normalized = pages.map(p => normalizeProgrammeText(p));
   const cover = normalized[0];
   if (!cover || !cover.includes('HIPODROMU') || !cover.includes('RESMI PROGRAM') ||
       !cover.includes(specimen.venue) || !cover.includes(specimen.date)) {
@@ -19,7 +31,7 @@ export function parseProgrammePages(pages, specimen) {
   }
   const found = new Map();
   for (const page of normalized) {
-    for (const m of page.matchAll(/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*(?:KOSU|YARIS)\s*[-–—:]?\s*([01]?\d|2[0-3])[.:]([0-5]\d)\b/g)) {
+    for (const m of page.matchAll(headerPattern)) {
       const n=Number(m[1]), time=m[2].padStart(2,'0')+':'+m[3];
       if (found.has(n) && found.get(n)!==time) throw new Error('Conflicting race times');
       found.set(n,time);
@@ -37,6 +49,7 @@ assert.equal(parseProgrammePages([fixture],sample).length,2);
 assert.throws(()=>parseProgrammePages([fixture.replace('Antalya','İzmir')],sample),/identity/);
 assert.throws(()=>parseProgrammePages([fixture.replace('2. KOŞU','3. KOŞU')],sample),/Incomplete/);
 assert.throws(()=>parseProgrammePages([fixture+' 1. KOŞU 18.15'],sample),/Conflicting/);
+assert.equal(parseProgrammePages([fixture.replace('Antalya','A N T A L Y A').replace('Hipodromu','H I P O D R O M U').replaceAll('KOŞU','KOÞU').replace('17.15','17 . 15')],sample).length,2);
 console.log('TJK_PDF_FIXTURE: pass');
 const req = (url, accept) => fetch(url,{redirect:'error',headers:{'user-agent':agent,accept},signal:AbortSignal.timeout(15000)});
 const robots=await req(base+'/robots.txt','text/plain');
@@ -62,7 +75,7 @@ for (const s of specimens) {
     try {
       if(pdf.numPages>40) throw new Error('Unexpected page count');
       for(let i=1;i<=pdf.numPages;i++) pages.push((await (await pdf.getPage(i)).getTextContent()).items.map(x=>x.str??'').join(' '));
-      const normalized=pages.map(p=>normalizeTjkCalendarToken(p).replace(/\s+/g,' '));
+      const normalized=pages.map(p=>normalizeProgrammeText(p));
       console.log('TJK_PDF_LAYOUT: '+JSON.stringify({
         venue:s.venue,pages:pdf.numPages,
         page_text_lengths:normalized.map(p=>p.length),
@@ -71,8 +84,16 @@ for (const s of specimens) {
           venue:p.includes(s.venue),expected_date:p.includes(s.date),
           numeric_dates:[...new Set(p.match(/\b\d{1,2}[.\/-]\d{1,2}[.\/-]20\d{2}\b/g)??[])].slice(0,8),
           month_dates:[...new Set(p.match(/\b\d{1,2}\s+ARALIK\s+20\d{2}\b/g)??[])].slice(0,8),
-          race_headers:[...p.matchAll(/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*(?:KOSU|YARIS)\s*[-–—:]?\s*([01]?\d|2[0-3])[.:]([0-5]\d)\b/g)].map(m=>({race:Number(m[1]),time:m[2].padStart(2,'0')+':'+m[3]}))
+          race_headers:[...p.matchAll(headerPattern)].map(m=>({race:Number(m[1]),time:m[2].padStart(2,'0')+':'+m[3]}))
         }))
+      }));
+      // Log only candidate race-label fragments and times, not raw page text,
+      // names of entrants or the surrounding card.
+      console.log('TJK_PDF_TOKEN_LAYOUT: '+JSON.stringify({
+        venue:s.venue,
+        labels:pages.map(p=>[...p.matchAll(/(?:^|\s)([1-9]|1\d|2\d)\s*\.\s*([Kk][^\d\s]{1,7}(?:\s+[^\d\s]{1,2})?)\s*[-–—:]?\s*(\d{1,2}\s*[.:]\s*\d{2})/gu)].map(m=>({race:Number(m[1]),label_codepoints:[...m[2]].map(c=>c.codePointAt(0)),time:m[3].replace(/\s/g,'')})).slice(0,30)),
+        venue_compact:normalized[0].replace(/\s/g,'').includes(s.venue),
+        hipodrom_compact:normalized[0].replace(/\s/g,'').includes('HIPODROMU')
       }));
       const rows=parseProgrammePages(pages,s);
       console.log('TJK_PDF_LIVE: '+JSON.stringify({url:s.url,venue:s.venue,race_count:rows.length,first:rows[0].post_time_local,last:rows.at(-1).post_time_local,status:'success'}));
