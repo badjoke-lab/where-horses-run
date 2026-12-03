@@ -31,7 +31,12 @@ export function parseProgrammePages(pages, specimen) {
   }
   const found = new Map();
   for (const page of normalized) {
-    for (const m of page.matchAll(headerPattern)) {
+    // Some printed cards omit "Koşu" after the first heading. Only accept
+    // abbreviated headings with a separator, or an immediate age/category
+    // and breed heading. Never treat an arbitrary number/time pair as a race.
+    const abbreviated=/(?:^|\s)([1-9]|1\d|2\d)\s*[-–—:]\s*([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g;
+    const contextual=/(?:^|\s)([1-9]|1\d|2\d)\s+([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\s+(?=\d\s*Y(?:S|K)\.?\s*(?:ARAPLAR|INGILIZLER))/g;
+    for (const m of [...page.matchAll(headerPattern),...page.matchAll(abbreviated),...page.matchAll(contextual)]) {
       const n=Number(m[1]), time=m[2].padStart(2,'0')+':'+m[3];
       if (found.has(n) && found.get(n)!==time) throw new Error('Conflicting race times');
       found.set(n,time);
@@ -50,6 +55,9 @@ assert.throws(()=>parseProgrammePages([fixture.replace('Antalya','İzmir')],samp
 assert.throws(()=>parseProgrammePages([fixture.replace('2. KOŞU','3. KOŞU')],sample),/Incomplete/);
 assert.throws(()=>parseProgrammePages([fixture+' 1. KOŞU 18.15'],sample),/Conflicting/);
 assert.equal(parseProgrammePages([fixture.replace('Antalya','A N T A L Y A').replace('Hipodromu','H I P O D R O M U').replaceAll('KOŞU','KOÞU').replace('17.15','17 . 15')],sample).length,2);
+assert.equal(parseProgrammePages([fixture.replace('2. KOŞU 17.45','2 — 17.45')],sample)[1].post_time_local,'17:45');
+assert.equal(parseProgrammePages([fixture.replace('2. KOŞU 17.45','2 17.45 3 YK. INGILIZLER')],sample)[1].post_time_local,'17:45');
+assert.throws(()=>parseProgrammePages([fixture.replace('2. KOŞU 17.45','2 17.45 59 KG')],sample),/Incomplete/);
 console.log('TJK_PDF_FIXTURE: pass');
 const req = (url, accept) => fetch(url,{redirect:'error',headers:{'user-agent':agent,accept},signal:AbortSignal.timeout(15000)});
 const robots=await req(base+'/robots.txt','text/plain');
@@ -95,7 +103,9 @@ for (const s of specimens) {
         venue_compact:normalized[0].replace(/\s/g,'').includes(s.venue),
         hipodrom_compact:normalized[0].replace(/\s/g,'').includes('HIPODROMU')
       }));
+      console.log('TJK_PDF_NUMERIC_LAYOUT: '+JSON.stringify({venue:s.venue,pages:normalized.map(p=>[...p.matchAll(/\b([01]?\d|2[0-3])\s*[.:]\s*([0-5]\d)\b/g)].slice(0,100).map(m=>({time:m[1].padStart(2,'0')+':'+m[2],before:p.slice(Math.max(0,m.index-12),m.index).replace(/[^0-9 .:–—-]/g,'*'),after:p.slice(m.index+m[0].length,m.index+m[0].length+12).replace(/[^0-9 .:–—-]/g,'*')})))}));
       const rows=parseProgrammePages(pages,s);
+      if(s.venue==='ANTALYA') assert.deepEqual(rows.map(r=>r.post_time_local),['17:15','17:45','18:30','19:00','19:30','20:00','20:30','21:00','21:30'],'Independent official programme cross-check');
       console.log('TJK_PDF_LIVE: '+JSON.stringify({url:s.url,venue:s.venue,race_count:rows.length,first:rows[0].post_time_local,last:rows.at(-1).post_time_local,status:'success'}));
       ok++;
     } finally {await pdf.destroy();}
