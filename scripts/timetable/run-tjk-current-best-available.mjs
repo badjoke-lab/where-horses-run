@@ -4,12 +4,10 @@ import {
   ENTRY_URL,
   SCHEMA,
   TIMEZONE,
-  detectRaceSchedule,
-  discoverFromIndexHtml,
   turkeyDate,
 } from './tjk-current-future-candidates.mjs';
 import { discoverAnnualFixtures } from './tjk-annual-fixture-discovery.mjs';
-import { deriveBestAvailableRank } from './best-available-rank.mjs';
+import { enrichTjkFixture } from './tjk-fixture-detail-core.mjs';
 
 const TJK_RACECOURSE_IDENTITIES = new Map([
   ['1', { racecourse_id: 'adana-racecourse', name_en: 'Adana Racecourse', name_ja: 'アダナ競馬場' }],
@@ -65,78 +63,9 @@ async function fetchHtml(url) {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`TJK programme page fetch failed: HTTP ${response.status} ${url}`);
+  const contentType = response.headers.get('content-type') ?? '';
+  if (contentType && !/html/i.test(contentType)) throw new Error('TJK programme response is not HTML');
   return response.text();
-}
-
-async function enrichBestAvailableFromAnnualFixture(fixture, startDate) {
-  try {
-    const indexHtml = await fetchHtml(fixture.source_url);
-    const discovered = discoverFromIndexHtml(indexHtml, fixture.source_url, startDate);
-    const detail = discovered.candidates.find((candidate) =>
-      candidate.date === fixture.date && candidate.racecourse_source_id === fixture.racecourse_source_id,
-    );
-    if (!detail) {
-      return bindRacecourseIdentity({
-        ...fixture,
-        detail_observation: { status: 'not_published', race_count: 0, conflicts: [] },
-      });
-    }
-
-    const detailHtml = await fetchHtml(detail.source_url);
-    const detected = detectRaceSchedule(detailHtml);
-    if (detected.schedule.length === 0) {
-      return bindRacecourseIdentity({
-        ...fixture,
-        source_url: detail.source_url,
-        provenance: {
-          ...fixture.provenance,
-          detail_discovered_from: fixture.source_url,
-          detail_discovered_href: detail.provenance.discovered_href,
-          detail_discovery_method: 'official_page_discovered_venue_detail',
-        },
-        detail_observation: {
-          status: detected.conflicts.length ? 'conflict' : 'not_published',
-          race_count: 0,
-          conflicts: detected.conflicts,
-        },
-      });
-    }
-
-    const firstRaceTime = detected.schedule[0].post_time_local;
-    const lastRaceTime = detected.schedule.at(-1).post_time_local;
-    const capabilityRank = deriveBestAvailableRank({
-      first_race_time_local: firstRaceTime,
-      last_race_time_local: lastRaceTime,
-      timetable_rows: detected.schedule,
-    });
-
-    return bindRacecourseIdentity({
-      ...fixture,
-      source_url: detail.source_url,
-      capability_rank: capabilityRank,
-      first_race_time_local: firstRaceTime,
-      last_race_time_local: lastRaceTime,
-      timetable_rows: detected.schedule,
-      provenance: {
-        ...fixture.provenance,
-        detail_discovered_from: fixture.source_url,
-        detail_discovered_href: detail.provenance.discovered_href,
-        detail_discovery_method: 'official_page_discovered_venue_detail',
-      },
-      detail_observation: {
-        status: 'available',
-        evaluated_capability_rank: 'A+',
-        race_count: detected.schedule.length,
-        conflicts: [],
-      },
-    });
-  } catch (error) {
-    if (String(error?.message ?? '').startsWith('Unknown TJK domestic racecourse source id:')) throw error;
-    return bindRacecourseIdentity({
-      ...fixture,
-      detail_observation: { status: 'source_error', race_count: 0, conflicts: [] },
-    });
-  }
 }
 
 function parseArgs(argv) {
@@ -191,7 +120,7 @@ if (!acquisitionFailure && annual.fixtures.length === 0 && fallbackPageFailures.
 
 const candidates = [];
 for (const fixture of annual.fixtures) {
-  candidates.push(await enrichBestAvailableFromAnnualFixture(fixture, startDate));
+  candidates.push(bindRacecourseIdentity(await enrichTjkFixture(fixture, { startDate, fetchHtml })));
 }
 
 const rankCounts = Object.fromEntries(

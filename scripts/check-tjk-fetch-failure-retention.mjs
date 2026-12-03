@@ -144,3 +144,26 @@ if (process.env.GITHUB_ACTIONS === 'true') {
 }
 
 console.log('TJK_FETCH_FAILURE_RETENTION: pass');
+
+const { fixtureProgrammeIndexUrl, enrichTjkFixture } = await import('./timetable/tjk-fixture-detail-core.mjs');
+const fixture = { date: '2026-12-03', racecourse: 'Ankara', racecourse_source_id: '5', source_url: TJK_STATIC_CALENDAR_URL, capability_rank: 'C', provenance: { discovery_method: 'official_static_annual_calendar_pdf' } };
+const indexUrl = fixtureProgrammeIndexUrl(fixture);
+assert.equal(new URL(indexUrl).searchParams.get('QueryParameter_Tarih'), '03/12/2026');
+assert.equal(new URL(indexUrl).searchParams.get('SehirId'), '5');
+const detailHref = '/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?QueryParameter_Tarih=03%2F12%2F2026&SehirAdi=Ankara&SehirId=5';
+const detailCalls = [];
+const enriched = await enrichTjkFixture(fixture, { startDate: fixture.date, fetchHtml: async url => { detailCalls.push(url); return url === indexUrl ? '<a href="' + detailHref + '">Ankara</a>' : '<p>1. Koşu: 14:00</p><p>2. Koşu: 14:30</p>'; } });
+assert.deepEqual(detailCalls, [indexUrl, new URL(detailHref, indexUrl).href]);
+assert.equal(enriched.acquisition_attempt.status, 'success');
+assert.equal(enriched.first_race_time_local, '14:00');
+assert.equal(enriched.last_race_time_local, '14:30');
+assert.equal(enriched.provenance.discovered_from, fixture.provenance.discovered_from);
+const empty = await enrichTjkFixture(fixture, { startDate: fixture.date, fetchHtml: async () => '<html>unexpected response</html>' });
+assert.equal(empty.acquisition_attempt.status, 'source_error');
+assert.equal(empty.source_url, TJK_STATIC_CALENDAR_URL);
+assert.equal(empty.capability_rank, 'C');
+const nextYearCalls = [];
+const nextYear = await discoverAnnualFixtures({ startDate: '2027-01-01', endDateExclusive: '2027-01-02', fetchImpl: async url => { nextYearCalls.push(url); if (url.includes('/Query/Data/')) throw new Error('annual unavailable'); const href = '/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih=01%2F01%2F2027&SehirAdi=Ankara&SehirId=5'; return { ok: true, status: 200, text: async () => '<a href="' + href + '">Ankara</a>' }; } });
+assert.equal(nextYear.fixtures.length, 1);
+assert.equal(nextYear.fixtures[0].date, '2027-01-01');
+assert.ok(!nextYearCalls.includes(TJK_STATIC_CALENDAR_URL), '2026 PDF must not be fetched for a 2027-only window');
