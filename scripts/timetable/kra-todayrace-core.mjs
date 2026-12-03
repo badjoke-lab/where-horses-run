@@ -250,7 +250,8 @@ export function buildKraDetailObservation({ detail, collectedStatus }) {
 
   if (!usable) {
     return {
-      status: sourceFailure ? 'source_error' : collectedStatus,
+      status: 'source_error',
+      error_code: collectedStatus === 'success' ? 'kra_detail_no_usable_evidence' : `kra_detail_${collectedStatus}`,
       race_count: 0,
       conflicts: [],
       reason: `KRA detail acquisition did not yield usable stronger evidence (${collectedStatus}).`,
@@ -260,6 +261,7 @@ export function buildKraDetailObservation({ detail, collectedStatus }) {
   if (sourceFailure) {
     return {
       status: 'source_error',
+      error_code: 'kra_detail_source_error',
       race_count: detail.classifier?.race_count ?? 0,
       conflicts: [],
       reason: 'KRA detail acquisition retained usable official evidence but the current collection also contains a source failure.',

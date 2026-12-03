@@ -1,3 +1,4 @@
+import { classifyEraDetailOutcome, recordDetailAcquisitionAttempt } from './detail-acquisition-attempt.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -19,9 +20,10 @@ function collectDetail(fixture) {
     'scripts/timetable/collect-uae-era-detail-artifacts.mjs',
     `--date=${fixture.date}`,
     `--racecourse-id=${fixture.racecourse_id}`,
-  ], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
-  if (result.error || result.status !== 0) return null;
-  try { return JSON.parse(result.stdout); } catch { return null; }
+  ], { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, timeout: 120_000, killSignal: 'SIGKILL' });
+  if (result.error) return { detail: null, status: result.error.code === 'ETIMEDOUT' ? 'timeout' : 'child_error' };
+  if (result.status !== 0) return { detail: null, status: 'child_failed' };
+  try { return { detail: JSON.parse(result.stdout), status: 'success' }; } catch { return { detail: null, status: 'invalid_json' }; }
 }
 
 const output = arg('output');
@@ -36,11 +38,11 @@ const generatedAt = new Date().toISOString();
 const records = [];
 const meetingPresenceRecords = [];
 for (const fixture of discovery.fixtures) {
-  const detail = collectDetail(fixture);
+  const { detail, status: childStatus } = collectDetail(fixture);
+  const outcome = classifyEraDetailOutcome(detail, childStatus);
   const classification = detail?.classification ?? null;
   if (detail?.presence_observation?.state === 'confirmed_non_running') meetingPresenceRecords.push(detail.presence_observation);
-  const usableDetail = detail && (detail.source_errors ?? []).length === 0 && ['B', 'B+', 'A', 'A+'].includes(classification?.rank);
-  const pendingPublication = detail?.publication_status === 'not_published';
+  const usableDetail = outcome.status === 'available';
   const capabilityRank = usableDetail ? classification.rank : 'C';
   const scheduleUrl = fixture.source?.official_url ?? discovery.official_url;
   records.push({
@@ -60,8 +62,7 @@ for (const fixture of discovery.fixtures) {
         : scheduleUrl,
     },
     detail_observation: {
-      status: usableDetail ? 'available' : pendingPublication ? 'not_published' : detail ? 'source_error' : 'not_published',
-      ...(usableDetail ? { evaluated_capability_rank: 'A' } : {}),
+      ...outcome,
       race_count: usableDetail ? detail.meeting?.race_count ?? 0 : 0,
       conflicts: [],
     },
@@ -81,7 +82,7 @@ const artifact = {
     official_fixture_count: discovery.fixtures.length,
   },
   window: { start_date: asOf, end_date_exclusive: discovery.end_date_exclusive, days },
-  records,
+  records: records.map(record => recordDetailAcquisitionAttempt(record, { checkedAt: new Date().toISOString(), sourceId: 'era-racecard-public-timetable' })),
   meeting_presence_records: meetingPresenceRecords,
 };
 const absolute = path.resolve(output);
