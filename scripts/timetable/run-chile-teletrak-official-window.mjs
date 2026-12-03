@@ -228,7 +228,7 @@ try {
   // Only expected source-content validation failures are isolated.
   // Unexpected programmer/IO failures still stop the command.
   if (!/Chile Teletrak (?:source body|weekly fingerprint)/.test(String(error?.message ?? error))) throw error;
-  rejectSchedule('parse_error', 'teletrak_weekly_fingerprint_failed', {
+  rejectSchedule('parser_failure', 'teletrak_weekly_fingerprint_failed', {
     parseFailures: [{ code: 'weekly_fingerprint_failed', source_url: CHILE_TELETRAK_URL }],
   });
 }
@@ -240,7 +240,7 @@ const conflictingLinks = diagnostics.parse_failures.filter((row) => row.code ===
 const otherParseFailures = diagnostics.parse_failures.filter((row) => row.code !== 'multiple_programme_links');
 if (diagnostics.unknown_venues.length > 0 || otherParseFailures.length > 0) {
   const unknownVenues = diagnostics.unknown_venues.map(({ date }) => ({ date }));
-  rejectSchedule('parse_error', 'teletrak_weekly_schedule_rejected', {
+  rejectSchedule('parser_failure', 'teletrak_weekly_schedule_rejected', {
     unknownVenues,
     parseFailures: [...diagnostics.parse_failures, ...unknownVenues.map(({ date }) => ({ code: 'unknown_domestic_venue', date }))],
   });
@@ -254,7 +254,7 @@ if (conflictingKeys.size) {
   // A completely ambiguous collection is still rejected without inventing
   // zero-meeting evidence or any candidate for publication.
   if (!scheduleCandidate.records.length) {
-    rejectSchedule('parse_error', 'teletrak_weekly_schedule_rejected', { parseFailures: diagnostics.parse_failures });
+    rejectSchedule('parser_failure', 'teletrak_weekly_schedule_rejected', { parseFailures: diagnostics.parse_failures });
   }
   diagnostics.records_emitted = scheduleCandidate.records.length;
   diagnostics.quarantined_meetings = conflictingLinks.map(({ date, racecourse_id, code }) => ({ date, racecourse_id, code }));

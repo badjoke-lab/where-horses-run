@@ -336,7 +336,7 @@ try {
     execFileSync(process.execPath, ['scripts/timetable/run-chile-teletrak-official-window.mjs',
       '--fixture=' + fixtureFile, '--output=' + artifactFile, '--as-of=2026-11-13', '--days=3'], { encoding: 'utf8', timeout: 30000 });
     const artifact = JSON.parse(fs.readFileSync(artifactFile, 'utf8'));
-    assert.equal(artifact.acquisition_attempt.status, 'parse_error');
+    assert.equal(artifact.acquisition_attempt.status, 'parser_failure');
     assert.equal(artifact.acquisition_attempt.error_code, expected);
     assert.deepEqual(artifact.records, []);
     assert.deepEqual(artifact.meeting_presence_records, []);
@@ -363,3 +363,12 @@ console.log('BEST_AVAILABLE_RANK_PATH: pass');
 console.log('PENDING_DETAIL_PRESERVES_C: pass');
 console.log('DETAIL_FAILURE_PRESERVES_C: pass');
 console.log('UNKNOWN_VENUE_FAIL_CLOSED: pass');
+
+// Attempt metadata is explicit, independent of retained rank.
+for (const row of enriched.records) {
+  assert.equal(row.acquisition_attempt.attempted_at, '2026-09-10T23:05:00.000Z');
+  assert.equal(row.acquisition_attempt.status, row.detail_observation.status === 'available' ? 'success' : 'pending_publication');
+  assert.equal(row.acquisition_attempt.source_id, 'chile-teletrak-linked-programme');
+}
+assert.equal(failedHch.acquisition_attempt.status, 'source_error');
+assert.equal(failedHch.acquisition_attempt.error_code, 'http_503');

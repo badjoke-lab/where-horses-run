@@ -1,3 +1,4 @@
+import { recordDetailAcquisitionAttempt } from './detail-acquisition-attempt.mjs';
 import { deriveBestAvailableRank } from './best-available-rank.mjs';
 
 export const IRELAND_HRI_SOURCE_ID = 'hri-fixtures';
@@ -236,5 +237,5 @@ export function enrichIrelandHriCandidateWithRacecards(candidate, { meetings = [
     };
     return { ...enriched, capability_rank: deriveBestAvailableRank(enriched, rows) };
   });
-  return { ...candidate, adapter_id: IRELAND_HRI_DETAIL_ADAPTER_ID, source_id: IRELAND_HRI_DETAIL_SOURCE_ID, records };
+  return { ...candidate, adapter_id: IRELAND_HRI_DETAIL_ADAPTER_ID, source_id: IRELAND_HRI_DETAIL_SOURCE_ID, records: records.map(record => recordDetailAcquisitionAttempt(record, { checkedAt: checked.toISOString(), sourceId: 'hri-racecards-month' })) };
 }

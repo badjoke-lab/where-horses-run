@@ -129,3 +129,11 @@ assert(unexpected.parse_failures.some((failure) => failure.code === 'no_records_
 
 console.log('IRELAND_HRI_FIXTURE_ADAPTER: pass');
 console.log('IRELAND_HRI_RACECARD_ENRICHMENT: pass');
+
+assert.equal(ballinrobe.acquisition_attempt.status, 'success');
+assert.equal(ballinrobe.acquisition_attempt.source_id, IRELAND_HRI_DETAIL_SOURCE_ID);
+assert.equal(downpatrick.acquisition_attempt.status, 'pending_publication');
+assert.equal(failedBallinrobe.acquisition_attempt.status, 'network_error');
+assert.equal(failedBallinrobe.acquisition_attempt.error_code, 'racecard_month_fetch_failed');
+const parseFailed = enrichIrelandHriCandidateWithRacecards(candidate, { sourceErrorsByMonth: { '2026-09': { code: 'racecard_month_parse_failed' } }, checkedAt: '2026-09-10T18:31:43Z' });
+assert.equal(parseFailed.records.find(row => row.date === '2026-09-11').acquisition_attempt.status, 'parser_failure');
