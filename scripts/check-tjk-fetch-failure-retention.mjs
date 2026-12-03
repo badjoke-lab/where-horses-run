@@ -167,3 +167,10 @@ const nextYear = await discoverAnnualFixtures({ startDate: '2027-01-01', endDate
 assert.equal(nextYear.fixtures.length, 1);
 assert.equal(nextYear.fixtures[0].date, '2027-01-01');
 assert.ok(!nextYearCalls.includes(TJK_STATIC_CALENDAR_URL), '2026 PDF must not be fetched for a 2027-only window');
+
+const { classifyTjkFixtureCoverage } = await import('./timetable/tjk-fixture-detail-core.mjs');
+assert.deepEqual(classifyTjkFixtureCoverage(partialFallback,null),{claim:'source_visible_partial',failed_dates:['2026-09-26'],observed_fixtures:1});
+assert.equal(classifyTjkFixtureCoverage(fallback,null).claim,'official_fixture_window');
+assert.equal(classifyTjkFixtureCoverage({fixtures:[],pages:[]},{status:'network_error'}).claim,'acquisition_failed_preserve_verified_state');
+assert.match(source,/fallback_partial_window/);
+assert.match(source,/if \(!acquisitionFailure && fallbackPageFailures.length > 0\)/);
