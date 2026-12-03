@@ -25,6 +25,15 @@ assert.equal(a.capability_rank,'A');
 assert.equal(a.timetable_rows[0].race_name,'Race One');
 assert.equal(a.timetable_rows[1].distance_m,1700);
 
+
+// Missing boundary times must not be promoted from an interior race.
+const partial=(postTimes)=>buildQatarMeetingRecord({date:'2026-12-05',meetingName:'Al Uqda Race Meeting',races:postTimes.map(postTime=>({postTime}))},{checkedAt:'2026-12-04T00:00:00Z'});
+assert.equal(partial(['00:00','16:30']).first_race_time_local,null);
+assert.equal(partial(['16:00','00:00']).last_race_time_local,null);
+assert.equal(partial(['16:00','00:00']).capability_rank,'B');
+assert.equal(partial(['00:00','16:30']).capability_rank,'C');
+assert.throws(()=>buildQatarMeetingRecord({date:'2026-02-30',meetingName:'Al Uqda Race Meeting'},{checkedAt:'2026-12-04T00:00:00Z'}),/invalid QREC meeting date/);
+
 if(process.env.GITHUB_ACTIONS==='true'){
   const output='.qatar-live-'+process.pid+'.json';
   try{
