@@ -1,0 +1,46 @@
+name: Thailand reviewed fixture gap repair
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/backfill-thailand-reviewed-dates-20261205.mjs'
+      - 'data/static/thailand-rbsc-2027-reviewed-fixture-gap-v1.json'
+      - '.github/workflows/thailand-reviewed-fixture-gap-repair.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/timetable/backfill-thailand-reviewed-dates-20261205.mjs'
+      - 'data/static/thailand-rbsc-2027-reviewed-fixture-gap-v1.json'
+      - '.github/workflows/thailand-reviewed-fixture-gap-repair.yml'
+permissions:
+  contents: write
+concurrency:
+  group: thailand-reviewed-fixture-gap-repair
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Validate and apply reviewed date facts
+        shell: bash
+        run: |
+          set -euo pipefail
+          apply_reviewed() {
+            node scripts/timetable/backfill-thailand-reviewed-dates-20261205.mjs
+            node scripts/timetable/apply-official-rolling-observations.mjs --artifact=.calendar-thailand-reviewed/observations.json --country-id=thailand --authority-id=rbsc --racing-system-id=thailand-rbsc-system --timezone=Asia/Bangkok
+            node scripts/timetable/backfill-thailand-reviewed-dates-20261205.mjs --verify
+            node scripts/check-calendar-public-country-support.mjs
+            node scripts/check-calendar-public-map-parity.mjs
+            node scripts/check-calendar-non-running-evidence-registry.mjs
+          }
+          apply_reviewed
+          if [ "${{ github.event_name }}" = "push" ]; then
+            source scripts/timetable/persist-country-on-main.sh
+            persist_country_on_main 'Thailand reviewed gap repair' 'one-time' apply_reviewed
+          fi
