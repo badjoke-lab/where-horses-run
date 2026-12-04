@@ -1,6 +1,6 @@
 {
   "schema_version": "japan-zero-based-30d-reconciliation-v1",
-  "checked_at": "2026-12-03T17:40:52.352Z",
+  "checked_at": "2026-12-04T01:58:07.902Z",
   "range": {
     "start": "2026-12-04",
     "end_exclusive": "2027-01-03",
@@ -525,10 +525,10 @@
     {
       "meeting_id": "nar-saga-racecourse-2026-12-06",
       "acquisition_group": "nar-standard",
-      "outcome": "no_op",
-      "official_rank": "A",
-      "public_rank": "A",
-      "acquisition_completion": "implementation_gap",
+      "outcome": "update",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
           "source_id": "nar-monthly-schedule-racelist",
@@ -2868,8 +2868,8 @@
         "https://www.jra.go.jp/keiba/calendar2026/2026/12/1227.html"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:40:52.353Z",
-      "fetch_ended_at": "2026-12-03T17:40:59.983Z"
+      "fetch_started_at": "2026-12-04T01:58:07.902Z",
+      "fetch_ended_at": "2026-12-04T01:58:14.962Z"
     },
     {
       "source_id": "nar-monthly-convene-info",
@@ -2910,8 +2910,8 @@
           "2027-01-02"
         ]
       },
-      "fetch_started_at": "2026-12-03T17:40:59.983Z",
-      "fetch_ended_at": "2026-12-03T17:41:00.900Z",
+      "fetch_started_at": "2026-12-04T01:58:14.962Z",
+      "fetch_ended_at": "2026-12-04T01:58:16.071Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 100,
@@ -2963,8 +2963,8 @@
           "2027-01-02"
         ]
       },
-      "fetch_started_at": "2026-12-03T17:41:20.726Z",
-      "fetch_ended_at": "2026-12-03T17:41:23.664Z",
+      "fetch_started_at": "2026-12-04T01:58:33.423Z",
+      "fetch_ended_at": "2026-12-04T01:58:36.475Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 12,
@@ -3039,8 +3039,8 @@
         }
       ],
       "supplemental_failures": [],
-      "fetch_started_at": "2026-12-03T17:41:00.900Z",
-      "fetch_ended_at": "2026-12-03T17:41:04.057Z"
+      "fetch_started_at": "2026-12-04T01:58:16.071Z",
+      "fetch_ended_at": "2026-12-04T01:58:17.620Z"
     },
     {
       "source_id": "iwatekeiba-official-calendar",
@@ -3098,8 +3098,8 @@
           "reason": "calendar_structure_incomplete"
         }
       ],
-      "fetch_started_at": "2026-12-03T17:41:04.057Z",
-      "fetch_ended_at": "2026-12-03T17:41:04.999Z"
+      "fetch_started_at": "2026-12-04T01:58:17.620Z",
+      "fetch_ended_at": "2026-12-04T01:58:18.638Z"
     },
     {
       "source_id": "hyogo-urban-keiba-official-calendar",
@@ -3157,8 +3157,8 @@
           "reason": "calendar_structure_incomplete"
         }
       ],
-      "fetch_started_at": "2026-12-03T17:41:04.999Z",
-      "fetch_ended_at": "2026-12-03T17:41:07.182Z"
+      "fetch_started_at": "2026-12-04T01:58:18.638Z",
+      "fetch_ended_at": "2026-12-04T01:58:20.692Z"
     },
     {
       "source_id": "tokai-region-joint-official-calendar",
@@ -3218,8 +3218,8 @@
         "end": "2027-03-31"
       },
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:41:07.182Z",
-      "fetch_ended_at": "2026-12-03T17:41:09.767Z"
+      "fetch_started_at": "2026-12-04T01:58:20.692Z",
+      "fetch_ended_at": "2026-12-04T01:58:23.204Z"
     },
     {
       "source_id": "hokkaido-keiba-official-calendar",
@@ -3274,8 +3274,8 @@
       "requested_month_count": 2,
       "successful_month_count": 2,
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:41:09.767Z",
-      "fetch_ended_at": "2026-12-03T17:41:13.650Z"
+      "fetch_started_at": "2026-12-04T01:58:23.204Z",
+      "fetch_ended_at": "2026-12-04T01:58:26.879Z"
     },
     {
       "source_id": "kanazawa-keiba-official-calendar",
@@ -3379,8 +3379,8 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:41:13.650Z",
-      "fetch_ended_at": "2026-12-03T17:41:16.340Z"
+      "fetch_started_at": "2026-12-04T01:58:26.879Z",
+      "fetch_ended_at": "2026-12-04T01:58:29.460Z"
     },
     {
       "source_id": "kochi-keiba-official-calendar",
@@ -3457,8 +3457,8 @@
       "published_plan_as_of": "2026-02-26",
       "schedule_status": "official_published_plan_subject_to_change",
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:41:16.340Z",
-      "fetch_ended_at": "2026-12-03T17:41:17.910Z"
+      "fetch_started_at": "2026-12-04T01:58:29.460Z",
+      "fetch_ended_at": "2026-12-04T01:58:30.858Z"
     },
     {
       "source_id": "saga-keiba-official-calendar",
@@ -3660,8 +3660,8 @@
       },
       "schedule_status": "annual_official_plan_plus_published_monthly_positive_union",
       "failures": [],
-      "fetch_started_at": "2026-12-03T17:41:17.910Z",
-      "fetch_ended_at": "2026-12-03T17:41:20.725Z"
+      "fetch_started_at": "2026-12-04T01:58:30.858Z",
+      "fetch_ended_at": "2026-12-04T01:58:33.423Z"
     }
   ],
   "mother_set_complete": false,

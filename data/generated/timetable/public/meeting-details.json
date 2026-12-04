@@ -1,6 +1,6 @@
 {
   "schema_version": "public-timetable-meeting-details-v0",
-  "generated_at": "2026-12-03T18:13:38.718Z",
+  "generated_at": "2026-12-04T02:01:56.551Z",
   "canonical_source": "data/generated/timetable/canonical/meeting-details.json",
   "policy_source": "src/data/publicationDisplayPolicies.json",
   "readiness_source": "data/static/calendar-readiness-registry.json",
@@ -83856,11 +83856,11 @@
       "racecourse_id": "saga-racecourse",
       "date": "2026-12-06",
       "timezone": "Asia/Tokyo",
-      "capability_rank": "A",
-      "max_public_rank": "A",
-      "effective_public_rank": "A",
+      "capability_rank": "A+",
+      "max_public_rank": "A+",
+      "effective_public_rank": "A+",
       "policy_id": "nar-reviewed-a-plus",
-      "official_source_url": "https://www.sagakeiba.net/raceinfo/start/",
+      "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=32&k_raceDate=2026%2F12%2F06",
       "source_status": "verified",
       "last_checked_date": "2026-12-04",
       "show_race_name": true,
@@ -83872,47 +83872,91 @@
       "timetable_rows": [
         {
           "label": "Race 1",
-          "post_time_local": "15:15"
+          "post_time_local": "15:15",
+          "race_name": "２歳－３組",
+          "distance_m": 1300,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 2",
-          "post_time_local": "15:50"
+          "post_time_local": "15:50",
+          "race_name": "Ｃ２－１５組",
+          "distance_m": 1300,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 3",
-          "post_time_local": "16:25"
+          "post_time_local": "16:25",
+          "race_name": "Ｃ２－１４組",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 4",
-          "post_time_local": "16:55"
+          "post_time_local": "16:55",
+          "race_name": "Ｃ２－１３組",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 5",
-          "post_time_local": "17:30"
+          "post_time_local": "17:30",
+          "race_name": "ＳＡＧＡリベンジャーズダッシュ２組Ｃ２",
+          "distance_m": 900,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 6",
-          "post_time_local": "18:05"
+          "post_time_local": "18:05",
+          "race_name": "フォーマルハウト賞２歳牝馬オープン",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 7",
-          "post_time_local": "18:40"
+          "post_time_local": "18:40",
+          "race_name": "Ｃ１－６組",
+          "distance_m": 1300,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 8",
-          "post_time_local": "19:10"
+          "post_time_local": "19:10",
+          "race_name": "天山を駆け抜けろ！感動のＯＧＩＣ１－５組",
+          "distance_m": 1300,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 9",
-          "post_time_local": "19:40"
+          "post_time_local": "19:40",
+          "race_name": "音の日賞Ａ２",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 10",
-          "post_time_local": "20:10"
+          "post_time_local": "20:10",
+          "race_name": "ローズ特別Ｂ",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         },
         {
           "label": "Race 11",
-          "post_time_local": "20:40"
+          "post_time_local": "20:40",
+          "race_name": "ＳＡＧＡリベンジャーズ極選Ｃ２記者選抜",
+          "distance_m": 1400,
+          "surface": "Dirt",
+          "course_label": "Dirt Right-handed"
         }
       ]
     },
@@ -98437,7 +98481,7 @@
   ],
   "publication_snapshot": {
     "schema_version": "calendar-publication-snapshot-v1",
-    "snapshot_id": "sha256:fbce1321d3e9cead3b0eaf252183a501c2cdddedc63d8a470dcfed056de6cc33",
-    "generated_at": "2026-12-03T18:13:38.718Z"
+    "snapshot_id": "sha256:2dcbe080b95f92e637062457c091a0bd803bdf09ea478a88c7e8c8ab1c15e4a9",
+    "generated_at": "2026-12-04T02:01:56.551Z"
   }
 }
