@@ -206,3 +206,16 @@ if(process.env.GITHUB_ACTIONS==='true'){
 
 assert.equal(parseDailyPdfPages(['01.12.2026 Antalya Yarış Programı 1. Koşu – Saat: 18.30 2. Koşu – Saat: 19.00'],pdfFixture).length,2);
 assert.throws(()=>parseDailyPdfPages(['02.12.2026 Antalya Yarış Programı 1. Koşu – Saat: 18.30 2. Koşu – Saat: 19.00'],pdfFixture),/identity/);
+
+const {makeTjkDetailOutageBudget}=await import('./timetable/tjk-fixture-detail-core.mjs');
+const timeoutRecord=await enrichTjkFixture(fixture,{startDate:fixture.date,fetchHtml:async()=>{const e=new Error('timeout');e.name='TimeoutError';throw e;}});
+const budget=makeTjkDetailOutageBudget();
+budget.observe(timeoutRecord);budget.observe(timeoutRecord);assert.equal(budget.stopReason,null);
+budget.observe(enriched);budget.observe(timeoutRecord);budget.observe(timeoutRecord);assert.equal(budget.stopReason,null);
+budget.observe(timeoutRecord);assert.equal(budget.stopReason,'consecutive_timeouts');
+const deferred=budget.deferred(fixture);assert.equal(deferred.date,fixture.date);assert.equal(deferred.capability_rank,'C');assert.equal(deferred.acquisition_attempt,undefined);assert.equal(deferred.detail_observation.status,'source_error');
+const denied=await enrichTjkFixture(fixture,{startDate:fixture.date,fetchHtml:async()=>{const e=new Error('HTTP 403');e.httpStatus=403;throw e;}});
+const deniedBudget=makeTjkDetailOutageBudget();deniedBudget.observe(denied);assert.equal(deniedBudget.stopReason,'access_denied');
+assert.equal(makeTjkDetailOutageBudget().stopReason,null,'next run retries normally');
+assert.match(source,/detailBudget\.stopReason/);assert.match(source,/detail_fixtures_deferred: detailDeferred/);
+console.log('TJK_DETAIL_OUTAGE_BUDGET: pass');

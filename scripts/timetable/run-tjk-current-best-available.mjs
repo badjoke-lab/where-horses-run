@@ -7,7 +7,7 @@ import {
   turkeyDate,
 } from './tjk-current-future-candidates.mjs';
 import { discoverAnnualFixtures } from './tjk-annual-fixture-discovery.mjs';
-import { enrichTjkFixture, classifyTjkFixtureCoverage } from './tjk-fixture-detail-core.mjs';
+import { enrichTjkFixture, classifyTjkFixtureCoverage, makeTjkDetailOutageBudget } from './tjk-fixture-detail-core.mjs';
 
 const TJK_RACECOURSE_IDENTITIES = new Map([
   ['1', { racecourse_id: 'adana-racecourse', name_en: 'Adana Racecourse', name_ja: 'アダナ競馬場' }],
@@ -62,7 +62,7 @@ async function fetchHtml(url) {
     },
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) throw new Error(`TJK programme page fetch failed: HTTP ${response.status} ${url}`);
+  if (!response.ok) { const error=new Error(`TJK programme page fetch failed: HTTP ${response.status} ${url}`); error.httpStatus=response.status; throw error; }
   const contentType = response.headers.get('content-type') ?? '';
   if (contentType && !/html/i.test(contentType)) throw new Error('TJK programme response is not HTML');
   return response.text();
@@ -123,10 +123,19 @@ if (!acquisitionFailure && fallbackPageFailures.length > 0) {
 // before live and applicable usage review. Preview output remains candidate-only.
 const pdfPreview = process.argv.includes('--reviewed-daily-pdf-preview') ? (await import('./tjk-daily-programme-pdf.mjs')).makeDailyPdfPreview() : null;
 const candidates = [];
+const detailBudget=makeTjkDetailOutageBudget();
+let detailAttempted=0, detailDeferred=0;
 for (const fixture of annual.fixtures) {
+  if(detailBudget.stopReason){
+    detailDeferred++;
+    candidates.push(bindRacecourseIdentity(detailBudget.deferred(fixture)));
+    continue;
+  }
+  detailAttempted++;
   const observed = await enrichTjkFixture(fixture, { startDate, fetchHtml });
+  detailBudget.observe(observed);
   const offset = (Date.parse(fixture.date)-Date.parse(startDate))/86400000;
-  const alternative = pdfPreview && observed.detail_observation?.status==='source_error' && offset>=0 && offset<=2 ? await pdfPreview(fixture) : null;
+  const alternative = pdfPreview && !detailBudget.stopReason && observed.detail_observation?.status==='source_error' && offset>=0 && offset<=2 ? await pdfPreview(fixture) : null;
   candidates.push(bindRacecourseIdentity(alternative??observed));
 }
 
@@ -171,7 +180,9 @@ const artifact = {
     schedule_source_url: annual.source_url,
     annual_pages_fetched: annual.pages.length,
     official_fixture_count: annual.fixtures.length,
-    detail_pages_attempted: candidates.length,
+    detail_pages_attempted: detailAttempted,
+    detail_fixtures_deferred: detailDeferred,
+    detail_outage_stop_reason: detailBudget.stopReason,
     rank_counts: rankCounts,
     detail_status_counts: detailStatusCounts,
     fallback_page_failures: fallbackPageFailures.length,
@@ -200,6 +211,9 @@ console.log(JSON.stringify({
   candidates: candidates.length,
   rank_counts: rankCounts,
   detail_status_counts: detailStatusCounts,
+  detail_pages_attempted: detailAttempted,
+  detail_fixtures_deferred: detailDeferred,
+  detail_outage_stop_reason: detailBudget.stopReason,
   acquisition_attempt: acquisitionFailure ?? {
     attempted_at: retrievedAt,
     status: 'success',
