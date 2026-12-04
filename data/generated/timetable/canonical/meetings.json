@@ -193740,6 +193740,130 @@
       }
     },
     {
+      "meeting_id": "thailand-rbsc-2027-01-31",
+      "country_id": "thailand",
+      "authority_id": "rbsc",
+      "racing_system_id": "thailand-rbsc-system",
+      "timezone": "Asia/Bangkok",
+      "racecourse_id": "thailand--royal-bangkok-sports-club-racecourse",
+      "date": "2027-01-31",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "rbsc-racing-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.rbsc.org/racing/",
+        "source_label": "RBSC published upcoming race days — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "not_applicable",
+        "observed_rank": "C",
+        "technical_capability_rank": "C",
+        "higher_rank_open": false,
+        "reason": "The registered higher-detail route was explicitly not applicable to this meeting."
+      }
+    },
+    {
+      "meeting_id": "thailand-rbsc-2027-02-13",
+      "country_id": "thailand",
+      "authority_id": "rbsc",
+      "racing_system_id": "thailand-rbsc-system",
+      "timezone": "Asia/Bangkok",
+      "racecourse_id": "thailand--royal-bangkok-sports-club-racecourse",
+      "date": "2027-02-13",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "rbsc-racing-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.rbsc.org/racing/",
+        "source_label": "RBSC published upcoming race days — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "not_applicable",
+        "observed_rank": "C",
+        "technical_capability_rank": "C",
+        "higher_rank_open": false,
+        "reason": "The registered higher-detail route was explicitly not applicable to this meeting."
+      }
+    },
+    {
       "meeting_id": "kenya-ngong-2027-02-21",
       "country_id": "kenya",
       "authority_id": "jockey-club-of-kenya",
@@ -193796,6 +193920,68 @@
         "source_id": "jck-upcoming-race-dates",
         "route_id": "jck-upcoming-race-dates-official-window",
         "error_code": null
+      }
+    },
+    {
+      "meeting_id": "thailand-rbsc-2027-02-28",
+      "country_id": "thailand",
+      "authority_id": "rbsc",
+      "racing_system_id": "thailand-rbsc-system",
+      "timezone": "Asia/Bangkok",
+      "racecourse_id": "thailand--royal-bangkok-sports-club-racecourse",
+      "date": "2027-02-28",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "rbsc-racing-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.rbsc.org/racing/",
+        "source_label": "RBSC published upcoming race days — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "rbsc-racing-calendar",
+          "official_source_url": "https://www.rbsc.org/racing/",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed RBSC upcoming race days and organizer ticket listing; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "not_applicable",
+        "observed_rank": "C",
+        "technical_capability_rank": "C",
+        "higher_rank_open": false,
+        "reason": "The registered higher-detail route was explicitly not applicable to this meeting."
       }
     },
     {
