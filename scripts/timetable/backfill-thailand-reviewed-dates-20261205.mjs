@@ -5,7 +5,7 @@ import {validateCalendarAuthorityMetadataV1} from './calendar-authority-metadata
 const seed=JSON.parse(fs.readFileSync('data/static/thailand-rbsc-2027-reviewed-fixture-gap-v1.json','utf8'));
 assert.equal(seed.schema_version,'thailand-reviewed-fixture-gap-v1');
 assert.equal(seed.source_url,THAILAND_SOURCE_URL);
-assert.equal(seed.records.length,3);
+assert.equal(seed.records.length,13);
 const checked=seed.review_date+'T00:00:00+09:00';
 const known=new Set(JSON.parse(fs.readFileSync('data/generated/timetable/canonical/meetings.json','utf8')).meetings.map(r=>r.meeting_id));
 const published=new Set(JSON.parse(fs.readFileSync('data/generated/timetable/public/meeting-list.json','utf8')).meetings.map(r=>r.meeting_id));
@@ -17,7 +17,7 @@ const all=seed.records.map(({date,racecourse_id})=>{
   assert.deepEqual(validateCalendarAuthorityMetadataV1({evidence_support:record.evidence_support},record.meeting_id),[]);
   return record;
 });
-assert.equal(new Set(all.map(r=>r.meeting_id)).size,3);
+assert.equal(new Set(all.map(r=>r.meeting_id)).size,13);
 if(process.argv.includes('--verify')){
   for(const r of all){assert.ok(known.has(r.meeting_id),'Missing canonical '+r.meeting_id);assert.ok(published.has(r.meeting_id),'Missing public '+r.meeting_id);}
   console.log('RBSC_REVIEWED_GAPS_VERIFIED: '+JSON.stringify({count:all.length,dates:all.map(r=>r.date)}));
