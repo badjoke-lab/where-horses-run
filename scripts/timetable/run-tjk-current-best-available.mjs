@@ -119,9 +119,15 @@ if (!acquisitionFailure && fallbackPageFailures.length > 0) {
   };
 }
 
+// Explicit preview only; normal Full/Near jobs must not activate a new access method
+// before live and applicable usage review. Preview output remains candidate-only.
+const pdfPreview = process.argv.includes('--reviewed-daily-pdf-preview') ? (await import('./tjk-daily-programme-pdf.mjs')).makeDailyPdfPreview() : null;
 const candidates = [];
 for (const fixture of annual.fixtures) {
-  candidates.push(bindRacecourseIdentity(await enrichTjkFixture(fixture, { startDate, fetchHtml })));
+  const observed = await enrichTjkFixture(fixture, { startDate, fetchHtml });
+  const offset = (Date.parse(fixture.date)-Date.parse(startDate))/86400000;
+  const alternative = pdfPreview && observed.detail_observation?.status==='source_error' && offset>=0 && offset<=2 ? await pdfPreview(fixture) : null;
+  candidates.push(bindRacecourseIdentity(alternative??observed));
 }
 
 const rankCounts = Object.fromEntries(
