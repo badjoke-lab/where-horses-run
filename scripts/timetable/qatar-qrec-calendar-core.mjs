@@ -60,8 +60,9 @@ export function buildQatarMeetingRecord(meeting,{checkedAt,sourceUrl=QATAR_SOURC
   };
   const capability_rank=deriveBestAvailableRank(record,rows);
   record.detail_observation={
-    status:capability_rank==='A'?'complete_current_best_available':'not_applicable',
-    evaluated_capability_rank:capability_rank,
+    // An existing fixture with unpublished post times remains eligible for detail refresh.
+    status:capability_rank==='A'?'available':'not_published',
+    evaluated_capability_rank:capability_rank==='A'?'A':null,
     race_count:races.length,
     calendar_url:sourceUrl,
   };

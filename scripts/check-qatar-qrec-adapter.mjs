@@ -22,6 +22,13 @@ const a=buildQatarMeetingRecord({
   races:[{raceid:1,name:'Race One',distance:1200,postTime:'16:00'},{raceid:2,name:'Race Two',distance:1700,postTime:'16:35'}]
 },{checkedAt:'2026-10-06T00:00:00Z'});
 assert.equal(a.capability_rank,'A');
+assert.equal(a.detail_observation.status,'available');
+assert.equal(a.acquisition_completion.disposition,'complete_current_best_available');
+assert.equal(c.detail_observation.status,'not_published');
+assert.equal(c.acquisition_completion.disposition,'pending_publication');
+assert.equal(c.acquisition_completion.higher_rank_open,true);
+const noRows=buildQatarMeetingRecord({date:'2026-12-24',meetingName:'Al Uqda Race Meeting',races:[]},{checkedAt:'2026-12-05T00:00:00Z'});
+assert.equal(noRows.acquisition_completion.disposition,'pending_publication');
 assert.equal(a.timetable_rows[0].race_name,'Race One');
 assert.equal(a.timetable_rows[1].distance_m,1700);
 
