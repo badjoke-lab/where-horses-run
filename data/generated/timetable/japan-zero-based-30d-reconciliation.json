@@ -1,6 +1,6 @@
 {
   "schema_version": "japan-zero-based-30d-reconciliation-v1",
-  "checked_at": "2026-12-04T01:58:07.902Z",
+  "checked_at": "2026-12-04T04:16:37.509Z",
   "range": {
     "start": "2026-12-04",
     "end_exclusive": "2027-01-03",
@@ -525,7 +525,7 @@
     {
       "meeting_id": "nar-saga-racecourse-2026-12-06",
       "acquisition_group": "nar-standard",
-      "outcome": "update",
+      "outcome": "no_op",
       "official_rank": "A+",
       "public_rank": "A+",
       "acquisition_completion": "complete_current_best_available",
@@ -2528,7 +2528,7 @@
           "source_id": "hyogo-urban-keiba-official-calendar",
           "role": "mother_set",
           "source_label": "兵庫県競馬組合",
-          "official_source_url": "https://www.sonoda-himeji.jp/schedule/"
+          "official_source_url": "https://www.sonoda-himeji.jp/schedule/2027/01"
         }
       ]
     },
@@ -2567,10 +2567,10 @@
     {
       "meeting_id": "banei-obihiro-racecourse-2026-12-06",
       "acquisition_group": "banei",
-      "outcome": "no_op",
-      "official_rank": "A",
-      "public_rank": "A",
-      "acquisition_completion": "implementation_gap",
+      "outcome": "update",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
           "source_id": "banei-official-monthly-schedule-nar-detail",
@@ -2868,8 +2868,8 @@
         "https://www.jra.go.jp/keiba/calendar2026/2026/12/1227.html"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:07.902Z",
-      "fetch_ended_at": "2026-12-04T01:58:14.962Z"
+      "fetch_started_at": "2026-12-04T04:16:37.509Z",
+      "fetch_ended_at": "2026-12-04T04:16:44.650Z"
     },
     {
       "source_id": "nar-monthly-convene-info",
@@ -2910,8 +2910,8 @@
           "2027-01-02"
         ]
       },
-      "fetch_started_at": "2026-12-04T01:58:14.962Z",
-      "fetch_ended_at": "2026-12-04T01:58:16.071Z",
+      "fetch_started_at": "2026-12-04T04:16:44.650Z",
+      "fetch_ended_at": "2026-12-04T04:16:46.842Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 100,
@@ -2963,8 +2963,8 @@
           "2027-01-02"
         ]
       },
-      "fetch_started_at": "2026-12-04T01:58:33.423Z",
-      "fetch_ended_at": "2026-12-04T01:58:36.475Z",
+      "fetch_started_at": "2026-12-04T04:17:05.770Z",
+      "fetch_ended_at": "2026-12-04T04:17:09.045Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 12,
@@ -3039,8 +3039,8 @@
         }
       ],
       "supplemental_failures": [],
-      "fetch_started_at": "2026-12-04T01:58:16.071Z",
-      "fetch_ended_at": "2026-12-04T01:58:17.620Z"
+      "fetch_started_at": "2026-12-04T04:16:46.843Z",
+      "fetch_ended_at": "2026-12-04T04:16:48.710Z"
     },
     {
       "source_id": "iwatekeiba-official-calendar",
@@ -3098,8 +3098,8 @@
           "reason": "calendar_structure_incomplete"
         }
       ],
-      "fetch_started_at": "2026-12-04T01:58:17.620Z",
-      "fetch_ended_at": "2026-12-04T01:58:18.638Z"
+      "fetch_started_at": "2026-12-04T04:16:48.710Z",
+      "fetch_ended_at": "2026-12-04T04:16:49.606Z"
     },
     {
       "source_id": "hyogo-urban-keiba-official-calendar",
@@ -3140,25 +3140,20 @@
           "2027-01-02"
         ]
       },
-      "result": "partial",
-      "completeness": "partial",
+      "result": "complete",
+      "completeness": "complete",
       "parsed_meeting_count": 14,
       "parsed_detail_count": 0,
       "pending_count": 0,
-      "failure_count": 1,
-      "source_visible_horizon": null,
+      "failure_count": 0,
+      "source_visible_horizon": "2027-01-02",
       "source_urls": [
         "https://www.sonoda-himeji.jp/schedule/2026/12",
         "https://www.sonoda-himeji.jp/schedule/2027/01"
       ],
-      "failures": [
-        {
-          "source_url": "https://www.sonoda-himeji.jp/schedule/",
-          "reason": "calendar_structure_incomplete"
-        }
-      ],
-      "fetch_started_at": "2026-12-04T01:58:18.638Z",
-      "fetch_ended_at": "2026-12-04T01:58:20.692Z"
+      "failures": [],
+      "fetch_started_at": "2026-12-04T04:16:49.606Z",
+      "fetch_ended_at": "2026-12-04T04:16:51.597Z"
     },
     {
       "source_id": "tokai-region-joint-official-calendar",
@@ -3218,8 +3213,8 @@
         "end": "2027-03-31"
       },
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:20.692Z",
-      "fetch_ended_at": "2026-12-04T01:58:23.204Z"
+      "fetch_started_at": "2026-12-04T04:16:51.597Z",
+      "fetch_ended_at": "2026-12-04T04:16:55.239Z"
     },
     {
       "source_id": "hokkaido-keiba-official-calendar",
@@ -3274,8 +3269,8 @@
       "requested_month_count": 2,
       "successful_month_count": 2,
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:23.204Z",
-      "fetch_ended_at": "2026-12-04T01:58:26.879Z"
+      "fetch_started_at": "2026-12-04T04:16:55.239Z",
+      "fetch_ended_at": "2026-12-04T04:16:58.947Z"
     },
     {
       "source_id": "kanazawa-keiba-official-calendar",
@@ -3379,8 +3374,8 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:26.879Z",
-      "fetch_ended_at": "2026-12-04T01:58:29.460Z"
+      "fetch_started_at": "2026-12-04T04:16:58.947Z",
+      "fetch_ended_at": "2026-12-04T04:17:01.489Z"
     },
     {
       "source_id": "kochi-keiba-official-calendar",
@@ -3457,8 +3452,8 @@
       "published_plan_as_of": "2026-02-26",
       "schedule_status": "official_published_plan_subject_to_change",
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:29.460Z",
-      "fetch_ended_at": "2026-12-04T01:58:30.858Z"
+      "fetch_started_at": "2026-12-04T04:17:01.489Z",
+      "fetch_ended_at": "2026-12-04T04:17:02.933Z"
     },
     {
       "source_id": "saga-keiba-official-calendar",
@@ -3660,8 +3655,8 @@
       },
       "schedule_status": "annual_official_plan_plus_published_monthly_positive_union",
       "failures": [],
-      "fetch_started_at": "2026-12-04T01:58:30.858Z",
-      "fetch_ended_at": "2026-12-04T01:58:33.423Z"
+      "fetch_started_at": "2026-12-04T04:17:02.933Z",
+      "fetch_ended_at": "2026-12-04T04:17:05.770Z"
     }
   ],
   "mother_set_complete": false,
@@ -3670,8 +3665,7 @@
     "missing_source_ids": [],
     "incomplete_source_ids": [
       "nankankeiba-south-kanto-calendar",
-      "iwatekeiba-official-calendar",
-      "hyogo-urban-keiba-official-calendar"
+      "iwatekeiba-official-calendar"
     ]
   },
   "absence_reconciliation_mode": "per_family",
@@ -3680,7 +3674,7 @@
     "banei": true,
     "south_kanto": false,
     "iwate": false,
-    "hyogo": false,
+    "hyogo": true,
     "tokai": true,
     "hokkaido": true,
     "kanazawa": true,
