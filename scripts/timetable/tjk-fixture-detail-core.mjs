@@ -65,7 +65,7 @@ export async function enrichTjkFixture(fixture, { startDate, fetchHtml, now = ()
       detail_observation: { status: 'available', evaluated_capability_rank: 'A+', race_count: detected.schedule.length, conflicts: [] },
     });
   } catch (error) {
-    return failed(error?.name === 'TimeoutError' ? 'tjk_detail_timeout' : 'tjk_detail_fetch_failed');
+    return failed(error?.name === 'TimeoutError' ? 'tjk_detail_timeout' : [401,403,429].includes(error?.httpStatus) ? 'tjk_detail_access_denied' : 'tjk_detail_fetch_failed');
   }
 }
 
@@ -75,4 +75,25 @@ export function classifyTjkFixtureCoverage(annual, acquisitionFailure) {
   const failedDates = [...new Set((annual.pages ?? []).filter(p => p.status === 'fallback_page_failed').map(p => p.date).filter(Boolean))].sort();
   const hasFailure = Boolean(acquisitionFailure) || failedDates.length > 0 || (annual.pages ?? []).some(p => p.status === 'fallback_page_failed');
   return { claim: hasFailure ? (annual.fixtures.length ? 'source_visible_partial' : 'acquisition_failed_preserve_verified_state') : 'official_fixture_window', failed_dates: failedDates, observed_fixtures: annual.fixtures.length };
+}
+
+// A per-run outage budget prevents a known failed host being contacted for
+// every future fixture. Deferred rows retain independently verified dates,
+// but have no fabricated acquisition_attempt or fresh detail timestamp.
+export function makeTjkDetailOutageBudget({maxConsecutiveTimeouts=3}={}) {
+  let consecutiveTimeouts=0, stopReason=null;
+  return {
+    get stopReason(){return stopReason;},
+    observe(record){
+      const code=record.acquisition_attempt?.error_code;
+      if(code==='tjk_detail_access_denied')stopReason='access_denied';
+      else if(code==='tjk_detail_timeout'){
+        if(++consecutiveTimeouts>=maxConsecutiveTimeouts)stopReason='consecutive_timeouts';
+      }else consecutiveTimeouts=0;
+    },
+    deferred(fixture){
+      if(!stopReason)throw Error('No outage budget exhaustion');
+      return {...fixture,detail_observation:{status:'source_error',error_code:'tjk_detail_deferred_'+stopReason,race_count:0,conflicts:[]}};
+    }
+  };
 }
