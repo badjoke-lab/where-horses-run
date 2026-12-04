@@ -7,7 +7,7 @@ import {
   turkeyDate,
 } from './tjk-current-future-candidates.mjs';
 import { discoverAnnualFixtures } from './tjk-annual-fixture-discovery.mjs';
-import { enrichTjkFixture } from './tjk-fixture-detail-core.mjs';
+import { enrichTjkFixture, classifyTjkFixtureCoverage } from './tjk-fixture-detail-core.mjs';
 
 const TJK_RACECOURSE_IDENTITIES = new Map([
   ['1', { racecourse_id: 'adana-racecourse', name_en: 'Adana Racecourse', name_ja: 'アダナ競馬場' }],
@@ -108,13 +108,14 @@ try {
   };
 }
 const fallbackPageFailures = (annual.pages ?? []).filter((page) => page.status === 'fallback_page_failed');
-if (!acquisitionFailure && annual.fixtures.length === 0 && fallbackPageFailures.length > 0) {
+const coverage = classifyTjkFixtureCoverage(annual, acquisitionFailure);
+if (!acquisitionFailure && fallbackPageFailures.length > 0) {
   acquisitionFailure = {
     attempted_at: retrievedAt,
     status: 'network_error',
     source_id: annual.schedule_source_id,
     route_id: 'tjk-annual-programme-page-fallback',
-    error_code: 'fallback_exhausted',
+    error_code: annual.fixtures.length ? 'fallback_partial_window' : 'fallback_exhausted',
   };
 }
 
@@ -168,6 +169,7 @@ const artifact = {
     rank_counts: rankCounts,
     detail_status_counts: detailStatusCounts,
     fallback_page_failures: fallbackPageFailures.length,
+    fixture_coverage: coverage,
   },
   diagnostics: {
     fetch_failures: fallbackPageFailures.map((page) => ({
@@ -178,7 +180,7 @@ const artifact = {
     })),
   },
   candidates,
-  window: { start_date: startDate, end_date_exclusive: endDateExclusive, days },
+  window: { start_date: startDate, end_date_exclusive: endDateExclusive, days, coverage_claim: coverage.claim },
 };
 
 const absolute = path.resolve(output);

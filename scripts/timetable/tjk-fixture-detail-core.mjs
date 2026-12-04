@@ -43,3 +43,11 @@ export async function enrichTjkFixture(fixture, { startDate, fetchHtml, now = ()
     return failed(error?.name === 'TimeoutError' ? 'tjk_detail_timeout' : 'tjk_detail_fetch_failed');
   }
 }
+
+// Positive observations remain eligible for application even when other
+// requested dates failed. Never represent a failed fallback day as complete.
+export function classifyTjkFixtureCoverage(annual, acquisitionFailure) {
+  const failedDates = [...new Set((annual.pages ?? []).filter(p => p.status === 'fallback_page_failed').map(p => p.date).filter(Boolean))].sort();
+  const hasFailure = Boolean(acquisitionFailure) || failedDates.length > 0 || (annual.pages ?? []).some(p => p.status === 'fallback_page_failed');
+  return { claim: hasFailure ? (annual.fixtures.length ? 'source_visible_partial' : 'acquisition_failed_preserve_verified_state') : 'official_fixture_window', failed_dates: failedDates, observed_fixtures: annual.fixtures.length };
+}
