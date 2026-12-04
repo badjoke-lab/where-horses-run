@@ -174,3 +174,28 @@ assert.equal(classifyTjkFixtureCoverage(fallback,null).claim,'official_fixture_w
 assert.equal(classifyTjkFixtureCoverage({fixtures:[],pages:[]},{status:'network_error'}).claim,'acquisition_failed_preserve_verified_state');
 assert.match(source,/fallback_partial_window/);
 assert.match(source,/if \(!acquisitionFailure && fallbackPageFailures.length > 0\)/);
+
+const { dailyPdfUrl, parseDailyPdfPages, makeDailyPdfPreview } = await import('./timetable/tjk-daily-programme-pdf.mjs');
+const pdfFixture={date:'2026-12-01',racecourse:'Antalya',racecourse_source_id:'10',capability_rank:'C'};
+assert.equal(dailyPdfUrl(pdfFixture),'https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-01/PDF/GunlukYarisProgrami/01.12.2026-Antalya-GunlukYarisProgrami-TR.pdf');
+assert.equal(dailyPdfUrl({...pdfFixture,racecourse:'Adana'}),null);
+const pdfSample='Antalya 1 Aralık 2026 Yarış Programı 1. Koşu — 18.30 2. Koşu - 19.00';
+assert.equal(parseDailyPdfPages([pdfSample],pdfFixture).length,2);
+assert.throws(()=>parseDailyPdfPages([pdfSample.replace('Antalya','Adana')],pdfFixture),/identity/);
+assert.throws(()=>parseDailyPdfPages([pdfSample.replace('2. Koşu','3. Koşu')],pdfFixture),/continuous/);
+assert.throws(()=>parseDailyPdfPages([pdfSample+' 3. Koşu - unknown'],pdfFixture),/Incomplete/);
+let blockedCalls=0;
+const blockedPreview=makeDailyPdfPreview({fetchImpl:async()=>{blockedCalls++;return {ok:false,status:403}}});
+assert.equal(await blockedPreview(pdfFixture),null);
+assert.equal(await blockedPreview(pdfFixture),null);
+assert.equal(blockedCalls,1,'Access denial must stop further requests');
+if(process.env.GITHUB_ACTIONS==='true'){
+  const preview=makeDailyPdfPreview();
+  const result=await preview(pdfFixture);
+  console.log('TJK_DAILY_PDF_ACTUAL: '+JSON.stringify({date:pdfFixture.date,venue:'Antalya',status:result?'available':'unverified',race_count:result?.timetable_rows?.length??0,first:result?.first_race_time_local??null,last:result?.last_race_time_local??null}));
+  assert.ok(result,'Daily PDF must be actually parsed before production activation');
+  assert.equal(result.capability_rank,'A');
+}
+
+assert.equal(parseDailyPdfPages(['01.12.2026 Antalya Yarış Programı 1. Koşu – Saat: 18.30 2. Koşu – Saat: 19.00'],pdfFixture).length,2);
+assert.throws(()=>parseDailyPdfPages(['02.12.2026 Antalya Yarış Programı 1. Koşu – Saat: 18.30 2. Koşu – Saat: 19.00'],pdfFixture),/identity/);
