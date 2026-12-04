@@ -1,6 +1,6 @@
 {
   "schema_version": "canonical-timetable-v0",
-  "generated_at": "2026-12-04T15:08:32.130Z",
+  "generated_at": "2026-12-05T00:00:00+09:00",
   "input_sources": [
     "data/candidates/banei-current-window-a-plus-approved.json",
     "data/candidates/banei-current-window-c-schedule-approved.json",
@@ -181143,6 +181143,68 @@
       }
     },
     {
+      "meeting_id": "qatar-qrec-al-rayyan-racecourse-2026-12-23",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-rayyan-racecourse",
+      "date": "2026-12-23",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
+      }
+    },
+    {
       "meeting_id": "south-africa-race-coast-hollywoodbets-scottsville-2026-12-23",
       "country_id": "south-africa",
       "authority_id": "race-coast",
@@ -181898,6 +181960,68 @@
         "source_id": "loveracing-race-info",
         "route_id": "loveracing-meeting-overview",
         "error_code": null
+      }
+    },
+    {
+      "meeting_id": "qatar-qrec-al-uqda-racecourse-2026-12-24",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-uqda-racecourse",
+      "date": "2026-12-24",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
       }
     },
     {
@@ -184665,6 +184789,68 @@
         "source_id": "dnt-terminliste-2026",
         "route_id": "dnt-current-calendar-html",
         "error_code": null
+      }
+    },
+    {
+      "meeting_id": "qatar-qrec-al-uqda-racecourse-2026-12-26",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-uqda-racecourse",
+      "date": "2026-12-26",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
       }
     },
     {
@@ -189813,6 +189999,68 @@
       }
     },
     {
+      "meeting_id": "qatar-qrec-al-uqda-racecourse-2026-12-30",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-uqda-racecourse",
+      "date": "2026-12-30",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
+      }
+    },
+    {
       "meeting_id": "south-africa-race-coast-hollywoodbets-greyville-2026-12-30",
       "country_id": "south-africa",
       "authority_id": "race-coast",
@@ -190966,6 +191214,68 @@
         "source_id": "loveracing-race-info",
         "route_id": "loveracing-meeting-overview",
         "error_code": null
+      }
+    },
+    {
+      "meeting_id": "qatar-qrec-al-rayyan-racecourse-2026-12-31",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-rayyan-racecourse",
+      "date": "2026-12-31",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
       }
     },
     {
@@ -193129,6 +193439,68 @@
         "source_id": "loveracing-race-info",
         "route_id": "loveracing-meeting-overview",
         "error_code": null
+      }
+    },
+    {
+      "meeting_id": "qatar-qrec-al-rayyan-racecourse-2027-01-02",
+      "country_id": "qatar",
+      "authority_id": "qatar-racing-and-equestrian-club",
+      "racing_system_id": "qatar-qrec-calendar-system",
+      "timezone": "Asia/Qatar",
+      "racecourse_id": "qatar--al-rayyan-racecourse",
+      "date": "2027-01-02",
+      "capability_rank": "C",
+      "display_status": "partial",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "source_trace": {
+        "source_id": "qrec-season-calendar",
+        "route_id": null,
+        "source_status": "verified",
+        "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+        "source_label": "QREC published season programme — reviewed dates",
+        "extraction_method": "adapter",
+        "source_snapshot_path": null,
+        "normalized_from_path": "scripts/timetable/apply-official-rolling-observations.mjs"
+      },
+      "freshness": {
+        "last_checked_date": "2026-12-05",
+        "generated_at": "2026-12-05T00:00:00+09:00",
+        "stale_after_date": null,
+        "freshness_note": "Upserted from a verified official rolling-window observation."
+      },
+      "evidence_support": {
+        "meeting_identity": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        },
+        "meeting_date": {
+          "source_id": "qrec-season-calendar",
+          "official_source_url": "https://www.qrec.gov.qa/race-calendar-2026-2027",
+          "observed_at": "2026-12-05T00:00:00+09:00",
+          "successfully_verified_at": "2026-12-05T00:00:00+09:00",
+          "acquisition_method": "reviewed",
+          "review": {
+            "reviewed_at": "2026-12-05T00:00:00+09:00",
+            "reviewer": "ChatGPT source review",
+            "evidence_reference": "Publicly indexed English and Arabic official season programme; review date precision only."
+          }
+        }
+      },
+      "acquisition_completion": {
+        "disposition": "retry_required",
+        "observed_rank": "C",
+        "technical_capability_rank": "A",
+        "higher_rank_open": true,
+        "reason": "Higher-detail acquisition did not complete safely (source_error)."
       }
     },
     {
