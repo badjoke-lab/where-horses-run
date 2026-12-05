@@ -300,6 +300,10 @@ for (const config of SYSTEMS) {
     authority_id: config.authority_id,
     racing_system_id: config.racing_system_id,
     status: 'audited',
+    acquisition_status: artifact.acquisition_attempt?.status ?? null,
+    implementation_gap: artifact.acquisition_attempt?.status === 'implementation_gap' ||
+      records.some((row) => row?.acquisition_completion?.disposition === 'implementation_gap'),
+    retry_required: records.filter((row) => row?.acquisition_completion?.disposition === 'retry_required').length,
     observed_records: records.length,
     checked: ids.length,
     ...state,
@@ -320,6 +324,35 @@ const totals = reportRows.reduce((acc, row) => {
   return acc;
 }, { checked: 0, changed: 0, unchanged: 0, promoted: 0, added: 0, pending: 0, fetch_failed: 0, parse_failed: 0 });
 
+// A successful execution is not a successful acquisition. Missing artifacts
+// are distinguished from explicit failures (near runs can have narrower scope).
+const acquisitionBlockers = systems.filter((row) =>
+  row.status !== 'artifact_missing' && (
+    row.status === 'incomplete' || row.implementation_gap ||
+    (row.retry_required ?? 0) > 0 || (row.fetch_failed ?? 0) > 0 ||
+    (row.parse_failed ?? 0) > 0 || (row.diagnostics?.unknown_venues ?? 0) > 0 ||
+    (row.diagnostics?.detail_conflict ?? 0) > 0 ||
+    (row.raw_reconciliation?.completion_counts?.retry_required ?? 0) > 0 ||
+    (row.raw_reconciliation?.completion_counts?.implementation_gap ?? 0) > 0
+  ));
+const missingArtifacts = systems.filter((row) => row.status === 'artifact_missing');
+const acquisitionHealth = {
+  status: sourceConclusion !== 'success' || acquisitionBlockers.length ? 'incomplete' : 'not_verified',
+  explicit_blocker_rows: acquisitionBlockers.length,
+  missing_artifact_rows: missingArtifacts.length,
+  implementation_gap_rows: acquisitionBlockers.filter((row) => row.implementation_gap ||
+    (row.raw_reconciliation?.completion_counts?.implementation_gap ?? 0) > 0).length,
+  blockers: acquisitionBlockers.map((row) => ({
+    country_id: row.country_id, racing_system_id: row.racing_system_id,
+    acquisition_group: row.acquisition_group ?? null,
+    status: row.status, acquisition_status: row.acquisition_status ?? null,
+    implementation_gap: Boolean(row.implementation_gap),
+    retry_required: row.retry_required ?? row.raw_reconciliation?.completion_counts?.retry_required ?? 0,
+    fetch_failed: row.fetch_failed, parse_failed: row.parse_failed,
+    unknown_venues: row.diagnostics?.unknown_venues ?? 0,
+    detail_conflict: row.diagnostics?.detail_conflict ?? 0,
+  })),
+};
 const summary = {
   schema_version: 'calendar-refresh-audit-summary-v1',
   generated_at: new Date().toISOString(),
@@ -327,6 +360,7 @@ const summary = {
   source_head_sha: sourceHeadSha,
   result_sha: resultSha,
   source_conclusion: sourceConclusion,
+  acquisition_health: acquisitionHealth,
   run_started_at: runStartedAt,
   run_completed_at: runCompletedAt,
   semantics: {
