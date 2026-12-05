@@ -3005,6 +3005,15 @@
       "address_observed": "Orari Station Road, Orari 7992, New Zealand",
       "coordinate_method": "Named racecourse point published by Mapcarta from GeoNames; cross-checked against HRNZ date-specific programme https://infohorse.hrnz.co.nz/datahrs/programmes/2026122040pg-01.htm and first-party racecourse address.",
       "precision_note": "Venue-level named racecourse point, not a surveyed entrance or town-centre coordinate. GeoNames, CC BY 4.0."
+    },
+    {
+      "id": "kurow-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 tile z15/x31900/y20947, streets layer kind=raceway, closed LineString; bounds latitude -44.7454683 to -44.739551, longitude 170.4650071 to 170.4702535.",
+      "address_source_url": "https://events.loveracing.nz/kurow-cup-raceday",
+      "address_observed": "NZTR LOVERACING.NZ Kurow Cup Raceday lists Kurow Racecourse, Settlement Road, Kurow; Wednesday 30 December 2026. Racing Integrity Board lists Kurow Racecourse, Omarama-Oamaru Road, Kurow.",
+      "coordinate_method": "Bounding-box midpoint of the closed raceway geometry in LINZ Basemaps vector data from read-only Actions probe #46697598808, job 142821835546, 2026-12-01. Source: Toitū Te Whenua Land Information New Zealand (LINZ), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cross-checked with official NZTR event address and Racing Integrity Board venue listing https://racingintegrityboard.org.nz/event/kurow-jc-kurow-tr-2. Derived point, not a published surveyed coordinate.",
+      "precision_note": "Venue-level derived track-area midpoint, not a town-centre, surveyed entrance or start line."
     }
   ]
 }
