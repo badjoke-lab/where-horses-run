@@ -1,0 +1,19 @@
+name: RBSC independent organizer calendar access review
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/probe-rbsc-ticketmelon-calendar.mjs'
+      - '.github/workflows/calendar-rbsc-organizer-calendar-probe.yml'
+permissions:
+  contents: read
+jobs:
+  access-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/timetable/probe-rbsc-ticketmelon-calendar.mjs
+      - run: node scripts/timetable/probe-rbsc-ticketmelon-calendar.mjs --live
