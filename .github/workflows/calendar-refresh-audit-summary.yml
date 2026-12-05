@@ -126,6 +126,10 @@ jobs:
             echo '|---|---:|---:|---:|---:|---:|---:|---:|---:|'
             jq -r '.systems[] | select(.acquisition_group != "source-health") | [(.country_id + " / " + (.acquisition_group // .authority_id // .racing_system_id // "unknown")), .checked, .changed, .unchanged, .promoted, .added, .pending, .fetch_failed, .parse_failed] | "| \(.[0]) | \(.[1]) | \(.[2]) | \(.[3]) | \(.[4]) | \(.[5]) | \(.[6]) | \(.[7]) | \(.[8]) |"' .calendar-audit/refresh-audit-summary.json
             echo
+            echo '### Acquisition health (separate from execution conclusion)'
+            jq -r '.acquisition_health | "- Status: \(.status); explicit blocker rows: \(.explicit_blocker_rows); implementation gap rows: \(.implementation_gap_rows); missing artifact rows: \(.missing_artifact_rows)"' .calendar-audit/refresh-audit-summary.json
+            echo 'Missing artifacts are not proof of failure; absence of blockers is not proof of complete coverage.'
+            echo
             echo '### France LETROT non-running bulletin availability'
             jq -r '"- Classification: \(.classification); reported status: \(.reported_status); successful PDFs: \(.counts.success); current/future PDF 404: \(.counts.bulletin_unavailable_404); source/parse errors: \(.counts.source_error); other: \(.counts.other); confirmed non-running: \(.confirmed_non_running_count)"' .calendar-audit/france-letrot-non-running-health.json
             echo 'A missing bulletin is never evidence that a meeting was cancelled.'
@@ -138,3 +142,11 @@ jobs:
           path: |
             .calendar-audit/refresh-audit-summary.json
             .calendar-audit/france-letrot-non-running-health.json
+
+      - name: Reject explicit incomplete acquisition after publishing evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .calendar-audit/refresh-audit-summary.json
+          jq -e '.acquisition_health.status != "incomplete"' .calendar-audit/refresh-audit-summary.json
