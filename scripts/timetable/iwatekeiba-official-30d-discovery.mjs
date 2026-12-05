@@ -30,7 +30,34 @@ export function parseIwateAnnualWinterGap(html, season) {
   const day = /(\d{1,2})日\s*\([日月火水木金土]\)/.source;
   const sep = /\s*[〜～~]\s*/.source;
   const comma = /\s*[、,]\s*/.source;
-  const m = normal[1].trim().match(new RegExp(date + sep + date + comma + date + sep + day + '\\s*(date) {
+  const m = normal[1].trim().match(new RegExp(date + sep + date + comma + date + sep + day + '\\s*$'));
+  const p = special[1].trim().match(new RegExp(date + sep + day + comma + '(\\d{1,2})月' + day + sep + day + '\\s*$'));
+  if (!m || !p || /年\d{1,2}月\d{1,2}日|\d{1,2}月\d{1,2}日/.test(normal[1].slice(0,m.index)) ||
+      /年\d{1,2}月\d{1,2}日|\d{1,2}月\d{1,2}日/.test(special[1].slice(0,p.index))) return null;
+  const start = isoDate(+m[1], +m[2], +m[3]);
+  const end = isoDate(+m[4], +m[5], +m[6]);
+  const restart = isoDate(+m[7], +m[8], +m[9]);
+  const final = isoDate(+m[7], +m[8], +m[10]);
+  const specialStart = isoDate(+p[1], +p[2], +p[3]);
+  const specialEnd = isoDate(+p[1], +p[2], +p[4]);
+  const specialStart2 = isoDate(+p[1], +p[5], +p[6]);
+  const specialEnd2 = isoDate(+p[1], +p[5], +p[7]);
+  if (![start,end,restart,final,specialStart,specialEnd,specialStart2,specialEnd2].every(Boolean) ||
+      +m[1] !== season || +m[4] !== season || +m[7] !== season+1 || +p[1] !== season+1 ||
+      !(start <= end && end < restart && restart <= final && final < specialStart &&
+        specialStart <= specialEnd && specialEnd < specialStart2 && specialStart2 <= specialEnd2)) return null;
+  return { after: end, before: restart };
+}
+
+export function isIwateSalesOnlyMonth(html, year, month) {
+  const text = visibleText(html);
+  if (!new RegExp('岩手競馬\\s*/\\s*発売カレンダー\\s*' + year + '年' + month + '月').test(text)) return false;
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const labels = new Set([...text.matchAll(new RegExp('(?:^|\\s)' + month + '月(\\d{1,2})日\\s*\\([日月火水木金土]\\)', 'g'))].map(m => +m[1]));
+  return Array.from({length: days}, (_, i) => i + 1).every(day => labels.has(day));
+}
+
+export function iwatekeibaMonthUrl(date) {
   const [year, month] = String(date).split('-');
   return `https://www.iwatekeiba.or.jp/calendar/${year}_${month}`;
 }
@@ -185,300 +212,6 @@ export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }
       source_visible_horizon: completeness === 'complete' ? dates.at(-1) : null,
       source_urls: sourceUrls,
       page_results: pageResults,
-      failures,
-    },
-  };
-}
-));
-  const p = special[1].trim().match(new RegExp(date + sep + day + comma + '(\\d{1,2})月' + day + sep + day + '\\s*(date) {
-  const [year, month] = String(date).split('-');
-  return `https://www.iwatekeiba.or.jp/calendar/${year}_${month}`;
-}
-
-function meetingRow(venue, date, officialSourceUrl) {
-  return {
-    meeting_id: `nar-${venue.slug}-racecourse-${date}`,
-    date,
-    authority_id: 'nar-local-government-racing',
-    racing_system_id: 'japan-nar-system',
-    racecourse_id: `${venue.slug}-racecourse`,
-    venue_code: venue.code,
-    source_id: 'iwatekeiba-official-calendar',
-    source_label: '岩手競馬',
-    official_source_url: officialSourceUrl,
-  };
-}
-
-export function parseIwatekeibaCalendarMonth(html, { year, month, allowedDates, sourceUrl }) {
-  const rows = [...String(html).matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)].map((match) => match[0]);
-  const allowed = new Set(allowedDates);
-  const meetings = [];
-  let recognizedBlocks = 0;
-  let invalidBlocks = 0;
-
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index];
-    const venueToken = row.match(/18_c_(miz|mori)\.png/i)?.[1]?.toLowerCase();
-    if (!venueToken) continue;
-    const venue = IWATE_VENUES[venueToken];
-    if (!venue) continue;
-    recognizedBlocks += 1;
-    const rowspan = Number(row.match(/rowspan\s*=\s*["']?(\d+)/i)?.[1] ?? 0);
-    if (!Number.isInteger(rowspan) || rowspan < 1 || index + rowspan > rows.length) {
-      invalidBlocks += 1;
-      continue;
-    }
-    const block = rows.slice(index, index + rowspan).join('\n');
-    const seenDates = new Set();
-    for (const match of block.matchAll(new RegExp(`${Number(month)}月\\s*(\\d{1,2})日`, 'g'))) {
-      const date = isoDate(year, month, Number(match[1]));
-      if (!date || seenDates.has(date)) continue;
-      seenDates.add(date);
-      if (allowed.has(date)) meetings.push(meetingRow(venue, date, sourceUrl));
-    }
-  }
-
-  return {
-    structural_valid: recognizedBlocks > 0 && invalidBlocks === 0,
-    recognized_block_count: recognizedBlocks,
-    invalid_block_count: invalidBlocks,
-    meetings: [...new Map(meetings.map((row) => [row.meeting_id, row])).values()]
-      .sort((a, b) => a.date.localeCompare(b.date) || a.meeting_id.localeCompare(b.meeting_id)),
-  };
-}
-
-async function fetchHtml(url, fetchImpl) {
-  const response = await fetchImpl(url, {
-    redirect: 'follow',
-    headers: {
-      'user-agent': 'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; public timetable acquisition)',
-      accept: 'text/html',
-      'accept-language': 'ja,en;q=.7',
-    },
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
-  const finalUrl = new URL(response.url || url);
-  if (finalUrl.protocol !== 'https:' || finalUrl.hostname !== 'www.iwatekeiba.or.jp') {
-    throw new Error(`unexpected Iwate Keiba redirect: ${finalUrl.toString()}`);
-  }
-  const bytes = await response.arrayBuffer();
-  return {
-    body: new TextDecoder('utf-8').decode(bytes),
-    url: finalUrl.toString(),
-  };
-}
-
-export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }) {
-  if (!Array.isArray(dates) || !dates.length) throw new Error('Iwate Keiba discovery requires dates');
-  const allowed = new Set(dates);
-  const sourceUrls = [...new Set(dates.map(iwatekeibaMonthUrl))];
-  const meetings = [];
-  const failures = [];
-  const pageResults = [];
-
-  for (const sourceUrl of sourceUrls) {
-    try {
-      const page = await fetchHtml(sourceUrl, fetchImpl);
-      const monthDates = dates.filter((date) => iwatekeibaMonthUrl(date) === sourceUrl);
-      const parsed = parseIwatekeibaCalendarMonth(page.body, {
-        year: Number(monthDates[0].slice(0, 4)),
-        month: Number(monthDates[0].slice(5, 7)),
-        allowedDates: monthDates,
-        sourceUrl: page.url,
-      });
-      meetings.push(...parsed.meetings.filter((row) => allowed.has(row.date)));
-      if (!parsed.structural_valid) {
-        failures.push({ source_url: page.url, reason: 'calendar_structure_incomplete' });
-        pageResults.push({ source_url: page.url, result: 'partial' });
-      } else {
-        pageResults.push({ source_url: page.url, result: 'complete' });
-      }
-    } catch (error) {
-      failures.push({ source_url: sourceUrl, reason: String(error?.message ?? error) });
-      pageResults.push({ source_url: sourceUrl, result: 'failed' });
-    }
-  }
-
-  const deduped = [...new Map(meetings.map((row) => [row.meeting_id, row])).values()]
-    .sort((a, b) => a.date.localeCompare(b.date) || a.meeting_id.localeCompare(b.meeting_id));
-  const successfulPages = pageResults.filter((row) => row.result === 'complete').length;
-  const completeness = failures.length === 0 && successfulPages === sourceUrls.length
-    ? 'complete'
-    : successfulPages === 0 ? 'failed' : 'partial';
-
-  return {
-    meetings: deduped,
-    completeness: {
-      source_id: 'iwatekeiba-official-calendar',
-      role: 'mother_set',
-      requested_window: { start: dates[0], end: dates.at(-1) },
-      result: completeness,
-      completeness,
-      parsed_meeting_count: deduped.length,
-      parsed_detail_count: 0,
-      pending_count: 0,
-      failure_count: failures.length,
-      source_visible_horizon: completeness === 'complete' ? dates.at(-1) : null,
-      source_urls: sourceUrls,
-      failures,
-    },
-  };
-}
-));
-  if (!m || !p) return null;
-  const start = isoDate(+m[1], +m[2], +m[3]);
-  const end = isoDate(+m[4], +m[5], +m[6]);
-  const restart = isoDate(+m[7], +m[8], +m[9]);
-  const final = isoDate(+m[7], +m[8], +m[10]);
-  const specialStart = isoDate(+p[1], +p[2], +p[3]);
-  const specialEnd = isoDate(+p[1], +p[2], +p[4]);
-  const specialStart2 = isoDate(+p[1], +p[5], +p[6]);
-  const specialEnd2 = isoDate(+p[1], +p[5], +p[7]);
-  if (![start,end,restart,final,specialStart,specialEnd,specialStart2,specialEnd2].every(Boolean) ||
-      +m[1] !== season || +m[4] !== season || +m[7] !== season+1 || +p[1] !== season+1 ||
-      !(start <= end && end < restart && restart <= final && final < specialStart &&
-        specialStart <= specialEnd && specialEnd < specialStart2 && specialStart2 <= specialEnd2)) return null;
-  return { after: end, before: restart };
-}
-
-export function isIwateSalesOnlyMonth(html, year, month) {
-  const text = visibleText(html);
-  if (!new RegExp('岩手競馬\\s*/\\s*発売カレンダー\\s*' + year + '年' + month + '月').test(text)) return false;
-  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const labels = new Set([...text.matchAll(new RegExp('(?:^|\\s)' + month + '月(\\d{1,2})日\\s*\\([日月火水木金土]\\)', 'g'))].map(m => +m[1]));
-  return Array.from({length: days}, (_, i) => i + 1).every(day => labels.has(day));
-}
-
-export function iwatekeibaMonthUrl(date) {
-  const [year, month] = String(date).split('-');
-  return `https://www.iwatekeiba.or.jp/calendar/${year}_${month}`;
-}
-
-function meetingRow(venue, date, officialSourceUrl) {
-  return {
-    meeting_id: `nar-${venue.slug}-racecourse-${date}`,
-    date,
-    authority_id: 'nar-local-government-racing',
-    racing_system_id: 'japan-nar-system',
-    racecourse_id: `${venue.slug}-racecourse`,
-    venue_code: venue.code,
-    source_id: 'iwatekeiba-official-calendar',
-    source_label: '岩手競馬',
-    official_source_url: officialSourceUrl,
-  };
-}
-
-export function parseIwatekeibaCalendarMonth(html, { year, month, allowedDates, sourceUrl }) {
-  const rows = [...String(html).matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)].map((match) => match[0]);
-  const allowed = new Set(allowedDates);
-  const meetings = [];
-  let recognizedBlocks = 0;
-  let invalidBlocks = 0;
-
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index];
-    const venueToken = row.match(/18_c_(miz|mori)\.png/i)?.[1]?.toLowerCase();
-    if (!venueToken) continue;
-    const venue = IWATE_VENUES[venueToken];
-    if (!venue) continue;
-    recognizedBlocks += 1;
-    const rowspan = Number(row.match(/rowspan\s*=\s*["']?(\d+)/i)?.[1] ?? 0);
-    if (!Number.isInteger(rowspan) || rowspan < 1 || index + rowspan > rows.length) {
-      invalidBlocks += 1;
-      continue;
-    }
-    const block = rows.slice(index, index + rowspan).join('\n');
-    const seenDates = new Set();
-    for (const match of block.matchAll(new RegExp(`${Number(month)}月\\s*(\\d{1,2})日`, 'g'))) {
-      const date = isoDate(year, month, Number(match[1]));
-      if (!date || seenDates.has(date)) continue;
-      seenDates.add(date);
-      if (allowed.has(date)) meetings.push(meetingRow(venue, date, sourceUrl));
-    }
-  }
-
-  return {
-    structural_valid: recognizedBlocks > 0 && invalidBlocks === 0,
-    recognized_block_count: recognizedBlocks,
-    invalid_block_count: invalidBlocks,
-    meetings: [...new Map(meetings.map((row) => [row.meeting_id, row])).values()]
-      .sort((a, b) => a.date.localeCompare(b.date) || a.meeting_id.localeCompare(b.meeting_id)),
-  };
-}
-
-async function fetchHtml(url, fetchImpl) {
-  const response = await fetchImpl(url, {
-    redirect: 'follow',
-    headers: {
-      'user-agent': 'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; public timetable acquisition)',
-      accept: 'text/html',
-      'accept-language': 'ja,en;q=.7',
-    },
-  });
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
-  const finalUrl = new URL(response.url || url);
-  if (finalUrl.protocol !== 'https:' || finalUrl.hostname !== 'www.iwatekeiba.or.jp') {
-    throw new Error(`unexpected Iwate Keiba redirect: ${finalUrl.toString()}`);
-  }
-  const bytes = await response.arrayBuffer();
-  return {
-    body: new TextDecoder('utf-8').decode(bytes),
-    url: finalUrl.toString(),
-  };
-}
-
-export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }) {
-  if (!Array.isArray(dates) || !dates.length) throw new Error('Iwate Keiba discovery requires dates');
-  const allowed = new Set(dates);
-  const sourceUrls = [...new Set(dates.map(iwatekeibaMonthUrl))];
-  const meetings = [];
-  const failures = [];
-  const pageResults = [];
-
-  for (const sourceUrl of sourceUrls) {
-    try {
-      const page = await fetchHtml(sourceUrl, fetchImpl);
-      const monthDates = dates.filter((date) => iwatekeibaMonthUrl(date) === sourceUrl);
-      const parsed = parseIwatekeibaCalendarMonth(page.body, {
-        year: Number(monthDates[0].slice(0, 4)),
-        month: Number(monthDates[0].slice(5, 7)),
-        allowedDates: monthDates,
-        sourceUrl: page.url,
-      });
-      meetings.push(...parsed.meetings.filter((row) => allowed.has(row.date)));
-      if (!parsed.structural_valid) {
-        failures.push({ source_url: page.url, reason: 'calendar_structure_incomplete' });
-        pageResults.push({ source_url: page.url, result: 'partial' });
-      } else {
-        pageResults.push({ source_url: page.url, result: 'complete' });
-      }
-    } catch (error) {
-      failures.push({ source_url: sourceUrl, reason: String(error?.message ?? error) });
-      pageResults.push({ source_url: sourceUrl, result: 'failed' });
-    }
-  }
-
-  const deduped = [...new Map(meetings.map((row) => [row.meeting_id, row])).values()]
-    .sort((a, b) => a.date.localeCompare(b.date) || a.meeting_id.localeCompare(b.meeting_id));
-  const successfulPages = pageResults.filter((row) => row.result === 'complete').length;
-  const completeness = failures.length === 0 && successfulPages === sourceUrls.length
-    ? 'complete'
-    : successfulPages === 0 ? 'failed' : 'partial';
-
-  return {
-    meetings: deduped,
-    completeness: {
-      source_id: 'iwatekeiba-official-calendar',
-      role: 'mother_set',
-      requested_window: { start: dates[0], end: dates.at(-1) },
-      result: completeness,
-      completeness,
-      parsed_meeting_count: deduped.length,
-      parsed_detail_count: 0,
-      pending_count: 0,
-      failure_count: failures.length,
-      source_visible_horizon: completeness === 'complete' ? dates.at(-1) : null,
-      source_urls: sourceUrls,
       failures,
     },
   };
