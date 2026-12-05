@@ -3,6 +3,8 @@ import {
   discoverIwatekeibaOfficial30d,
   iwatekeibaMonthUrl,
   parseIwatekeibaCalendarMonth,
+  parseIwateAnnualWinterGap,
+  isIwateSalesOnlyMonth,
 } from './timetable/iwatekeiba-official-30d-discovery.mjs';
 
 assert.equal(iwatekeibaMonthUrl('2026-09-06'), 'https://www.iwatekeiba.or.jp/calendar/2026_09');
@@ -70,3 +72,17 @@ assert.deepEqual(discovered.meetings.map((row) => row.meeting_id), [
   'nar-mizusawa-racecourse-2026-09-08',
 ]);
 console.log('IWATEKEIBA_OFFICIAL_30D: pass');
+
+const annual = '<h1>2026シーズンの岩手競馬開催日程</h1><p>(1) 通常開催 21開催 124日</p><p>2026（令和8）年4月5日(日)～2026（令和8）年12月31日(木)、2027（令和9）年3月7日（日）～16日（火）</p><p>(2) 特別開催 1開催 6日</p><p>2027（令和9）年3月21日(日)～23日(火)、3月28日(日)～30日(火)</p><h2>■開催日程</h2>';
+const sales = '<h1>岩手競馬／発売カレンダー 2027年1月</h1><table>' + Array.from({length:31},(_,i)=>'<tr><td>1月'+(i+1)+'日（金）</td></tr>').join('')+'</table>';
+assert.deepEqual(parseIwateAnnualWinterGap(annual,2026), {after:'2026-12-31',before:'2027-03-07'});
+assert.equal(parseIwateAnnualWinterGap(annual,2027),null);
+assert.equal(isIwateSalesOnlyMonth(sales,2027,1),true);
+assert.equal(isIwateSalesOnlyMonth(sales.replace('1月31日（金）',''),2027,1),false);
+const testFetch = (notice) => async url => new Response(url.includes('/news/')?notice:sales,{status:200});
+const winter = await discoverIwatekeibaOfficial30d({dates:['2027-01-01','2027-01-04'],fetchImpl:testFetch(annual)});
+assert.equal(winter.completeness.completeness,'complete');
+assert.equal(winter.meetings.length,0);
+assert.equal(winter.completeness.page_results[0].evidence,'sales_only_month_and_explicit_annual_gap');
+const unverified = await discoverIwatekeibaOfficial30d({dates:['2027-01-01'],fetchImpl:testFetch('<h1>Unknown</h1>')});
+assert.equal(unverified.completeness.completeness,'failed');
