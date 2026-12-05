@@ -1,0 +1,81 @@
+name: Calendar Iwate winter source verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar-iwate-winter-source-verification.yml'
+      - 'scripts/timetable/iwatekeiba-official-30d-discovery.mjs'
+      - 'scripts/check-iwatekeiba-official-30d.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  winter-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify real current rolling window, read only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, json, urllib.request, urllib.error, urllib.robotparser
+          from zoneinfo import ZoneInfo
+          from urllib.parse import urlparse
+          origin = 'https://www.iwatekeiba.or.jp'
+          ua = 'WhereHorsesRun'
+          today = datetime.datetime.now(ZoneInfo('Asia/Tokyo')).date()
+          dates = [today + datetime.timedelta(days=i) for i in range(30)]
+          # Only the currently reviewed winter is covered by this release gate.
+          applicable = any(d.year == 2027 and d.month in (1, 2) for d in dates)
+          if not applicable:
+              print('IWATE_LIVE_NOT_APPLICABLE: current window outside reviewed winter')
+              with open('/tmp/iwate-live.json','w') as f: json.dump({'applicable':False},f)
+              raise SystemExit(0)
+          urls = sorted({origin + '/calendar/' + d.strftime('%Y_%m') for d in dates})
+          urls.append(origin + '/news/250218n01')
+          req = urllib.request.Request(origin+'/robots.txt', headers={'User-Agent':ua})
+          try:
+              with urllib.request.urlopen(req, timeout=15) as res:
+                  if res.geturl() != origin+'/robots.txt':
+                      raise RuntimeError('Unexpected robots redirect')
+                  body = res.read(262145)
+                  if len(body)>262144: raise RuntimeError('Oversize robots')
+          except urllib.error.HTTPError as ex:
+              if ex.code not in (404, 410): raise
+              body = b''
+          rp = urllib.robotparser.RobotFileParser()
+          rp.parse(body.decode('utf-8', 'strict').splitlines())
+          if any(not rp.can_fetch(ua,u) for u in urls):
+              raise RuntimeError('Robots disallows reviewed route; stop before collection')
+          with open('/tmp/iwate-live.json','w') as f:
+              json.dump({'applicable':True,'dates':[d.isoformat() for d in dates],'urls':urls},f)
+          PY
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import { discoverIwatekeibaOfficial30d } from './scripts/timetable/iwatekeiba-official-30d-discovery.mjs';
+          const config = JSON.parse(fs.readFileSync('/tmp/iwate-live.json','utf8'));
+          if (!config.applicable) process.exit(0);
+          const allowed = new Set(config.urls);
+          const requested = [];
+          const fetchImpl = async (url, options) => {
+            assert.ok(allowed.has(url), 'Unexpected source URL: '+url);
+            requested.push(url);
+            return fetch(url, {...options, redirect:'manual', signal:AbortSignal.timeout(20000)});
+          };
+          const result = await discoverIwatekeibaOfficial30d({dates:config.dates, fetchImpl});
+          const health = result.completeness;
+          console.log('IWATE_LIVE '+JSON.stringify({start:config.dates[0],end:config.dates.at(-1),
+            meetings:result.meetings.length, completeness:health.completeness,
+            pages:health.page_results, failures:health.failures, requested}));
+          assert.equal(health.completeness,'complete');
+          assert.ok(health.page_results.some(p=>p.evidence==='sales_only_month_and_explicit_annual_gap'),
+            'Actual winter evidence must be observed; do not infer from empty results');
+          assert.ok(requested.includes('https://www.iwatekeiba.or.jp/news/250218n01'));
+          JS
