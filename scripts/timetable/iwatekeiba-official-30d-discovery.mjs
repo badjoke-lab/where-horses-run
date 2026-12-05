@@ -9,6 +9,54 @@ function isoDate(year, month, day) {
   return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value ? null : value;
 }
 
+// Reviewed season-specific announcement locator, not a stored date range.
+// A fresh response must establish the gap. Other seasons fail closed.
+const ANNUAL_NOTICE_BY_SEASON = new Map([[2026, 'https://www.iwatekeiba.or.jp/news/250218n01']]);
+
+function visibleText(html) {
+  return String(html).replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ')
+    .normalize('NFKC').replace(/\s+/g, ' ').trim();
+}
+
+export function parseIwateAnnualWinterGap(html, season) {
+  const text = visibleText(html);
+  if (!text.includes(season + 'シーズンの岩手競馬開催日程')) return null;
+  const normal = text.match(/\(1\)\s*通常開催\s*([\s\S]*?)\s*\(2\)\s*特別開催/);
+  const special = text.match(/\(2\)\s*特別開催\s*([\s\S]*?)(?:■\s*開催日程)/);
+  if (!normal || !special) return null;
+  const date = /(\d{4})(?:\s*\(令和\d+年?\))?\s*年(\d{1,2})月(\d{1,2})日\s*\([日月火水木金土]\)/.source;
+  const day = /(\d{1,2})日\s*\([日月火水木金土]\)/.source;
+  const sep = /\s*[〜～~]\s*/.source;
+  const comma = /\s*[、,]\s*/.source;
+  const m = normal[1].trim().match(new RegExp(date + sep + date + comma + date + sep + day + '\\s*$'));
+  const p = special[1].trim().match(new RegExp(date + sep + day + comma + '(\\d{1,2})月' + day + sep + day + '\\s*$'));
+  if (!m || !p || /年\d{1,2}月\d{1,2}日|\d{1,2}月\d{1,2}日/.test(normal[1].slice(0,m.index)) ||
+      /年\d{1,2}月\d{1,2}日|\d{1,2}月\d{1,2}日/.test(special[1].slice(0,p.index))) return null;
+  const start = isoDate(+m[1], +m[2], +m[3]);
+  const end = isoDate(+m[4], +m[5], +m[6]);
+  const restart = isoDate(+m[7], +m[8], +m[9]);
+  const final = isoDate(+m[7], +m[8], +m[10]);
+  const specialStart = isoDate(+p[1], +p[2], +p[3]);
+  const specialEnd = isoDate(+p[1], +p[2], +p[4]);
+  const specialStart2 = isoDate(+p[1], +p[5], +p[6]);
+  const specialEnd2 = isoDate(+p[1], +p[5], +p[7]);
+  if (![start,end,restart,final,specialStart,specialEnd,specialStart2,specialEnd2].every(Boolean) ||
+      +m[1] !== season || +m[4] !== season || +m[7] !== season+1 || +p[1] !== season+1 ||
+      !(start <= end && end < restart && restart <= final && final < specialStart &&
+        specialStart <= specialEnd && specialEnd < specialStart2 && specialStart2 <= specialEnd2)) return null;
+  return { after: end, before: restart };
+}
+
+export function isIwateSalesOnlyMonth(html, year, month) {
+  const text = visibleText(html);
+  if (!new RegExp('岩手競馬\\s*/\\s*発売カレンダー\\s*' + year + '年' + month + '月').test(text)) return false;
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const labels = new Set([...text.matchAll(new RegExp('(?:^|\\s)' + month + '月(\\d{1,2})日\\s*\\([日月火水木金土]\\)', 'g'))].map(m => +m[1]));
+  return Array.from({length: days}, (_, i) => i + 1).every(day => labels.has(day));
+}
+
 export function iwatekeibaMonthUrl(date) {
   const [year, month] = String(date).split('-');
   return `https://www.iwatekeiba.or.jp/calendar/${year}_${month}`;
@@ -94,6 +142,7 @@ export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }
   const meetings = [];
   const failures = [];
   const pageResults = [];
+  const annualChecks = new Map();
 
   for (const sourceUrl of sourceUrls) {
     try {
@@ -107,6 +156,29 @@ export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }
       });
       meetings.push(...parsed.meetings.filter((row) => allowed.has(row.date)));
       if (!parsed.structural_valid) {
+        const year = Number(monthDates[0].slice(0, 4));
+        const month = Number(monthDates[0].slice(5, 7));
+        const season = month < 4 ? year - 1 : year;
+        const annualUrl = ANNUAL_NOTICE_BY_SEASON.get(season);
+        // A blank grid alone is never negative evidence. Require the complete
+        // sales-only month plus an independently published annual interval.
+        if (annualUrl && parsed.recognized_block_count === 0 &&
+            parsed.meetings.length === 0 && isIwateSalesOnlyMonth(page.body, year, month)) {
+          if (!annualChecks.has(season)) {
+            try {
+              const annual = await fetchHtml(annualUrl, fetchImpl);
+              annualChecks.set(season, parseIwateAnnualWinterGap(annual.body, season));
+            } catch {
+              annualChecks.set(season, null);
+            }
+          }
+          const gap = annualChecks.get(season);
+          if (gap && monthDates.every(date => date > gap.after && date < gap.before)) {
+            pageResults.push({ source_url: page.url, result: 'complete',
+              evidence: 'sales_only_month_and_explicit_annual_gap', annual_source_url: annualUrl });
+            continue;
+          }
+        }
         failures.push({ source_url: page.url, reason: 'calendar_structure_incomplete' });
         pageResults.push({ source_url: page.url, result: 'partial' });
       } else {
@@ -139,6 +211,7 @@ export async function discoverIwatekeibaOfficial30d({ dates, fetchImpl = fetch }
       failure_count: failures.length,
       source_visible_horizon: completeness === 'complete' ? dates.at(-1) : null,
       source_urls: sourceUrls,
+      page_results: pageResults,
       failures,
     },
   };
