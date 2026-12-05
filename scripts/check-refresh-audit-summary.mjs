@@ -63,6 +63,11 @@ try {
     diagnostics: { source_errors: [] },
     records: [{ meeting_id: 'saudi-test-2026-09-11', detail_observation: { status: 'not_published' } }],
   });
+  writeArtifact('.calendar-unified/malta-president-cup.json', {
+    acquisition_attempt: { status: 'implementation_gap' },
+    records: [],
+    diagnostics: { source_errors: [{ stage: 'implementation_gap' }] },
+  });
   writeArtifact('.calendar-unified/tjk.json', {
     generated_at: '2026-09-11T00:04:00Z',
     acquisition_attempt: {
@@ -100,6 +105,12 @@ try {
 
   const summary = JSON.parse(fs.readFileSync(output, 'utf8'));
   assert.equal(summary.result_sha, result);
+  assert.equal(summary.source_conclusion, 'success');
+  assert.equal(summary.acquisition_health.status, 'incomplete');
+  assert.equal(summary.acquisition_health.implementation_gap_rows, 1);
+  assert.ok(summary.acquisition_health.missing_artifact_rows > 0);
+  assert.ok(summary.acquisition_health.blockers.some((row) => row.racing_system_id === 'malta-reviewed-system' && row.implementation_gap));
+  assert.ok(summary.acquisition_health.blockers.some((row) => row.racing_system_id === 'tjk-national-racing-system'));
   const hk = summary.systems.find((row) => row.authority_id === 'hkjc');
   assert.equal(hk.checked, 1);
   assert.equal(hk.changed, 1);
