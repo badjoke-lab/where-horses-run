@@ -33,3 +33,11 @@ jobs:
           console.log('CZECH_CURRENT_WINDOW '+JSON.stringify({window:d.window,status:d.acquisition_attempt.status,observed:d.records.length}));
           if(d.records.some(r=>r.capability_rank!=='C'||r.first_race_time_local!==null||r.last_race_time_local!==null||r.timetable_rows.length)) process.exitCode=1;
           NODE
+
+  independent-season-table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect independently published Jockey Club season table
+        run: python3 scripts/timetable/probe-czech-jockey-club-season.py
