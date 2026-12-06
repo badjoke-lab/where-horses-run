@@ -231,6 +231,8 @@ const HRNZ_FALLBACK_DATE_VENUES = Object.freeze({
 });
 
 const HRNZ_EXPLICIT_VENUES = Object.freeze({
+  // Explicit @TAUPO in the official TAB NZ season calendar, not a club default.
+  'taupo':'Taupo Racecourse',
   'ascot-park':'Ascot Park Raceway',
   'timaru':'Phar Lap Raceway',
   'orari':'Orari',
