@@ -184,3 +184,12 @@ assert.equal(selectHrnzProgrammeForUnknown(unresolved,[programme,{...programme,p
 const venueFixture='<h1>Roxburgh Trotting Club Inc</h1><p>Monday, 4 January</p><h5>Meeting: Annual Meeting at Roxburgh Raceway</h5><p>Last updated</p><p>First Race Starts 1:00 pm</p>';
 assert.equal(parseHrnzSupplementalVenue(venueFixture,{entry:programme,unknown:unresolved,registeredIds:new Set()}).unregistered_venue,'Roxburgh Raceway');
 assert.equal(parseHrnzSupplementalVenue(venueFixture.replace('4 January','5 January'),{entry:programme,unknown:unresolved,registeredIds:new Set(['roxburgh-raceway-racecourse'])}),null);
+
+const taupoExplicit=parseHrnzFinalCalendarItems([
+{str:'4-Jan',page:1,page_width:1190.52,x:100,y:200},
+{str:'Waikato BOP Harness@TAUPO(x10) 1:00pm',page:1,page_width:1190.52,x:80,y:160}
+],{seasonStartYear:2026,sourceUrl:HRNZ_FINAL_CALENDAR_URL});
+assert.equal(taupoExplicit.records.length,1);
+assert.equal(taupoExplicit.records[0].racecourse_id,'taupo-racecourse');
+assert.equal(taupoExplicit.records[0].first_race_time_local,'13:00');
+assert.equal(taupoExplicit.unknown_venues.length,0);
