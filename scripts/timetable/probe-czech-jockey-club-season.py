@@ -2,6 +2,8 @@
 import datetime as dt
 import json
 import re
+import unicodedata
+from collections import Counter
 import urllib.request
 import urllib.error
 import urllib.robotparser
@@ -49,6 +51,22 @@ class Page(HTMLParser):
         self.text.append(data)
         if self.cell is not None: self.cell.append(data)
 
+# Normalize only exact venue aliases; unknown labels stay unresolved.
+def normalized(value):
+    return ' '.join(''.join(c for c in unicodedata.normalize('NFD',value.lower()) if not unicodedata.combining(c)).split())
+VENUES = {
+    'praha':'chuchle-arena-praha','praha - velka chuchle':'chuchle-arena-praha','velka chuchle':'chuchle-arena-praha',
+    'pardubice':'pardubice-racecourse','most':'hipodrom-most','karlovy vary':'karlovy-vary-racecourse',
+    'slusovice':'slusovice-racecourse','lysa nad labem':'lysa-nad-labem-racecourse',
+    'brno':'brno-dvorska-racecourse','brno-dvorska':'brno-dvorska-racecourse',
+    'kolesa':'kolesa-racecourse','netolice':'netolice-racecourse',
+}
+def venue(value):
+    return VENUES.get(normalized(value))
+assert venue('Slušovice') == 'slusovice-racecourse'
+assert venue('Lysá nad Labem') == 'lysa-nad-labem-racecourse'
+assert venue('Praha unknown') is None
+
 today = dt.datetime.now(ZoneInfo('Europe/Prague')).date()
 end = today + dt.timedelta(days=30)
 years = sorted({(today + dt.timedelta(days=i)).year for i in range(30)})
@@ -82,7 +100,11 @@ for year in years:
         report.update({'year_fingerprint': fingerprint, 'table_header': header,
                        'dated_row_count': len(rows), 'latest_date': max((d for d,v in rows),default=None).isoformat() if rows else None,
                        'window_date_venue_rows': len({(d,v) for d,v in rows if today<=d<end}),
-                       'structure_verified': fingerprint and header and bool(rows)})
+                       'structure_verified': fingerprint and header and bool(rows),
+                       'mapped_date_venue_rows':len({(d,venue(v)) for d,v in rows if venue(v)}),
+                       'unknown_venue_labels':dict(Counter(v for d,v in rows if not venue(v))),
+                       'mapped_window_date_venue_rows':len({(d,venue(v)) for d,v in rows if venue(v) and today<=d<end}),
+                       'duplicate_date_venue_rows':len(rows)-len(set(rows))})
     reports.append(report)
 print('CZECH_SEASON_PROBE '+json.dumps({'window_start':today.isoformat(),'window_end_exclusive':end.isoformat(),'sources':reports,'raw_body_retained':False,'production_writes':False},ensure_ascii=False))
 # This checks structural feasibility, not production rights or full coverage.
