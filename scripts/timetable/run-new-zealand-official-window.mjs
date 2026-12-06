@@ -7,7 +7,7 @@ import {
   LOVERACING_SOURCE_ID,LOVERACING_INDEX_URL,
   HRNZ_AUTHORITY_ID,HRNZ_SYSTEM_ID,HRNZ_SOURCE_ID,HRNZ_INDEX_URL,HRNZ_FINAL_CALENDAR_URL,
   parseNztrRpgLandingPage,parseNztrRpgProgrammeText,parseLoveracingIndex,parseLoveracingMeetingPage,
-  parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,assertHrnzPdfSeason,selectHrnzWindowMonths,
+  parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,assertHrnzPdfSeason,selectHrnzWindowMonths,selectHrnzProgrammeForUnknown,parseHrnzSupplementalVenue,
   buildNztrFixtureRecord,buildLoveracingDetailedRecord,buildHrnzRecord,
 } from './new-zealand-official-core.mjs';
 import {
@@ -235,6 +235,46 @@ if(!hrnzScheduleAcquired){
   }
 }
 
+// Fill only unresolved rows from the already approved Infohorse route.
+// No request is made to a guessed programme URL; a blocked index ends this attempt.
+if(hrnzScheduleAcquired&&!hrnzFallbackUsed&&harnessDiagnostics.unknown_venues.length){
+  harnessDiagnostics.venue_resolution=[];
+  try{
+    const locations=JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8'));
+    const registeredIds=new Set((locations.locations??[]).map(r=>r.racecourse_id));
+    const index=await getHtml(HRNZ_INDEX_URL);
+    const selection=selectHrnzWindowMonths(parseHrnzIndex(index.html,{sourceUrl:index.url}),{start,end});
+    const entries=[];
+    const needed=new Set(harnessDiagnostics.unknown_venues.map(r=>r.date.slice(0,7)));
+    for(const {key,url} of selection.months.filter(m=>needed.has(m.key))){
+      const page=await getHtml(url);
+      const rows=parseHrnzMonthPage(page.html,{sourceUrl:page.url});
+      if(rows.some(r=>r.date.slice(0,7)!==key))throw Error('HRNZ supplemental month identity mismatch');
+      entries.push(...rows);
+    }
+    const remaining=[];
+    for(const row of harnessDiagnostics.unknown_venues){
+      const entry=selectHrnzProgrammeForUnknown(row,entries);
+      if(!entry){remaining.push(row);continue;}
+      try{
+        const page=await getHtml(entry.programme_url);
+        if(page.url!==entry.programme_url)throw Error('Unexpected programme redirect');
+        const detail=parseHrnzSupplementalVenue(page.html,{entry,unknown:row,registeredIds});
+        if(!detail||detail.unregistered_venue){
+          remaining.push(row);
+          harnessDiagnostics.venue_resolution.push({date:row.date,club_label:row.club_label,source_url:entry.programme_url,status:detail?.unregistered_venue?'physical_identity_unregistered':'identity_unverified',venue_label:detail?.unregistered_venue??null});
+          continue;
+        }
+        if(!harnessRecords.some(r=>r.date===detail.date&&r.racecourse_id===detail.racecourse_id)){
+          harnessRecords.push(buildHrnzRecord(detail,{checkedAt:generatedAt,calendarUrl:entry.programme_url,detailStatus:detail.first_race_time_local?'available':'not_published',attemptStatus:detail.first_race_time_local?'success':'pending_publication'}));
+        }
+        harnessDiagnostics.venue_resolution.push({date:row.date,club_label:row.club_label,source_url:entry.programme_url,status:'verified'});
+      }catch(error){remaining.push(row);harnessDiagnostics.venue_resolution.push({date:row.date,club_label:row.club_label,source_url:entry.programme_url,status:'source_error',error:String(error?.message??error)});}
+    }
+    harnessDiagnostics.unknown_venues=remaining;
+  }catch(error){harnessDiagnostics.venue_resolution.push({status:'source_error',source_url:HRNZ_INDEX_URL,error:String(error?.message??error)});}
+}
+
 thoroughbredRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 harnessRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 
@@ -328,6 +368,6 @@ write(harnessOutput,harness);
 console.log(JSON.stringify({
   start_date:start,end_date_exclusive:end,
   thoroughbred:{output:thoroughbredOutput,meetings:thoroughbredRecords.length,confirmed_non_running_count:thoroughbred.meeting_presence_records.length,non_running_source_status:nztrNonRunning.status,rank_counts:thoroughbred.discovery.rank_counts,detail_status_counts:thoroughbred.discovery.detail_status_counts,source_errors:tbDiagnostics.source_errors.length},
-  harness:{output:harnessOutput,meetings:harnessRecords.length,confirmed_non_running_count:harness.meeting_presence_records.length,non_running_source_status:hrnzNonRunning.status,rank_counts:harness.discovery.rank_counts,detail_status_counts:harness.discovery.detail_status_counts,source_errors:harnessDiagnostics.source_errors.length,route_failures:harnessDiagnostics.route_failures.length,unknown_venues:harnessDiagnostics.unknown_venues.length,fallback_used:hrnzFallbackUsed,error_details:harnessDiagnostics.source_errors},
+  harness:{output:harnessOutput,meetings:harnessRecords.length,confirmed_non_running_count:harness.meeting_presence_records.length,non_running_source_status:hrnzNonRunning.status,rank_counts:harness.discovery.rank_counts,detail_status_counts:harness.discovery.detail_status_counts,source_errors:harnessDiagnostics.source_errors.length,route_failures:harnessDiagnostics.route_failures.length,unknown_venues:harnessDiagnostics.unknown_venues.length,fallback_used:hrnzFallbackUsed,error_details:harnessDiagnostics.source_errors,venue_resolution:harnessDiagnostics.venue_resolution??[]},
   raw_body_retained:false,
 }));
