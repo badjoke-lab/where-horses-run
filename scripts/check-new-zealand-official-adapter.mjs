@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { validateCalendarAuthorityMetadataV1 } from './timetable/calendar-authority-metadata.mjs';
 import {
   parseNztrRpgLandingPage,parseNztrRpgProgrammeText,parseLoveracingIndex,parseLoveracingMeetingPage,
-  HRNZ_FINAL_CALENDAR_URL,parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,resolveNewZealandRacecourseId,
+  HRNZ_FINAL_CALENDAR_URL,assertHrnzPdfSeason,selectHrnzWindowMonths,parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,resolveNewZealandRacecourseId,
   buildNztrFixtureRecord,buildLoveracingDetailedRecord,buildHrnzRecord,
 } from './timetable/new-zealand-official-core.mjs';
 
@@ -166,3 +166,12 @@ assert.equal(harness.acquisition_completion.disposition,'complete_current_best_a
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:harness.acquisition_attempt,acquisition_completion:harness.acquisition_completion,evidence_support:harness.evidence_support}),[]);
 
 console.log('NEW_ZEALAND_OFFICIAL_ADAPTER: pass');
+
+assert.doesNotThrow(()=>assertHrnzPdfSeason(HRNZ_FINAL_CALENDAR_URL,2026));
+assert.throws(()=>assertHrnzPdfSeason(HRNZ_FINAL_CALENDAR_URL,2027),/season not verified/);
+assert.deepEqual(selectHrnzWindowMonths([
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_december2027.htm',
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_january2027.htm',
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_november2027.htm'
+],{start:'2026-12-07',end:'2027-01-06'}).months.map(x=>x.key),['2026-12','2027-01']);
+assert.deepEqual(selectHrnzWindowMonths([],{start:'2026-12-07',end:'2027-01-06'}).missing,['2026-12','2027-01']);
