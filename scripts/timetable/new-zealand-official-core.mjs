@@ -231,6 +231,8 @@ const HRNZ_FALLBACK_DATE_VENUES = Object.freeze({
 });
 
 const HRNZ_EXPLICIT_VENUES = Object.freeze({
+  // Explicit venue designation in the official calendar, not a club default.
+  'taupo':'Taupo Racecourse',
   'ascot-park':'Ascot Park Raceway',
   'timaru':'Phar Lap Raceway',
   'orari':'Orari',
