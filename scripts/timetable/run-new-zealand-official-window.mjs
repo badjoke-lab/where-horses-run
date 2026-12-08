@@ -241,7 +241,8 @@ if(hrnzScheduleAcquired&&!hrnzFallbackUsed&&harnessDiagnostics.unknown_venues.le
   harnessDiagnostics.venue_resolution=[];
   try{
     const locations=JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8'));
-    const registeredIds=new Set((locations.locations??[]).map(r=>r.racecourse_id));
+    // The physical location registry keys its entries by `id`, not `racecourse_id`.
+    const registeredIds=new Set((locations.locations??[]).map(r=>r.id).filter(id=>typeof id==='string'&&id.length>0));
     const index=await getHtml(HRNZ_INDEX_URL);
     const selection=selectHrnzWindowMonths(parseHrnzIndex(index.html,{sourceUrl:index.url}),{start,end});
     const entries=[];
