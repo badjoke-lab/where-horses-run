@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { validateCalendarAuthorityMetadataV1 } from './timetable/calendar-authority-metadata.mjs';
 import {
   parseNztrRpgLandingPage,parseNztrRpgProgrammeText,parseLoveracingIndex,parseLoveracingMeetingPage,
-  HRNZ_FINAL_CALENDAR_URL,parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,resolveNewZealandRacecourseId,
+  HRNZ_FINAL_CALENDAR_URL,assertHrnzPdfSeason,selectHrnzWindowMonths,selectHrnzProgrammeForUnknown,parseHrnzSupplementalVenue,parseHrnzIndex,parseHrnzMonthPage,parseHrnzProgrammePage,parseHrnzFinalCalendarItems,resolveNewZealandRacecourseId,
   buildNztrFixtureRecord,buildLoveracingDetailedRecord,buildHrnzRecord,
 } from './timetable/new-zealand-official-core.mjs';
 
@@ -166,3 +166,30 @@ assert.equal(harness.acquisition_completion.disposition,'complete_current_best_a
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:harness.acquisition_attempt,acquisition_completion:harness.acquisition_completion,evidence_support:harness.evidence_support}),[]);
 
 console.log('NEW_ZEALAND_OFFICIAL_ADAPTER: pass');
+
+assert.doesNotThrow(()=>assertHrnzPdfSeason(HRNZ_FINAL_CALENDAR_URL,2026));
+assert.throws(()=>assertHrnzPdfSeason(HRNZ_FINAL_CALENDAR_URL,2027),/season not verified/);
+assert.deepEqual(selectHrnzWindowMonths([
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_december2027.htm',
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_january2027.htm',
+'https://infohorse.hrnz.co.nz/datahrs/calendar/raceday/2027/dates_november2027.htm'
+],{start:'2026-12-07',end:'2027-01-06'}).months.map(x=>x.key),['2026-12','2027-01']);
+assert.deepEqual(selectHrnzWindowMonths([],{start:'2026-12-07',end:'2027-01-06'}).missing,['2026-12','2027-01']);
+
+const unresolved={date:'2027-01-04',club_label:'Roxburgh TC'};
+const programme={date:'2027-01-04',club_label:'Roxburgh Trotting Club Inc',programme_url:'https://infohorse.hrnz.co.nz/datahrs/programmes/2027010450pg-01.htm'};
+assert.equal(selectHrnzProgrammeForUnknown(unresolved,[programme]),programme);
+assert.equal(selectHrnzProgrammeForUnknown(unresolved,[{...programme,date:'2027-01-05'}]),null);
+assert.equal(selectHrnzProgrammeForUnknown(unresolved,[programme,{...programme,programme_url:'https://infohorse.hrnz.co.nz/datahrs/programmes/2027010451pg-01.htm'}]),null);
+const venueFixture='<h1>Roxburgh Trotting Club Inc</h1><p>Monday, 4 January</p><h5>Meeting: Annual Meeting at Roxburgh Raceway</h5><p>Last updated</p><p>First Race Starts 1:00 pm</p>';
+assert.equal(parseHrnzSupplementalVenue(venueFixture,{entry:programme,unknown:unresolved,registeredIds:new Set()}).unregistered_venue,'Roxburgh Raceway');
+assert.equal(parseHrnzSupplementalVenue(venueFixture.replace('4 January','5 January'),{entry:programme,unknown:unresolved,registeredIds:new Set(['roxburgh-raceway-racecourse'])}),null);
+
+const taupoExplicit=parseHrnzFinalCalendarItems([
+{str:'4-Jan',page:1,page_width:1190.52,x:100,y:200},
+{str:'Waikato BOP Harness@TAUPO(x10) 1:00pm',page:1,page_width:1190.52,x:80,y:160}
+],{seasonStartYear:2026,sourceUrl:HRNZ_FINAL_CALENDAR_URL});
+assert.equal(taupoExplicit.records.length,1);
+assert.equal(taupoExplicit.records[0].racecourse_id,'taupo-racecourse');
+assert.equal(taupoExplicit.records[0].first_race_time_local,'13:00');
+assert.equal(taupoExplicit.unknown_venues.length,0);
