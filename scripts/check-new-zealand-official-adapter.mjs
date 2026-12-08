@@ -166,3 +166,11 @@ assert.equal(harness.acquisition_completion.disposition,'complete_current_best_a
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:harness.acquisition_attempt,acquisition_completion:harness.acquisition_completion,evidence_support:harness.evidence_support}),[]);
 
 console.log('NEW_ZEALAND_OFFICIAL_ADAPTER: pass');
+
+const taupoExplicitVenue=parseHrnzFinalCalendarItems([
+{str:'4-Jan',page:1,page_width:1190.52,x:100,y:200},
+{str:'Waikato BOP Harness@TAUPO(x10) 1:00pm',page:1,page_width:1190.52,x:80,y:160}
+],{seasonStartYear:2026,sourceUrl:HRNZ_FINAL_CALENDAR_URL});
+assert.equal(taupoExplicitVenue.records.length,1);
+assert.equal(taupoExplicitVenue.records[0].racecourse_id,'taupo-racecourse');
+assert.equal(taupoExplicitVenue.unknown_venues.length,0);
