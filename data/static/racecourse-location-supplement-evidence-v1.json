@@ -1,6 +1,6 @@
 {
   "schema_version": "racecourse-location-supplement-evidence-v1",
-  "reviewed_at": "2026-11-18",
+  "reviewed_at": "2026-12-09",
   "entries": [
     {
       "id": "abbeville-racecourse",
@@ -3014,6 +3014,24 @@
       "address_observed": "NZTR LOVERACING.NZ Kurow Cup Raceday lists Kurow Racecourse, Settlement Road, Kurow; Wednesday 30 December 2026. Racing Integrity Board lists Kurow Racecourse, Omarama-Oamaru Road, Kurow.",
       "coordinate_method": "Bounding-box midpoint of the closed raceway geometry in LINZ Basemaps vector data from read-only Actions probe #46697598808, job 142821835546, 2026-12-01. Source: Toitū Te Whenua Land Information New Zealand (LINZ), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cross-checked with official NZTR event address and Racing Integrity Board venue listing https://racingintegrityboard.org.nz/event/kurow-jc-kurow-tr-2. Derived point, not a published surveyed coordinate.",
       "precision_note": "Venue-level derived track-area midpoint, not a town-centre, surveyed entrance or start line."
+    },
+    {
+      "id": "omoto-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x31970/y20660 and z15/x31971/y20660; sites polygons with kind=raceway and track_use=horse; combined bounds latitude -42.463506 to -42.4592972, longitude 171.2423837 to 171.2479573.",
+      "address_source_url": "https://events.loveracing.nz/clubs/Greymouth%20JC",
+      "address_observed": "Official NZTR Greymouth JC listing: 249 Omoto Road, Kaiata, Greymouth, 7805; Omoto racecourse.",
+      "coordinate_method": "Bounding-box midpoint of combined venue polygon extents from LINZ read-only Actions probe #48206884456, job 147972904622, 2026-12-09. Source: Toitū Te Whenua Land Information New Zealand (LINZ), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cross-checked with official venue identity and address.",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "reefton-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x32026/y20617 and z15/x32026/y20618; sites polygons with kind=raceway, adjacent to mapped Racecourse Road; combined bounds latitude -42.1182326 to -42.1144901, longitude 171.8532434 to 171.8579453.",
+      "address_source_url": "https://reeftonracecourse.co.nz/",
+      "address_observed": "Official Reefton Racecourse website lists Racecourse Road; Heritage New Zealand listing https://www.heritage.org.nz/list-details/1687/Listing confirms the racecourse at western end of township.",
+      "coordinate_method": "Bounding-box midpoint of combined venue polygon extents from LINZ read-only Actions probe #48206884456, job 147972904622, 2026-12-09. Source: Toitū Te Whenua Land Information New Zealand (LINZ), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cross-checked with official venue identity and address.",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
     }
   ]
 }
