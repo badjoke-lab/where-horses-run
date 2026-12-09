@@ -1,0 +1,58 @@
+name: NZ Omoto and Reefton venue evidence probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/nz-omoto-reefton-geospatial-probe.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install vector tile decoder
+        run: python3 -m pip install --disable-pip-version-check mapbox-vector-tile
+      - name: Inspect LINZ topographic raceway geometry near Omoto and Reefton
+        run: |
+          python3 - <<'PY'
+          import math, urllib.request, json, gzip, mapbox_vector_tile
+          # Public example standard-access key from LINZ's own customization guide.
+          # https://basemaps.linz.govt.nz/docs/user-guide/how-to-use-and-customize-vector-tiles/how-to-customize-vector-tiles/
+          z=15
+          n=2**z
+          def xt(lon): return (lon+180)/360*n
+          def yt(lat): return (1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
+          def inverse(x,y): return [round(x/n*360-180,7),round(math.degrees(math.atan(math.sinh(math.pi*(1-2*y/n)))),7)]
+          found=[]
+          for venue, west, east, north, south in [('omoto',171.215,171.275,-42.425,-42.465),('reefton',171.83,171.87,-42.105,-42.135)]:
+            print('VENUE_SEARCH',venue)
+            for x in range(int(xt(west)),int(xt(east))+1):
+              for y in range(int(yt(north)),int(yt(south))+1):
+                  url=f'https://basemaps.linz.govt.nz/v1/tiles/topographic-v2/WebMercatorQuad/{z}/{x}/{y}.pbf?api=c01jwykec5weqkbr50vc30xwzgs'
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'WhereHorsesRun/1.0 (+https://whr.badjoke-lab.com/)'})
+                      with urllib.request.urlopen(req,timeout=20) as r:
+                          raw=r.read()
+                      if raw[:2]==b'\x1f\x8b': raw=gzip.decompress(raw)
+                      if not raw: continue
+                      layers=mapbox_vector_tile.decode(raw,default_options={'y_coord_down':True})
+                      print('TILE',x,y,','.join(layers))
+                      for name,layer in layers.items():
+                          extent=layer.get('extent',4096)
+                          for feature in layer.get('features',[]):
+                              props=feature.get('properties',{})
+                              if not any('raceway' in str(v).lower() or 'racecourse' in str(v).lower() or 'racetrack' in str(v).lower() for v in props.values()):
+                                  continue
+                              def convert(coords):
+                                  if isinstance(coords,list) and len(coords)>=2 and all(isinstance(a,(int,float)) for a in coords[:2]):
+                                      return inverse(x+coords[0]/extent,y+coords[1]/extent)
+                                  return [convert(c) for c in coords]
+                              geom=feature['geometry']
+                              result={'venue_search':venue,'source':'Toitū Te Whenua LINZ, CC BY 4.0','tile':[z,x,y],'layer':name,'id':feature.get('id'),'properties':props,'geometry':{'type':geom['type'],'coordinates':convert(geom['coordinates'])}}
+                              print('LINZ_RACEWAY',json.dumps(result))
+                              found.append(result)
+                  except Exception as e:
+                      print('TILE_ERROR',x,y,str(e))
+          if not found:
+              raise SystemExit('No raceway feature recovered; do not treat as confirmed absence')
+          PY
