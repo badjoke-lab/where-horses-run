@@ -1,0 +1,34 @@
+name: Calendar HRNZ season coverage verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar-hrnz-season-coverage-verification.yml'
+      - 'scripts/timetable/run-new-zealand-official-window.mjs'
+      - 'scripts/timetable/new-zealand-official-core.mjs'
+      - 'scripts/check-new-zealand-official-adapter.mjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node scripts/check-new-zealand-official-adapter.mjs
+      - name: Verify live current-window acquisition without persistence
+        run: |
+          node scripts/timetable/run-new-zealand-official-window.mjs --days=30 --thoroughbred-output=.calendar-hrnz-probe/tb.json --harness-output=.calendar-hrnz-probe/harness.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const h=JSON.parse(fs.readFileSync('.calendar-hrnz-probe/harness.json','utf8'));
+          console.log('HRNZ_LIVE '+JSON.stringify({window:h.window,attempt:h.acquisition_attempt,records:h.records.length,errors:h.diagnostics.source_errors,unknown:h.diagnostics.unknown_venues.map(r=>({date:r.date,club_label:r.club_label}))}));
+          assert.equal(h.acquisition_attempt.status,'success');
+          assert.ok(h.records.length>0);
+          assert.equal(h.diagnostics.source_errors.length,0);
+          assert.equal(h.window.coverage_claim,h.diagnostics.unknown_venues.length?'partial_source_visible_horizon':'official_hrnz_calendar_horizon');
+          JS

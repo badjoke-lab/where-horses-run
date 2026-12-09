@@ -261,7 +261,36 @@ function hrnzFallbackVenue(clubLabel,date,explicitVenue){
   return HRNZ_FALLBACK_DATE_VENUES[`${date}/${clubKey}`] ?? HRNZ_FALLBACK_CLUB_VENUES[clubKey] ?? null;
 }
 
+// Do not reinterpret a retained season document as a newer season.
+export function assertHrnzPdfSeason(sourceUrl,seasonStartYear){
+  const u=new URL(sourceUrl);
+  const m=decodeURIComponent(u.pathname).match(/\/(20\d{2})\.(\d{2})-Final-Racing-Calendar-TAB-NZ(?:-[^/]+)?\.pdf$/i);
+  if(!['www.hrnz.co.nz','hrnz.co.nz'].includes(u.hostname)||u.protocol!=='https:'||!m||
+      Number(m[1])!==seasonStartYear||Number(m[2])!==(seasonStartYear+1)%100)
+    throw new Error('HRNZ final calendar source season not verified');
+}
+// Infohorse month filenames carry the season end year, not necessarily
+// the calendar year. Restrict requests to months intersecting the window.
+export function selectHrnzWindowMonths(urls,{start,end}){
+  const requested=new Set();
+  for(let d=new Date(start+'T00:00:00Z');d<new Date(end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1))
+    requested.add(d.toISOString().slice(0,7));
+  const selected=new Map();
+  for(const url of urls){
+    const u=new URL(url);
+    const m=u.pathname.match(/\/(20\d{2})\/dates_([a-z]+)(20\d{2})\.htm$/i);
+    if(u.protocol!=='https:'||u.hostname!=='infohorse.hrnz.co.nz'||!m||m[1]!==m[3])continue;
+    const month=monthNumber(m[2]);
+    if(!month)continue;
+    const year=Number(m[1])-(month>=7?1:0);
+    const key=String(year)+'-'+String(month).padStart(2,'0');
+    if(requested.has(key))selected.set(key,url);
+  }
+  return {months:[...selected].map(([key,url])=>({key,url})),missing:[...requested].filter(key=>!selected.has(key))};
+}
+
 export function parseHrnzFinalCalendarItems(items,{seasonStartYear=2026,sourceUrl=HRNZ_FINAL_CALENDAR_URL}={}){
+  assertHrnzPdfSeason(sourceUrl,seasonStartYear);
   if(!Array.isArray(items)||!items.length) throw new Error('HRNZ final calendar PDF items must be non-empty');
   const normalized=items
     .map(item=>({
