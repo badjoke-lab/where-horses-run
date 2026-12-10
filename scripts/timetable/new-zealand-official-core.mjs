@@ -330,7 +330,7 @@ export function parseHrnzFinalCalendarItems(items,{seasonStartYear=2026,sourceUr
     }
     const venue_label=hrnzFallbackVenue(club_label,header.date,explicitVenue);
     if(!venue_label){
-      unknown_venues.push({date:header.date,club_label,source_text:item.str});
+      unknown_venues.push({date:header.date,club_label,explicit_venue:explicitVenue,source_text:item.str});
       continue;
     }
     const first_race_time_local=to24Hour(match[3],match[4],match[5]);
@@ -392,6 +392,36 @@ export function parseHrnzMonthPage(html,{sourceUrl=null}={}) {
     });
   }
   return records;
+}
+
+// A programme is supplemental identity evidence, never a meeting generator.
+// Match the freshly fetched PDF row to exactly one official index entry.
+function hrnzClubIdentity(label){
+  return slugify(label).replace(/-inc$/,'').replace(/-harness-racing-club$/,'-hrc')
+    .replace(/-trotting-club$/,'-tc').replace(/-harness-club$/,'-hrc')
+    .replace(/^waikato-bay-of-plenty-harness$/,'waikato-bop-harness');
+}
+export function selectHrnzProgrammeForUnknown(row,entries){
+  const matches=entries.filter(e=>e.date===row.date&&hrnzClubIdentity(e.club_label)===hrnzClubIdentity(row.club_label));
+  const distinct=[...new Map(matches.map(e=>[e.programme_url,e])).values()];
+  if(distinct.length!==1)return null;
+  const entry=distinct[0],url=new URL(entry.programme_url);
+  if(url.protocol!=='https:'||url.hostname!=='infohorse.hrnz.co.nz'||!/^\/datahrs\/programmes\/\d{10}pg-\d{2}\.htm$/i.test(url.pathname)||url.search||url.hash)return null;
+  return entry;
+}
+export function parseHrnzSupplementalVenue(html,{entry,unknown,registeredIds}){
+  if(!entry||entry.date!==unknown.date||hrnzClubIdentity(entry.club_label)!==hrnzClubIdentity(unknown.club_label))return null;
+  const headings=[...String(html).matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(m=>nzVisibleText(m[1]));
+  if(!headings.some(h=>hrnzClubIdentity(h)===hrnzClubIdentity(entry.club_label)))return null;
+  const dateText=nzVisibleText(html);
+  const dm=dateText.match(/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+(\d{1,2})\s+([A-Za-z]+)\b/i);
+  if(!dm||Number(dm[1])!==Number(entry.date.slice(8,10))||monthNumber(dm[2])!==Number(entry.date.slice(5,7)))return null;
+  const detail=parseHrnzProgrammePage(html,{date:entry.date,clubLabel:entry.club_label,sourceUrl:entry.programme_url});
+  const label=detail.venue_label.replace(/\s*,\s*(?:Palmerston North|Westport|Invercargill)$/i,'').replace(/\s*\(Grass\)\s*$/i,'');
+  const id=resolveNewZealandRacecourseId(label);
+  // Do not publish a newly guessed physical identity or bypass map coverage.
+  if(!registeredIds.has(id))return {unregistered_venue:label,racecourse_id:id};
+  return {...detail,venue_label:label,racecourse_id:id};
 }
 
 export function parseHrnzProgrammePage(html,{date,clubLabel,sourceUrl=null}={}) {
