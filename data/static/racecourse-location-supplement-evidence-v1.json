@@ -1,6 +1,6 @@
 {
   "schema_version": "racecourse-location-supplement-evidence-v1",
-  "reviewed_at": "2026-12-09",
+  "reviewed_at": "2026-12-11",
   "entries": [
     {
       "id": "abbeville-racecourse",
@@ -3031,6 +3031,42 @@
       "address_source_url": "https://reeftonracecourse.co.nz/",
       "address_observed": "Official Reefton Racecourse website lists Racecourse Road; Heritage New Zealand listing https://www.heritage.org.nz/list-details/1687/Listing confirms the racecourse at western end of township.",
       "coordinate_method": "Bounding-box midpoint of combined venue polygon extents from LINZ read-only Actions probe #48206884456, job 147972904622, 2026-12-09. Source: Toitū Te Whenua Land Information New Zealand (LINZ), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cross-checked with official venue identity and address.",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "manawatu-raceway",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x32364/y20406 and z15/x32365/y20406; sites polygons name=Manawatu Trotting Club, track_use=horse; excludes the separately named Awapuni Racecourse and dog track; bounds longitude 175.5720726 to 175.5757096, latitude -40.3693661 to -40.3658981.",
+      "address_source_url": "https://thetrots.nz/racecourses/manawatu-racecourse",
+      "address_observed": "Venue address: Pioneer Highway, Palmerston North, New Zealand. Cross-check: https://racingintegrityboard.org.nz/event/manawatu-hrc-manawatu-raceway-hr-37.",
+      "coordinate_method": "Bounding-box midpoint of reviewed raceway polygons in LINZ read-only Actions #48611070201, job 149383275139. Source: Toitū Te Whenua Land Information New Zealand, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "patterson-park-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x32003/y20572 and z15/x32004/y20572; sites polygons name=Westport, track_use=horse; excludes vehicle and training features; bounds longitude 171.6052061 to 171.6088244, latitude -41.7465097 to -41.7423811.",
+      "address_source_url": "https://thetrots.nz/racecourses/patterson-park",
+      "address_observed": "Venue address: 15 Derby Street, Westport, New Zealand. Cross-check: https://thetrots.nz/racecourses.",
+      "coordinate_method": "Bounding-box midpoint of reviewed raceway polygons in LINZ read-only Actions #48611070201, job 149383275139. Source: Toitū Te Whenua Land Information New Zealand, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "roxburgh-raceway",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x31795/y21046, x31795/y21047, x31796/y21046, x31796/y21047; four adjacent sites polygons kind=raceway, consistent with the organizer's Roxburgh venue; bounds longitude 169.3177807 to 169.3215466, latitude -45.5150778 to -45.511345.",
+      "address_source_url": "https://www.southernharness.co.nz/tracks/roxburgh-raceway",
+      "address_observed": "Venue address: Roxburgh East Road, Roxburgh East, New Zealand. Cross-check: https://thetrots.nz/racecourses.",
+      "coordinate_method": "Bounding-box midpoint of reviewed raceway polygons in LINZ read-only Actions #48611070201, job 149383275139. Source: Toitū Te Whenua Land Information New Zealand, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "richmond-park-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x32147/y20522; sites polygon track_use=horse; excludes nearby vehicle and cycle raceways; bounds longitude 173.1793302 to 173.1856039, latitude -41.3338802 to -41.3294694.",
+      "address_source_url": "https://www.nhrc.co.nz/richmond-park",
+      "address_observed": "Venue address: Richmond Park Showgrounds, 358 Lower Queen Street, Richmond 7020, New Zealand. Cross-check: https://www.nhrc.co.nz/contact.",
+      "coordinate_method": "Bounding-box midpoint of reviewed raceway polygons in LINZ read-only Actions #48611070201, job 149383275139. Source: Toitū Te Whenua Land Information New Zealand, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
       "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
     }
   ]
