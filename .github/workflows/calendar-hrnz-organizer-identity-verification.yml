@@ -1,0 +1,47 @@
+name: Calendar HRNZ organizer identity verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/hrnz-organizer-identity.mjs'
+      - 'scripts/check-hrnz-organizer-identity.mjs'
+      - '.github/workflows/calendar-hrnz-organizer-identity-verification.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-hrnz-organizer-identity.mjs
+      - name: Verify actual Nelson organizer source without persistence
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.robotparser,urllib.error
+          agent='WhereHorsesRun/1.0'
+          url='https://www.nhrc.co.nz/'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url+'robots.txt',headers={'User-Agent':agent}),timeout=20) as r:
+                  rp=urllib.robotparser.RobotFileParser()
+                  rp.parse(r.read().decode().splitlines())
+                  if not rp.can_fetch(agent,url): raise SystemExit('Organizer robots disallows acquisition')
+          except urllib.error.HTTPError as e:
+              if e.code!=404: raise
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':agent}),timeout=25) as r:
+              if r.geturl() not in (url,'https://nhrc.co.nz/'): raise SystemExit('Unexpected source redirect')
+              open('/tmp/whr-nelson-source.html','wb').write(r.read(3000000))
+          PY
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {parseNelsonOrganizer,matchOrganizerVenue} from './scripts/timetable/hrnz-organizer-identity.mjs';
+          const ids=new Set(JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8')).locations.map(r=>r.id));
+          const rows=parseNelsonOrganizer(fs.readFileSync('/tmp/whr-nelson-source.html','utf8'),{registeredIds:ids});
+          fs.unlinkSync('/tmp/whr-nelson-source.html');
+          console.log('NELSON_ORGANIZER_FACTS '+JSON.stringify(rows));
+          assert.ok(rows.length>0,'No explicit dated organizer evidence');
+          assert.ok(rows.every(r=>matchOrganizerVenue({date:r.date,club_label:'Nelson HRC'},rows)?.racecourse_id===r.racecourse_id));
+          JS
