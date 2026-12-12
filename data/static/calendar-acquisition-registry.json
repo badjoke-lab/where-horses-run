@@ -427,7 +427,7 @@
       "supports_source_visible_horizon": true,
       "supports_rank_upgrade_retry": false,
       "pending_fields": [],
-      "operator_notes": "Official HRNZ season Final Racing Calendar PDF is the primary schedule; official Infohorse Racing Dates and linked programmes are a bounded fallback. Full 30-day refresh additionally checks the public Nelson club organizer page only for unresolved Nelson fixtures; exact date, club, physical ID and first-race time agreement are required, with separate venue evidence and access guard. Other unresolved venues remain diagnostic-only; no inference of non-running from source absence."
+      "operator_notes": "Official HRNZ Final Racing Calendar PDF primary; official Infohorse bounded fallback. Full refresh may use Nelson club public date, venue and first-race time only: exact agreement for unresolved PDF rows, or independent scoped positive observations if both national routes fail and no Harness rows recovered. Nationwide failure and partial coverage remain recorded; no inferred non-running."
     },
     {
       "system_id": "united-kingdom-bha-system",
