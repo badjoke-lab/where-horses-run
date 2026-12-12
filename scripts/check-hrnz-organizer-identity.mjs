@@ -35,3 +35,12 @@ assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /'),false);
 assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /admin'),true);
 assert.equal(organizerRootAllowed('User-agent: WhereHorsesRun\nDisallow: /*'),false);
 assert.equal(organizerRootAllowed('User-agent: unrelated\nDisallow: /\nUser-agent: *\nDisallow: /admin'),true);
+
+import {buildNelsonIndependentRecord} from './timetable/hrnz-organizer-identity.mjs';
+const independent=buildNelsonIndependentRecord(rows[0],options);
+assert.equal(independent.capability_rank,'B');
+assert.equal(independent.source.source_id,'nelson-harness-organizer-public-events');
+assert.equal(independent.acquisition_attempt.route_id,'nelson-organizer-scoped-schedule');
+assert.ok(Object.values(independent.evidence_support).every(e=>e.source_id==='nelson-harness-organizer-public-events'));
+assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:independent.acquisition_attempt,acquisition_completion:independent.acquisition_completion,evidence_support:independent.evidence_support}),[]);
+assert.throws(()=>buildNelsonIndependentRecord({...rows[0],racecourse_id:'other'},options),/Invalid scoped/);
