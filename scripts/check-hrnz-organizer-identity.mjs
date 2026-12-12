@@ -29,3 +29,9 @@ assert.equal(joined.evidence_support.meeting_identity.source_id,'nelson-harness-
 assert.equal(joined.evidence_support.race_times.official_source_url,HRNZ_FINAL_CALENDAR_URL);
 assert.equal(joinNelsonPdfCandidate({...unknown,first_race_time_local:'14:00'},rows,options),null);
 assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:joined.acquisition_attempt,acquisition_completion:joined.acquisition_completion,evidence_support:joined.evidence_support}),[]);
+
+import {organizerRootAllowed} from './timetable/hrnz-organizer-identity.mjs';
+assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /'),false);
+assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /admin'),true);
+assert.equal(organizerRootAllowed('User-agent: WhereHorsesRun\nDisallow: /*'),false);
+assert.equal(organizerRootAllowed('User-agent: unrelated\nDisallow: /\nUser-agent: *\nDisallow: /admin'),true);
