@@ -79,3 +79,18 @@ export function organizerRootAllowed(text,agent='wherehorsesrun'){
  // Fail closed on any matching disallow, even if an allow exception could override.
  return !relevant.some(g=>g.rules.some(({key,value})=>key==='disallow'&&value&&['/','/*','/$','/*$','*','*$'].includes(value)));
 }
+
+ // Independent organizer publication is positive evidence for its own venue only.
+ // It is never evidence of nationwide schedule coverage.
+export function buildNelsonIndependentRecord(row,{checkedAt,buildRecord}){
+ if(row.club_key!=='nelson-hrc'||row.racecourse_id!=='richmond-park-racecourse'||!row.first_race_time_local||row.source_url!==NELSON_ORGANIZER_URL)throw Error('Invalid scoped Nelson organizer fact');
+ const record=buildRecord({date:row.date,club_label:'Nelson HRC',venue_label:'Richmond Park',racecourse_id:row.racecourse_id,first_race_time_local:row.first_race_time_local,source_url:row.source_url},{checkedAt,calendarUrl:row.source_url});
+ record.source.source_id=NELSON_ORGANIZER_SOURCE_ID;
+ record.source.extraction_method='official_nelson_organizer_scoped_schedule';
+ record.route_id='nelson-organizer-scoped-schedule';
+ record.acquisition_attempt.source_id=NELSON_ORGANIZER_SOURCE_ID;
+ record.acquisition_attempt.route_id=record.route_id;
+ for(const key of ['meeting_date','meeting_identity','race_times'])record.evidence_support[key]={source_id:NELSON_ORGANIZER_SOURCE_ID,official_source_url:row.source_url,observed_at:checkedAt,successfully_verified_at:checkedAt,acquisition_method:'automatic'};
+ record.notes='Independent organizer confirmation; scoped Richmond Park fixture only.';
+ return record;
+}
