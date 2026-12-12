@@ -330,7 +330,7 @@ export function parseHrnzFinalCalendarItems(items,{seasonStartYear=2026,sourceUr
     }
     const venue_label=hrnzFallbackVenue(club_label,header.date,explicitVenue);
     if(!venue_label){
-      unknown_venues.push({date:header.date,club_label,source_text:item.str});
+      unknown_venues.push({date:header.date,club_label,explicit_venue:explicitVenue,first_race_time_local:to24Hour(match[3],match[4],match[5]),source_text:item.str});
       continue;
     }
     const first_race_time_local=to24Hour(match[3],match[4],match[5]);
