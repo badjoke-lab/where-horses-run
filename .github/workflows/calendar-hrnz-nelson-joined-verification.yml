@@ -48,3 +48,20 @@ jobs:
           assert.equal(p.matched,p.attempted);
           assert.ok(p.records.every(r=>r.capability_rank==='B'&&!h.records.some(x=>x.meeting_id===r.meeting_id)));
           JS
+      - name: Verify production Full output without persistence
+        run: |
+          node scripts/timetable/run-new-zealand-official-window.mjs --days=30 --thoroughbred-output=.calendar-hrnz-probe/tb-prod.json --harness-output=.calendar-hrnz-probe/harness-prod.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const h=JSON.parse(fs.readFileSync('.calendar-hrnz-probe/harness-prod.json','utf8'));
+          const p=h.diagnostics.nelson_organizer_resolution;
+          const joined=h.records.filter(r=>r.route_id==='hrnz-pdf-nelson-organizer-join');
+          console.log('NELSON_PRODUCTION_ARTIFACT '+JSON.stringify({attempted:p?.attempted,matched:p?.matched,unknown:h.diagnostics.unknown_venues.length,records:h.records.length,joined:joined.map(r=>({date:r.date,id:r.meeting_id,time:r.first_race_time_local,rank:r.capability_rank})),error:p?.error}));
+          assert.equal(h.acquisition_attempt.status,'success');
+          assert.ok(p?.attempted>0);
+          assert.equal(p.matched,p.attempted);
+          assert.equal(joined.length,p.matched);
+          assert.ok(joined.every(r=>r.capability_rank==='B'));
+          assert.equal(new Set(h.records.map(r=>r.meeting_id)).size,h.records.length);
+          JS
