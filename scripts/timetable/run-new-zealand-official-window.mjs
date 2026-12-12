@@ -16,7 +16,7 @@ import {
   parseNztrNonRunningArticle,parseHrnzNonRunningArticle,
 } from './new-zealand-non-running-evidence.mjs';
 
-import {parseNelsonOrganizer,joinNelsonPdfCandidate,NELSON_ORGANIZER_URL} from './hrnz-organizer-identity.mjs';
+import {parseNelsonOrganizer,joinNelsonPdfCandidate,NELSON_ORGANIZER_URL,organizerRootAllowed} from './hrnz-organizer-identity.mjs';
 
 function arg(name,fallback=null){const v=process.argv.find(x=>x.startsWith(`--${name}=`));return v?v.slice(name.length+3):fallback;}
 function plusDays(date,count){const d=new Date(`${date}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10);}
@@ -237,16 +237,26 @@ if(!hrnzScheduleAcquired){
   }
 }
 
-// Explicit read-only probe opt-in; production refresh arguments are unchanged.
-// The joined records are isolated diagnostics and never enter production records.
-if(arg('nelson-candidate-probe')==='true'&&hrnzScheduleAcquired&&!hrnzFallbackUsed){
+// A small, independent organizer source is consulted only for unresolved Nelson
+// fixtures on the 30-day Full route. Near does not add extra source requests.
+// An explicit probe flag retains candidate isolation for regression testing.
+const nelsonProbeOnly=arg('nelson-candidate-probe')==='true';
+if((nelsonProbeOnly||days===30)&&hrnzScheduleAcquired&&!hrnzFallbackUsed){
   const targets=harnessDiagnostics.unknown_venues.filter(row=>/^Nelson HRC$/i.test(row.club_label)&&!row.explicit_venue);
   const probe={attempted:targets.length,matched:0,records:[],unmatched_dates:targets.map(r=>r.date),source_url:NELSON_ORGANIZER_URL};
   try{
     if(targets.length){
       const ids=new Set(JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8')).locations.map(r=>r.id));
-      // CI verifies robots before starting the opt-in probe. No request on ordinary refresh.
-      const page=await getHtml(NELSON_ORGANIZER_URL);
+      const agent='WhereHorsesRun/1.0';
+      const robots=await fetch(new URL('robots.txt',NELSON_ORGANIZER_URL),{redirect:'error',headers:{'user-agent':agent},signal:AbortSignal.timeout(15000)});
+      if(robots.status!==404){
+        if(!robots.ok)throw Error('Organizer robots HTTP '+robots.status);
+        const rules=await robots.text();
+        if(!organizerRootAllowed(rules)||/<html|<!doctype/i.test(rules))throw Error('Organizer robots unavailable or disallows acquisition');
+      }
+      const pageResponse=await fetch(NELSON_ORGANIZER_URL,{redirect:'error',headers:{'user-agent':agent,accept:'text/html'},signal:AbortSignal.timeout(25000)});
+      if(!pageResponse.ok)throw Error('Organizer HTTP '+pageResponse.status);
+      const page={html:await pageResponse.text(),url:pageResponse.url};
       const rows=parseNelsonOrganizer(page.html,{sourceUrl:page.url,registeredIds:ids});
       for(const unknown of targets){
         const rec=joinNelsonPdfCandidate(unknown,rows,{pdfUrl:hrnzScheduleSourceUrl,checkedAt:generatedAt,buildRecord:buildHrnzRecord});
@@ -256,7 +266,12 @@ if(arg('nelson-candidate-probe')==='true'&&hrnzScheduleAcquired&&!hrnzFallbackUs
       probe.unmatched_dates=targets.filter(u=>!probe.records.some(r=>r.date===u.date)).map(r=>r.date);
     }
   }catch(error){probe.error=String(error?.message??error)}
-  harnessDiagnostics.nelson_candidate_probe=probe;
+  if(!nelsonProbeOnly){
+    for(const rec of probe.records)harnessRecords.push(rec);
+    const matchedDates=new Set(probe.records.map(r=>r.date));
+    harnessDiagnostics.unknown_venues=harnessDiagnostics.unknown_venues.filter(u=>!( /^Nelson HRC$/i.test(u.club_label)&&!u.explicit_venue&&matchedDates.has(u.date)));
+    harnessDiagnostics.nelson_organizer_resolution={attempted:probe.attempted,matched:probe.matched,unmatched_dates:probe.unmatched_dates,source_url:probe.source_url,error:probe.error??null};
+  }else harnessDiagnostics.nelson_candidate_probe=probe;
 }
 thoroughbredRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 harnessRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
