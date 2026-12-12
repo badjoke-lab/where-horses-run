@@ -59,3 +59,23 @@ export function joinNelsonPdfCandidate(unknown,candidates,{pdfUrl,checkedAt,buil
  record.notes='HRNZ schedule date and time independently matched to the Nelson organizer physical venue and time.';
  return record;
 }
+
+ // Conservative root-only robots interpretation: never fetch on a matching deny.
+ // A specific agent group takes precedence over the wildcard group.
+export function organizerRootAllowed(text,agent='wherehorsesrun'){
+ const groups=[];let group=null;
+ for(const raw of String(text).split(/\r?\n/)){
+  const line=raw.split('#')[0].trim();
+  const m=line.match(/^([^:]+):\s*(.*)$/);
+  if(!m)continue;
+  const key=m[1].trim().toLowerCase(),value=m[2].trim();
+  if(key==='user-agent'){
+   if(!group||group.rules.length){group={agents:[],rules:[]};groups.push(group)}
+   group.agents.push(value.toLowerCase());
+  }else if(group&&(key==='disallow'||key==='allow'))group.rules.push({key,value});
+ }
+ const exact=groups.filter(g=>g.agents.some(a=>a!=='*'&&a&&agent.includes(a)));
+ const relevant=exact.length?exact:groups.filter(g=>g.agents.includes('*'));
+ // Fail closed on any matching disallow, even if an allow exception could override.
+ return !relevant.some(g=>g.rules.some(({key,value})=>key==='disallow'&&value&&['/','/*','/$','/*$','*','*$'].includes(value)));
+}
