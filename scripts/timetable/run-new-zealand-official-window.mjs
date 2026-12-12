@@ -16,6 +16,8 @@ import {
   parseNztrNonRunningArticle,parseHrnzNonRunningArticle,
 } from './new-zealand-non-running-evidence.mjs';
 
+import {parseNelsonOrganizer,joinNelsonPdfCandidate,NELSON_ORGANIZER_URL} from './hrnz-organizer-identity.mjs';
+
 function arg(name,fallback=null){const v=process.argv.find(x=>x.startsWith(`--${name}=`));return v?v.slice(name.length+3):fallback;}
 function plusDays(date,count){const d=new Date(`${date}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+count);return d.toISOString().slice(0,10);}
 function localDate(now=new Date()){
@@ -235,6 +237,27 @@ if(!hrnzScheduleAcquired){
   }
 }
 
+// Explicit read-only probe opt-in; production refresh arguments are unchanged.
+// The joined records are isolated diagnostics and never enter production records.
+if(arg('nelson-candidate-probe')==='true'&&hrnzScheduleAcquired&&!hrnzFallbackUsed){
+  const targets=harnessDiagnostics.unknown_venues.filter(row=>/^Nelson HRC$/i.test(row.club_label)&&!row.explicit_venue);
+  const probe={attempted:targets.length,matched:0,records:[],unmatched_dates:targets.map(r=>r.date),source_url:NELSON_ORGANIZER_URL};
+  try{
+    if(targets.length){
+      const ids=new Set(JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8')).locations.map(r=>r.id));
+      // CI verifies robots before starting the opt-in probe. No request on ordinary refresh.
+      const page=await getHtml(NELSON_ORGANIZER_URL);
+      const rows=parseNelsonOrganizer(page.html,{sourceUrl:page.url,registeredIds:ids});
+      for(const unknown of targets){
+        const rec=joinNelsonPdfCandidate(unknown,rows,{pdfUrl:hrnzScheduleSourceUrl,checkedAt:generatedAt,buildRecord:buildHrnzRecord});
+        if(rec&&!harnessRecords.some(r=>r.meeting_id===rec.meeting_id)&&!probe.records.some(r=>r.meeting_id===rec.meeting_id))probe.records.push(rec);
+      }
+      probe.matched=probe.records.length;
+      probe.unmatched_dates=targets.filter(u=>!probe.records.some(r=>r.date===u.date)).map(r=>r.date);
+    }
+  }catch(error){probe.error=String(error?.message??error)}
+  harnessDiagnostics.nelson_candidate_probe=probe;
+}
 thoroughbredRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 harnessRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 
