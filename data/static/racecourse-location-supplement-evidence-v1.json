@@ -1,6 +1,6 @@
 {
   "schema_version": "racecourse-location-supplement-evidence-v1",
-  "reviewed_at": "2026-12-11",
+  "reviewed_at": "2026-12-12",
   "entries": [
     {
       "id": "abbeville-racecourse",
@@ -3067,6 +3067,24 @@
       "address_source_url": "https://www.nhrc.co.nz/richmond-park",
       "address_observed": "Venue address: Richmond Park Showgrounds, 358 Lower Queen Street, Richmond 7020, New Zealand. Cross-check: https://www.nhrc.co.nz/contact.",
       "coordinate_method": "Bounding-box midpoint of reviewed raceway polygons in LINZ read-only Actions #48611070201, job 149383275139. Source: Toitū Te Whenua Land Information New Zealand, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "kumara-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x31963/y20679, x31963/y20680, x31964/y20679, x31964/y20680; four adjacent sites polygons kind=raceway, track_use=horse; club's official contact identifies Kumara Racecourse, Otira Highway; bounds longitude 171.1626846 to 171.1695269, latitude -42.6203198 to -42.6152057.",
+      "address_source_url": "https://kumararacing.com/contact-0",
+      "address_observed": "Otira Highway, Kumara 7832, New Zealand",
+      "coordinate_method": "Bounding-box midpoint of adjacent venue-area polygons, LINZ Actions #48798781219 job 150030879046. Toitū Te Whenua Land Information New Zealand, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/.",
+      "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
+    },
+    {
+      "id": "omakau-racecourse",
+      "coordinate_source_url": "https://basemaps.linz.govt.nz/",
+      "coordinate_observed": "LINZ topographic-v2 z15/x31821/y20988, x31821/y20989, x31822/y20988, x31822/y20989; four adjacent sites polygons kind=raceway beside Racecourse Road, corroborated by horse-track line features; organizer confirms venue on Racecourse Road off SH85; bounds longitude 169.6026206 to 169.6088782, latitude -45.0667504 to -45.0632173.",
+      "address_source_url": "https://www.southernharness.co.nz/tracks/omakau-racecourse",
+      "address_observed": "Racecourse Road, Omakau, New Zealand",
+      "coordinate_method": "Bounding-box midpoint of adjacent venue-area polygons, LINZ Actions #48798781219 job 150030879046. Toitū Te Whenua Land Information New Zealand, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/.",
       "precision_note": "Derived venue-area midpoint, not a surveyed entrance or town-centre coordinate."
     }
   ]
