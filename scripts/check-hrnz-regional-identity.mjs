@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {parseTrotsFeatureVenues,discoverSouthernVenueLinks,parseSouthernVenue,joinRegionalVenue,pathAllowed} from './timetable/hrnz-regional-identity.mjs';
+import {parseTrotsFeatureVenues,discoverSouthernVenueLinks,parseSouthernVenue,joinRegionalVenue,pathAllowed,southernCanonicalRedirect} from './timetable/hrnz-regional-identity.mjs';
 import {buildHrnzRecord,HRNZ_FINAL_CALENDAR_URL} from './timetable/new-zealand-official-core.mjs';
 const ids=new Set(['patterson-park-racecourse','reefton-racecourse','omakau-racecourse','roxburgh-raceway','cromwell-racecourse']);
 const text='<h2>Feature Days</h2>Westport Boxing Day Races Sat 26 Dec 2026 Patterson Park, Westport Westport Summer Races Mon 28 Dec 2026 Patterson Park, Westport Reefton Races Wed 30 Dec 2026 Reefton Racecourse Omakau Trots Sat 2 Jan 2027 Omakau Racecourse <h2>Race Calendar</h2>';
@@ -17,4 +17,12 @@ assert.equal(joinRegionalVenue(unknown,[...rows,{...rows[0],racecourse_id:'other
 assert.equal(pathAllowed('User-agent: *\nDisallow: /events','/events'),false);
 assert.equal(pathAllowed('User-agent: *\nDisallow: /private','/events'),true);
 assert.equal(pathAllowed('User-agent: *\nDisallow: /racing/*','/racing/annual-meeting/123'),false);
+const extras=' Roxburgh Races Mon 4 Jan 2027 Roxburgh Raceway Cromwell Races Wed 6 Jan 2027 Cromwell Racecourse ';
+assert.equal(parseTrotsFeatureVenues(text+extras,{registeredIds:ids}).length,6);
+assert.equal(parseTrotsFeatureVenues(text+extras.replace('Wed 6','Thu 6'),{registeredIds:ids}).length,5);
+assert.equal(southernCanonicalRedirect('https://www.southernharness.co.nz/racing','https://southernharness.co.nz/racing'),'https://southernharness.co.nz/racing');
+assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/racing','https://southernharness.co.nz/private'),/Unapproved/);
+assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/racing','https://example.com/racing'),/Unapproved/);
+assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/racing','http://southernharness.co.nz/racing'),/Unapproved/);
+assert.deepEqual(discoverSouthernVenueLinks('<a href="/racing/annual-meeting-4/405">Meeting</a>','https://southernharness.co.nz/racing'),['https://southernharness.co.nz/racing/annual-meeting-4/405']);
 console.log('HRNZ_REGIONAL_IDENTITY: pass');
