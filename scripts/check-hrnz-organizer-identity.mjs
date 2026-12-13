@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {parseNelsonOrganizer,matchOrganizerVenue,resolveOrganizerVenue,joinNelsonPdfCandidate} from './timetable/hrnz-organizer-identity.mjs';
+const ids=new Set(['richmond-park-racecourse','manawatu-raceway','roxburgh-raceway','patterson-park-racecourse']);
+const fixture='<p>Nelson Harness Racing Club</p><p>Harness Racing in Nelson is held at Richmond Park Showgrounds</p><p>Friday 8 January 2027 - First Race 3.00 pm</p><p>Sunday 10 January 2027 - First Race 12.00 pm</p>';
+const rows=parseNelsonOrganizer(fixture,{registeredIds:ids});
+assert.equal(rows.length,2);
+assert.equal(rows[0].first_race_time_local,'15:00');
+assert.equal(rows[1].first_race_time_local,'12:00');
+assert.equal(matchOrganizerVenue({date:'2027-01-08',club_label:'Nelson HRC'},rows).racecourse_id,'richmond-park-racecourse');
+assert.equal(matchOrganizerVenue({date:'2028-01-08',club_label:'Nelson HRC'},rows),null);
+assert.equal(matchOrganizerVenue({date:'2027-01-08',club_label:'Wyndham HRC'},rows),null);
+assert.equal(matchOrganizerVenue({date:'2027-01-08',club_label:'Nelson HRC',explicit_venue:'Other'},rows),null);
+assert.equal(matchOrganizerVenue({date:'2027-01-08',club_label:'Nelson HRC'},[...rows,{...rows[0],racecourse_id:'other'}]),null);
+assert.equal(parseNelsonOrganizer(fixture.replace('Friday 8','Monday 8'),{registeredIds:ids}).length,1);
+assert.throws(()=>parseNelsonOrganizer(fixture,{registeredIds:new Set()}),/not registered/);
+assert.equal(resolveOrganizerVenue('Manawatū Raceway',ids),'manawatu-raceway');
+assert.equal(resolveOrganizerVenue('Patterson Park, Westport',ids),'patterson-park-racecourse');
+assert.equal(resolveOrganizerVenue('Roxburgh Raceway',ids),'roxburgh-raceway');
+assert.equal(resolveOrganizerVenue('Omakau Racecourse',ids),null);
+console.log('HRNZ_ORGANIZER_IDENTITY: pass');
+
+import {buildHrnzRecord,HRNZ_FINAL_CALENDAR_URL} from './timetable/new-zealand-official-core.mjs';
+import {validateCalendarAuthorityMetadataV1} from './timetable/calendar-authority-metadata.mjs';
+const options={pdfUrl:HRNZ_FINAL_CALENDAR_URL,checkedAt:'2026-12-13T00:00:00Z',buildRecord:buildHrnzRecord};
+const unknown={date:'2027-01-08',club_label:'Nelson HRC',first_race_time_local:'15:00'};
+const joined=joinNelsonPdfCandidate(unknown,rows,options);
+assert.equal(joined.capability_rank,'B');
+assert.equal(joined.evidence_support.meeting_identity.source_id,'nelson-harness-organizer-public-events');
+assert.equal(joined.evidence_support.race_times.official_source_url,HRNZ_FINAL_CALENDAR_URL);
+assert.equal(joinNelsonPdfCandidate({...unknown,first_race_time_local:'14:00'},rows,options),null);
+assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:joined.acquisition_attempt,acquisition_completion:joined.acquisition_completion,evidence_support:joined.evidence_support}),[]);
+
+import {organizerRootAllowed} from './timetable/hrnz-organizer-identity.mjs';
+assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /'),false);
+assert.equal(organizerRootAllowed('User-agent: *\nDisallow: /admin'),true);
+assert.equal(organizerRootAllowed('User-agent: WhereHorsesRun\nDisallow: /*'),false);
+assert.equal(organizerRootAllowed('User-agent: unrelated\nDisallow: /\nUser-agent: *\nDisallow: /admin'),true);
+
+import {buildNelsonIndependentRecord} from './timetable/hrnz-organizer-identity.mjs';
+const independent=buildNelsonIndependentRecord(rows[0],options);
+assert.equal(independent.capability_rank,'B');
+assert.equal(independent.source.source_id,'nelson-harness-organizer-public-events');
+assert.equal(independent.acquisition_attempt.route_id,'nelson-organizer-scoped-schedule');
+assert.ok(Object.values(independent.evidence_support).every(e=>e.source_id==='nelson-harness-organizer-public-events'));
+assert.deepEqual(validateCalendarAuthorityMetadataV1({acquisition_attempt:independent.acquisition_attempt,acquisition_completion:independent.acquisition_completion,evidence_support:independent.evidence_support}),[]);
+assert.throws(()=>buildNelsonIndependentRecord({...rows[0],racecourse_id:'other'},options),/Invalid scoped/);

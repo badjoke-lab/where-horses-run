@@ -427,7 +427,7 @@
       "supports_source_visible_horizon": true,
       "supports_rank_upgrade_retry": false,
       "pending_fields": [],
-      "operator_notes": "GitHub Actions prefers official HRNZ season/month Racing Dates and linked programme pages. When that live Infohorse route is blocked before any Harness rows are recovered, the same authority's official Final Racing Calendar PDF on www.hrnz.co.nz is the bounded fallback for meeting date, source-verified physical venue, and scheduled first-race time through rank B. Primary-route failure is retained as a recovered route diagnostic; unresolved venue or source absence is never evidence of non-running."
+      "operator_notes": "Official HRNZ Final Racing Calendar PDF primary; official Infohorse bounded fallback. Full refresh may use Nelson club public date, venue and first-race time only: exact agreement for unresolved PDF rows, or independent scoped positive observations if both national routes fail and no Harness rows recovered. Nationwide failure and partial coverage remain recorded; no inferred non-running."
     },
     {
       "system_id": "united-kingdom-bha-system",
