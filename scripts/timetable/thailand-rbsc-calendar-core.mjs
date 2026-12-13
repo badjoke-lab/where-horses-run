@@ -136,7 +136,7 @@ export function parseRbscMonthlyNotice(html,{sourceUrl}={}){
   if(url.protocol!=='https:'||url.hostname!=='www.rbsc.org'||!slug) throw new Error('Not an RBSC monthly racing notice');
   const month=slug[1].toLowerCase(),monthNo=MONTHS[month];
   if(!monthNo) throw new Error('Unknown RBSC notice month');
-  const text=visibleText(html).replace(/(\d)\s+(st|nd|rd|th)\b/gi,'$1$2');
+  const text=visibleText(html).replace(/(\d)\s+(st|nd|rd|th)\b/gi,'$1$2').replace(/\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\s*,\s*(?=\d)/gi,'$1 ');
   const sentence=text.match(/\bThe upcoming horse racing will be on\s+([^.!?]+)\./i);
   if(!sentence) throw new Error('Explicit RBSC racing dates missing');
   const body=sentence[1].trim();
@@ -156,6 +156,33 @@ export function parseRbscMonthlyNotice(html,{sourceUrl}={}){
   }
   if(!rows.length) throw new Error('No explicit RBSC notice dates');
   return [...new Map(rows.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+// Reuse the already-fetched official event index, which can contain the
+// complete date sentence even when the linked individual notice is unavailable.
+// Validate year, month, weekday and conflicting notices; never infer absence.
+export function parseRbscEventIndexNotices(html,{sourceUrl=THAILAND_EVENTS_URL,monthKeys=[]}={}){
+  const url=new URL(sourceUrl);
+  if(url.origin!==new URL(THAILAND_EVENTS_URL).origin||url.pathname.replace(/\/$/,'')!=='/events') throw Error('Unexpected RBSC event index URL');
+  const wanted=new Set(monthKeys), groups=new Map();
+  const text=visibleText(html);
+  for(const match of text.matchAll(/\bThe upcoming horse racing will be on\s+([^.!?]{1,250})\./gi)){
+    const tail=match[1].match(/\b([a-z]+)\s+(20\d{2})\s*$/i);
+    if(!tail)continue;
+    const month=tail[1].toLowerCase(),monthNo=MONTHS[month];
+    const key=tail[2]+'-'+monthNo;
+    if(!monthNo||!wanted.has(key))continue;
+    try{
+      // The temporary URL selects the existing strict month parser only;
+      // provenance always points to the actual event index response.
+      const rows=parseRbscMonthlyNotice(match[0],{sourceUrl:new URL('horse-racing-in-'+month+'/',THAILAND_EVENTS_URL).href}).map(row=>({...row,source_url:url.href,extraction_method:'official_rbsc_event_index_notice'}));
+      const dates=rows.map(row=>row.date).join(',');
+      const prev=groups.get(key);
+      if(prev&&(prev.conflict||prev.dates!==dates))groups.set(key,{conflict:true});
+      else if(!prev)groups.set(key,{dates,rows});
+    }catch{groups.set(key,{conflict:true});}
+  }
+  return groups;
 }
 
 function evidence(url,checkedAt){
