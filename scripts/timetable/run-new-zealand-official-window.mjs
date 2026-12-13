@@ -283,6 +283,15 @@ if((nelsonProbeOnly||days===30)&&((hrnzScheduleAcquired&&!hrnzFallbackUsed)||nel
     harnessDiagnostics.nelson_organizer_resolution={mode:probe.mode,attempted:probe.attempted,matched:probe.matched,unmatched_dates:probe.unmatched_dates,source_url:probe.source_url,error:probe.error??null};
   }else harnessDiagnostics.nelson_candidate_probe=probe;
 }
+// Read-only evaluation until source-specific review and full live match are complete.
+if(arg('regional-venue-probe')==='true'&&hrnzScheduleAcquired&&!hrnzFallbackUsed){
+  const {fetchRegionalEvidence,joinRegionalVenue}=await import('./hrnz-regional-identity.mjs');
+  const ids=new Set(JSON.parse(fs.readFileSync('data/static/racecourse-locations-v1.json','utf8')).locations.map(r=>r.id));
+  const targets=harnessDiagnostics.unknown_venues.filter(r=>/^(Westport TC|Reefton TC|Central Otago TC|Roxburgh TC|Wyndham HRC)$/i.test(r.club_label));
+  const evidence=await fetchRegionalEvidence({registeredIds:ids,targets});
+  const candidates=targets.map(u=>joinRegionalVenue(u,evidence.rows,{pdfUrl:hrnzScheduleSourceUrl,checkedAt:generatedAt,buildRecord:buildHrnzRecord})).filter(Boolean);
+  harnessDiagnostics.regional_venue_probe={attempted:targets.length,matched:candidates.length,unmatched:targets.filter(u=>!candidates.some(r=>r.date===u.date&&r.notes&&evidence.rows.some(e=>e.date===u.date&&e.racecourse_id===r.racecourse_id))).map(u=>({date:u.date,club_label:u.club_label})),records:candidates,errors:evidence.errors};
+}
 thoroughbredRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 harnessRecords.sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
 
