@@ -1,6 +1,6 @@
 import {nzVisibleText} from './new-zealand-official-core.mjs';
 export const TROTS_URL='https://thetrots.nz/events';
-export const SOUTHERN_URL='https://www.southernharness.co.nz/racing';
+export const SOUTHERN_URL='https://southernharness.co.nz/racing';
 const aliases={
  'westport-boxing-day-races':['westport-tc','patterson-park-racecourse','Patterson Park, Westport'],
  'westport-summer-races':['westport-tc','patterson-park-racecourse','Patterson Park, Westport'],
@@ -10,6 +10,7 @@ const aliases={
  'cromwell-races':['wyndham-hrc','cromwell-racecourse','Cromwell Racecourse'],
 };
 const southClubs={
+ 'central otago trotting club':['central-otago-tc','omakau-racecourse','Omakau Racecourse, Omakau'],
  'roxburgh trotting club':['roxburgh-tc','roxburgh-raceway','Roxburgh Raceway, Roxburgh'],
  'wyndham harness racing club inc':['wyndham-hrc','cromwell-racecourse','Cromwell Racecourse, Cromwell'],
 };
@@ -47,7 +48,7 @@ export function discoverSouthernVenueLinks(html,sourceUrl=SOUTHERN_URL){
  const out=new Set();
  for(const m of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){
   let u;try{u=new URL(m[1],sourceUrl)}catch{continue}
-  if(isSouthern(u)&&!u.search&&!u.hash&&/^\/racing\/(?:annual-meeting(?:-\d+)?|cromwell-districts-meeting(?:-\d+)?)\/\d+\/?$/.test(u.pathname))out.add(u.href);
+  if(isSouthern(u)&&!u.search&&!u.hash&&/^\/racing\/(?:(?:new|news)-years-meeting(?:-\d+)?|annual-meeting(?:-\d+)?|cromwell-districts-meeting(?:-\d+)?)\/\d+\/?$/.test(u.pathname))out.add(u.href);
  }
  return [...out].slice(0,8);
 }
@@ -56,7 +57,7 @@ export function parseSouthernVenue(html,{registeredIds,sourceUrl}){
  if(!isSouthern(u)||u.search||u.hash||!/^\/racing\/[^/]+\/\d+\/?$/.test(u.pathname))throw Error('Unexpected Southern programme source');
  // Only the heading before the first race is examined; no racecard fields are collected.
  const text=nzVisibleText(html).split(/\bRace\s+1\b/i)[0];
- const m=text.match(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+(\d{1,2})\s+([A-Za-z]+)\s+(20\d{2})\s+(Roxburgh Trotting Club|Wyndham Harness Racing Club Inc)\s*@\s*(Roxburgh Raceway,\s*Roxburgh|Cromwell Racecourse,\s*Cromwell)\b/i);
+ const m=text.match(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+(\d{1,2})\s+([A-Za-z]+)\s+(20\d{2})\s+(Central Otago Trotting Club|Roxburgh Trotting Club|Wyndham Harness Racing Club Inc)\s*@\s*(Omakau Racecourse,\s*Omakau|Roxburgh Raceway,\s*Roxburgh|Cromwell Racecourse,\s*Cromwell)\b/i);
  if(!m)return [];
  const [club,id,label]=southClubs[m[5].toLowerCase()];
  const date=dateOf(m[1],m[2],m[3],m[4]);
@@ -108,7 +109,8 @@ export async function fetchRegionalEvidence({registeredIds,targets}){
   let r=await request(original,'robots');
   if(redirected(r)){
    const location=r.headers.get('location');if(!location)throw Error('robots redirect lacks location');
-   r=await request(southernCanonicalRedirect(original,location),'robots canonical redirect');
+   let target;try{target=southernCanonicalRedirect(original,location)}catch{throw Error('robots: Unapproved redirect (HTTP '+r.status+')')}
+   r=await request(target,'robots canonical redirect');
   }
   if(r.status===404)return '';
   if(!r.ok)throw Error('robots HTTP '+r.status);
@@ -122,7 +124,7 @@ export async function fetchRegionalEvidence({registeredIds,targets}){
   let r=await request(actual,'page');
   if(redirected(r)){
    const location=r.headers.get('location');if(!location)throw Error('page redirect lacks location');
-   actual=southernCanonicalRedirect(actual,location);
+   try{actual=southernCanonicalRedirect(actual,location)}catch{throw Error('page: Unapproved redirect (HTTP '+r.status+')')}
    if(!pathAllowed(await robots(actual),new URL(actual).pathname))throw Error('redirect target robots disallowed');
    r=await request(actual,'page canonical redirect');
   }
@@ -137,7 +139,7 @@ export async function fetchRegionalEvidence({registeredIds,targets}){
    rows.push(...parseTrotsFeatureVenues(page.html,{registeredIds,sourceUrl:page.url}));
   }catch(e){errors.push({source_url:TROTS_URL,error:String(e.message)})}
  }
- if(['roxburgh-tc','wyndham-hrc'].some(c=>clubs.has(c))){
+ if(['central-otago-tc','roxburgh-tc','wyndham-hrc'].some(c=>clubs.has(c))){
   try{
    const rules=await robots(SOUTHERN_URL);if(!pathAllowed(rules,new URL(SOUTHERN_URL).pathname))throw Error('robots disallowed');
    const page=await fetchText(SOUTHERN_URL);

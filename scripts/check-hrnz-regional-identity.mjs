@@ -6,7 +6,7 @@ const text='<h2>Feature Days</h2>Westport Boxing Day Races Sat 26 Dec 2026 Patte
 const rows=parseTrotsFeatureVenues(text,{registeredIds:ids});assert.equal(rows.length,4);
 assert.equal(parseTrotsFeatureVenues(text.replace('Sat 26','Sun 26'),{registeredIds:ids}).length,3);
 assert.equal(parseTrotsFeatureVenues(text.replace('Patterson Park, Westport','Reefton Racecourse'),{registeredIds:ids}).length,3);
-const southern='https://www.southernharness.co.nz/racing/annual-meeting-4/405';
+const southern='https://southernharness.co.nz/racing/annual-meeting-4/405';
 assert.deepEqual(discoverSouthernVenueLinks('<a href="/racing/annual-meeting-4/405">Meeting</a>'),[southern]);
 const rr=parseSouthernVenue('TENTATIVE Monday, 4 January 2027 Roxburgh Trotting Club @ Roxburgh Raceway, Roxburgh Race 1',{registeredIds:ids,sourceUrl:southern});assert.equal(rr.length,1);
 const options={pdfUrl:HRNZ_FINAL_CALENDAR_URL,checkedAt:'2026-12-13T00:00:00Z',buildRecord:buildHrnzRecord};
@@ -25,4 +25,13 @@ assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/r
 assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/racing','https://example.com/racing'),/Unapproved/);
 assert.throws(()=>southernCanonicalRedirect('https://www.southernharness.co.nz/racing','http://southernharness.co.nz/racing'),/Unapproved/);
 assert.deepEqual(discoverSouthernVenueLinks('<a href="/racing/annual-meeting-4/405">Meeting</a>','https://southernharness.co.nz/racing'),['https://southernharness.co.nz/racing/annual-meeting-4/405']);
+const omakau='https://southernharness.co.nz/racing/news-years-meeting/404';
+assert.deepEqual(discoverSouthernVenueLinks('<a href="/racing/news-years-meeting/404">Meeting</a>'),[omakau]);
+const omakauHtml='Saturday, 2 January 2027 Central Otago Trotting Club @ Omakau Racecourse, Omakau Race 1';
+const omakauRows=parseSouthernVenue(omakauHtml,{registeredIds:ids,sourceUrl:omakau});
+assert.equal(omakauRows[0].date,'2027-01-02');
+assert.equal(omakauRows[0].racecourse_id,'omakau-racecourse');
+assert.deepEqual(parseSouthernVenue(omakauHtml.replace('Saturday','Sunday'),{registeredIds:ids,sourceUrl:omakau}),[]);
+assert.deepEqual(parseSouthernVenue(omakauHtml.replace('Omakau Racecourse, Omakau','Cromwell Racecourse, Cromwell'),{registeredIds:ids,sourceUrl:omakau}),[]);
+assert.equal(joinRegionalVenue({date:'2027-01-02',club_label:'Central Otago TC',first_race_time_local:'12:30'},omakauRows,options).racecourse_id,'omakau-racecourse');
 console.log('HRNZ_REGIONAL_IDENTITY: pass');
