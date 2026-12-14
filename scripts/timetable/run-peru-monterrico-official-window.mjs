@@ -86,6 +86,7 @@ if(!Number.isInteger(days)||days<1||days>62) throw new Error('--days must be 1..
 const generatedAt=new Date().toISOString();
 const records=[], dates=[], errors=[];
 let successfulDateRequests=0;
+let attemptedDateRequests=0;
 let sourceRefusal=null;
 for(let i=0;i<days;i+=1) {
   const date=plusDays(start,i);
@@ -96,6 +97,7 @@ for(let i=0;i<days;i+=1) {
   }
   let found;
   try {
+    attemptedDateRequests+=1;
     found=await discover(date);
     successfulDateRequests+=1;
   } catch(error) {
@@ -170,6 +172,7 @@ const artifact={
     detail_source_url:PERU_MONTERRICO_REUNION_API_PREFIX,
     date_requests_successful:successfulDateRequests,
     date_requests_total:days,
+    date_requests_attempted:attemptedDateRequests,
     rank_counts:rankCounts,
     detail_status_counts:detailCounts
   },
@@ -186,4 +189,4 @@ const artifact={
 const target=path.resolve(output);
 fs.mkdirSync(path.dirname(target),{recursive:true});
 fs.writeFileSync(target,JSON.stringify(artifact,null,2)+'\n');
-console.log(JSON.stringify({output,start_date:start,end_date_exclusive:plusDays(start,days),meetings_emitted:records.length,rank_counts:rankCounts,detail_status_counts:detailCounts,successful_date_requests:successfulDateRequests,source_errors:errors.length,source_refusal:sourceRefusal,error_counts:errorCounts,raw_body_retained:false}));
+console.log(JSON.stringify({output,start_date:start,end_date_exclusive:plusDays(start,days),meetings_emitted:records.length,rank_counts:rankCounts,detail_status_counts:detailCounts,successful_date_requests:successfulDateRequests,attempted_date_requests:attemptedDateRequests,source_errors:errors.length,source_refusal:sourceRefusal,error_counts:errorCounts,raw_body_retained:false}));
