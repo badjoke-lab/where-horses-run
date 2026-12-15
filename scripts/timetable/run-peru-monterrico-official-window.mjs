@@ -56,6 +56,9 @@ async function get(url,accept) {
       lastError=error;
       // Do not retry access refusal or rate limiting, including on subsequent dates.
       if(refusalStatuses.has(error?.httpStatus))throw error;
+      // A missing endpoint is not a transient fetch failure or proof of no meeting.
+      // Check other dates independently, but do not retry the same 404/410 URL.
+      if([404,410].includes(error?.httpStatus))throw error;
       if(attempt<3) await new Promise((resolve)=>setTimeout(resolve,300*attempt));
     }
   }
@@ -139,7 +142,7 @@ const acquisitionAttempt=successfulDateRequests===0 ? {
   status:'network_error',
   source_id:PERU_MONTERRICO_SOURCE_ID,
   route_id:'monterrico-date-api-to-reunion-api',
-  error_code:sourceRefusal??(errors.some(row=>row.error_code==='timeout'||/timeout|timed out|aborted/i.test(row.error))?'timeout':'fetch_error')
+  error_code:sourceRefusal??(errors.length===days&&errors.every(row=>row.error_code==='http_404')?'http_404':errors.length===days&&errors.every(row=>row.error_code==='http_410')?'http_410':errors.some(row=>row.error_code==='timeout'||/timeout|timed out|aborted/i.test(row.error))?'timeout':'fetch_error')
 } : {
   attempted_at:generatedAt,
   status:'success',

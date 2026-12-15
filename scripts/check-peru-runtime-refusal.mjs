@@ -40,6 +40,17 @@ try{
    assert.equal(a.diagnostics.error_counts['not_attempted_after_http_'+status],2);
    assert.ok(a.diagnostics.dates.every(x=>x.status==='source_error'));
  }
+ for(const status of [404,410]){
+   const {artifact:a,calls}=run('missing_endpoint',status);
+   assert.equal(calls.length,3,'each date is attempted once, not retried');
+   assert.equal(a.records.length,0);
+   assert.equal(a.discovery.date_requests_successful,0);
+   assert.equal(a.discovery.date_requests_attempted,3);
+   assert.equal(a.acquisition_attempt.error_code,'http_'+status);
+   assert.equal(a.window.coverage_claim,'fetch_failed');
+   assert.equal(a.diagnostics.error_counts['http_'+status],3);
+   assert.ok(a.diagnostics.dates.every(x=>x.status==='source_error'));
+ }
  const {artifact:d,calls:dc}=run('detail_refusal',403);
  assert.equal(dc.length,2);
  assert.equal(d.records.length,1);
