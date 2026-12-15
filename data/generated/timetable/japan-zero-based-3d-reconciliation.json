@@ -1,82 +1,22 @@
 {
   "schema_version": "japan-zero-based-30d-reconciliation-v1",
-  "checked_at": "2026-12-14T02:29:34.520Z",
+  "checked_at": "2026-12-15T08:40:05.502Z",
   "range": {
-    "start": "2026-12-14",
-    "end_exclusive": "2026-12-17",
+    "start": "2026-12-15",
+    "end_exclusive": "2026-12-18",
     "dates": [
-      "2026-12-14",
       "2026-12-15",
-      "2026-12-16"
+      "2026-12-16",
+      "2026-12-17"
     ]
   },
   "official_counts": {
     "jra": 0,
     "nar-standard": 11,
-    "banei": 1
+    "banei": 0
   },
-  "official_meeting_count": 12,
+  "official_meeting_count": 11,
   "reconciliations": [
-    {
-      "meeting_id": "nar-kanazawa-racecourse-2026-12-14",
-      "acquisition_group": "nar-standard",
-      "outcome": "no_op",
-      "official_rank": "A+",
-      "public_rank": "A+",
-      "acquisition_completion": "complete_current_best_available",
-      "source_observations": [
-        {
-          "source_id": "nar-monthly-schedule-racelist",
-          "role": "mother_set",
-          "source_label": "地方競馬全国協会",
-          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=22&k_raceDate=2026%2F12%2F14"
-        },
-        {
-          "source_id": "kanazawa-keiba-official-calendar",
-          "role": "mother_set",
-          "source_label": "金沢競馬",
-          "official_source_url": "https://www.kanazawakeiba.com/schedule/?s_year=2026&s_month=12&mode=honba"
-        }
-      ]
-    },
-    {
-      "meeting_id": "nar-kawasaki-racecourse-2026-12-14",
-      "acquisition_group": "nar-standard",
-      "outcome": "no_op",
-      "official_rank": "A+",
-      "public_rank": "A+",
-      "acquisition_completion": "complete_current_best_available",
-      "source_observations": [
-        {
-          "source_id": "nar-monthly-schedule-racelist",
-          "role": "mother_set",
-          "source_label": "地方競馬全国協会",
-          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=21&k_raceDate=2026%2F12%2F14"
-        }
-      ]
-    },
-    {
-      "meeting_id": "nar-mizusawa-racecourse-2026-12-14",
-      "acquisition_group": "nar-standard",
-      "outcome": "no_op",
-      "official_rank": "A+",
-      "public_rank": "A+",
-      "acquisition_completion": "complete_current_best_available",
-      "source_observations": [
-        {
-          "source_id": "nar-monthly-schedule-racelist",
-          "role": "mother_set",
-          "source_label": "地方競馬全国協会",
-          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=11&k_raceDate=2026%2F12%2F14"
-        },
-        {
-          "source_id": "iwatekeiba-official-calendar",
-          "role": "mother_set",
-          "source_label": "岩手競馬",
-          "official_source_url": "https://www.iwatekeiba.or.jp/calendar/2026_12"
-        }
-      ]
-    },
     {
       "meeting_id": "nar-kanazawa-racecourse-2026-12-15",
       "acquisition_group": "nar-standard",
@@ -242,18 +182,62 @@
       ]
     },
     {
-      "meeting_id": "banei-obihiro-racecourse-2026-12-14",
-      "acquisition_group": "banei",
+      "meeting_id": "nar-kasamatsu-racecourse-2026-12-17",
+      "acquisition_group": "nar-standard",
       "outcome": "no_op",
       "official_rank": "A+",
       "public_rank": "A+",
       "acquisition_completion": "complete_current_best_available",
       "source_observations": [
         {
-          "source_id": "banei-official-monthly-schedule-nar-detail",
+          "source_id": "nar-monthly-schedule-racelist",
           "role": "mother_set",
-          "source_label": "ばんえい十勝",
-          "official_source_url": "https://www.banei-keiba.or.jp/race_schedule.php?c=mon&d=1796050800"
+          "source_label": "地方競馬全国協会",
+          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=23&k_raceDate=2026%2F12%2F17"
+        },
+        {
+          "source_id": "tokai-region-joint-official-calendar",
+          "role": "mother_set",
+          "source_label": "東海地区競馬開催日程 / 笠松けいば開催日程",
+          "official_source_url": "https://www.kasamatsu-keiba.com/schedule/2026/12"
+        }
+      ]
+    },
+    {
+      "meeting_id": "nar-kawasaki-racecourse-2026-12-17",
+      "acquisition_group": "nar-standard",
+      "outcome": "no_op",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
+      "source_observations": [
+        {
+          "source_id": "nar-monthly-schedule-racelist",
+          "role": "mother_set",
+          "source_label": "地方競馬全国協会",
+          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=21&k_raceDate=2026%2F12%2F17"
+        }
+      ]
+    },
+    {
+      "meeting_id": "nar-sonoda-racecourse-2026-12-17",
+      "acquisition_group": "nar-standard",
+      "outcome": "no_op",
+      "official_rank": "A+",
+      "public_rank": "A+",
+      "acquisition_completion": "complete_current_best_available",
+      "source_observations": [
+        {
+          "source_id": "nar-monthly-schedule-racelist",
+          "role": "mother_set",
+          "source_label": "地方競馬全国協会",
+          "official_source_url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode=27&k_raceDate=2026%2F12%2F17"
+        },
+        {
+          "source_id": "hyogo-urban-keiba-official-calendar",
+          "role": "mother_set",
+          "source_label": "兵庫県競馬組合",
+          "official_source_url": "https://www.sonoda-himeji.jp/schedule/2026/12"
         }
       ]
     }
@@ -264,78 +248,63 @@
   "scope": "near",
   "requested_days": 3,
   "selected_dates": [
-    "2026-12-14",
     "2026-12-15",
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-17"
   ],
   "source_completeness": [
     {
       "source_id": "jra-racing-calendar-programme",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
-      "result": "complete",
-      "completeness": "complete",
+      "fetch_started_at": "2026-12-15T08:40:05.503Z",
+      "fetch_ended_at": "2026-12-15T08:40:05.657Z",
+      "result": "failed",
+      "completeness": "failed",
       "parsed_meeting_count": 0,
       "parsed_detail_count": 0,
       "pending_count": 0,
-      "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "failure_count": 1,
+      "source_visible_horizon": null,
       "source_urls": [
-        "https://www.jra.go.jp/keiba/common/calendar/json/202612.json"
+        "https://www.jra.go.jp/keiba/calendar/"
       ],
-      "calendar_source_urls": [
-        "https://www.jra.go.jp/keiba/common/calendar/json/202612.json"
-      ],
-      "calendar_diagnostics": [
+      "failures": [
         {
-          "source_url": "https://www.jra.go.jp/keiba/common/calendar/json/202612.json",
-          "year": 2026,
-          "month": 12,
-          "structural_valid": true,
-          "calendar_date_count": 21,
-          "racing_date_count": 0,
-          "meeting_count": 0
+          "source_url": "https://www.jra.go.jp/keiba/calendar/",
+          "reason": "JRA official calendar JSON discovery incomplete with no meetings in the requested window"
         }
-      ],
-      "successful_programme_dates": [],
-      "programme_not_published_count": 0,
-      "programme_not_published_dates": [],
-      "programme_failure_count": 0,
-      "programme_failures": [],
-      "programme_source_urls": [],
-      "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:34.521Z",
-      "fetch_ended_at": "2026-12-14T02:29:35.573Z"
+      ]
     },
     {
       "source_id": "nar-monthly-convene-info",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
-      "fetch_started_at": "2026-12-14T02:29:35.573Z",
-      "fetch_ended_at": "2026-12-14T02:29:36.367Z",
+      "fetch_started_at": "2026-12-15T08:40:05.657Z",
+      "fetch_ended_at": "2026-12-15T08:40:05.881Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 11,
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.keiba.go.jp/KeibaWeb/MonthlyConveneInfo/MonthlyConveneInfoTop"
       ],
@@ -345,23 +314,23 @@
       "source_id": "banei-official-schedule",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
-      "fetch_started_at": "2026-12-14T02:29:49.958Z",
-      "fetch_ended_at": "2026-12-14T02:29:51.274Z",
+      "fetch_started_at": "2026-12-15T08:40:17.180Z",
+      "fetch_ended_at": "2026-12-15T08:40:18.487Z",
       "result": "complete",
       "completeness": "complete",
-      "parsed_meeting_count": 1,
+      "parsed_meeting_count": 0,
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.banei-keiba.or.jp/race_schedule.php"
       ],
@@ -371,12 +340,12 @@
       "source_id": "nankankeiba-south-kanto-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "failed",
@@ -386,7 +355,7 @@
       "pending_count": 0,
       "failure_count": 1,
       "supplemental_failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.nankankeiba.com/calendar/202610.do"
       ],
@@ -397,28 +366,28 @@
         }
       ],
       "supplemental_failures": [],
-      "fetch_started_at": "2026-12-14T02:29:36.367Z",
-      "fetch_ended_at": "2026-12-14T02:29:37.550Z"
+      "fetch_started_at": "2026-12-15T08:40:05.881Z",
+      "fetch_ended_at": "2026-12-15T08:40:06.636Z"
     },
     {
       "source_id": "iwatekeiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
       "completeness": "complete",
-      "parsed_meeting_count": 3,
+      "parsed_meeting_count": 2,
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.iwatekeiba.or.jp/calendar/2026_12"
       ],
@@ -429,45 +398,19 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:37.550Z",
-      "fetch_ended_at": "2026-12-14T02:29:38.205Z"
+      "fetch_started_at": "2026-12-15T08:40:06.636Z",
+      "fetch_ended_at": "2026-12-15T08:40:07.070Z"
     },
     {
       "source_id": "hyogo-urban-keiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
-        ]
-      },
-      "result": "complete",
-      "completeness": "complete",
-      "parsed_meeting_count": 1,
-      "parsed_detail_count": 0,
-      "pending_count": 0,
-      "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
-      "source_urls": [
-        "https://www.sonoda-himeji.jp/schedule/2026/12"
-      ],
-      "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:38.205Z",
-      "fetch_ended_at": "2026-12-14T02:29:39.045Z"
-    },
-    {
-      "source_id": "tokai-region-joint-official-calendar",
-      "role": "mother_set",
-      "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
-        "dates": [
-          "2026-12-14",
-          "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
@@ -476,7 +419,33 @@
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
+      "source_urls": [
+        "https://www.sonoda-himeji.jp/schedule/2026/12"
+      ],
+      "failures": [],
+      "fetch_started_at": "2026-12-15T08:40:07.070Z",
+      "fetch_ended_at": "2026-12-15T08:40:07.704Z"
+    },
+    {
+      "source_id": "tokai-region-joint-official-calendar",
+      "role": "mother_set",
+      "requested_window": {
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
+        "dates": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17"
+        ]
+      },
+      "result": "complete",
+      "completeness": "complete",
+      "parsed_meeting_count": 3,
+      "parsed_detail_count": 0,
+      "pending_count": 0,
+      "failure_count": 0,
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.kasamatsu-keiba.com/resources/pdfs/news/2026/1768888484_abd42430844a7f06de8d.pdf",
         "https://www.kasamatsu-keiba.com/schedule/2026/12"
@@ -488,19 +457,19 @@
         "end": "2027-03-31"
       },
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:39.045Z",
-      "fetch_ended_at": "2026-12-14T02:29:41.785Z"
+      "fetch_started_at": "2026-12-15T08:40:07.704Z",
+      "fetch_ended_at": "2026-12-15T08:40:09.328Z"
     },
     {
       "source_id": "hokkaido-keiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
@@ -509,35 +478,35 @@
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.hokkaidokeiba.net/kaisai/nittei.php?p_ym=202612"
       ],
       "requested_month_count": 1,
       "successful_month_count": 1,
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:41.785Z",
-      "fetch_ended_at": "2026-12-14T02:29:44.658Z"
+      "fetch_started_at": "2026-12-15T08:40:09.328Z",
+      "fetch_ended_at": "2026-12-15T08:40:11.944Z"
     },
     {
       "source_id": "kanazawa-keiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
       "completeness": "complete",
-      "parsed_meeting_count": 2,
+      "parsed_meeting_count": 1,
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.kanazawakeiba.com/wp-content/uploads/2026/01/R8nenkan.pdf",
         "https://www.kanazawakeiba.com/schedule/?s_year=2026&s_month=12&mode=honba"
@@ -585,19 +554,19 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:44.658Z",
-      "fetch_ended_at": "2026-12-14T02:29:46.599Z"
+      "fetch_started_at": "2026-12-15T08:40:11.944Z",
+      "fetch_ended_at": "2026-12-15T08:40:13.707Z"
     },
     {
       "source_id": "kochi-keiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
@@ -606,7 +575,7 @@
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.keiba.or.jp/wp/wp-content/uploads/2026/02/c408d71a0237f46b0a96517eaac55217.pdf",
         "https://www.keiba.or.jp/?p=120880"
@@ -630,19 +599,19 @@
       "published_plan_as_of": "2026-02-26",
       "schedule_status": "official_published_plan_subject_to_change",
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:46.599Z",
-      "fetch_ended_at": "2026-12-14T02:29:47.796Z"
+      "fetch_started_at": "2026-12-15T08:40:13.707Z",
+      "fetch_ended_at": "2026-12-15T08:40:15.009Z"
     },
     {
       "source_id": "saga-keiba-official-calendar",
       "role": "mother_set",
       "requested_window": {
-        "start": "2026-12-14",
-        "end_exclusive": "2026-12-17",
+        "start": "2026-12-15",
+        "end_exclusive": "2026-12-18",
         "dates": [
-          "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       },
       "result": "complete",
@@ -651,7 +620,7 @@
       "parsed_detail_count": 0,
       "pending_count": 0,
       "failure_count": 0,
-      "source_visible_horizon": "2026-12-16",
+      "source_visible_horizon": "2026-12-17",
       "source_urls": [
         "https://www.sagakeiba.net/race/schedule/",
         "https://www.sagakeiba.net/wp-content/uploads/2026/02/R8kaisainittei.pdf",
@@ -798,8 +767,8 @@
       },
       "schedule_status": "annual_official_plan_plus_published_monthly_positive_union",
       "failures": [],
-      "fetch_started_at": "2026-12-14T02:29:47.796Z",
-      "fetch_ended_at": "2026-12-14T02:29:49.958Z"
+      "fetch_started_at": "2026-12-15T08:40:15.009Z",
+      "fetch_ended_at": "2026-12-15T08:40:17.180Z"
     }
   ],
   "mother_set_complete": false,
@@ -807,12 +776,13 @@
     "complete": false,
     "missing_source_ids": [],
     "incomplete_source_ids": [
+      "jra-racing-calendar-programme",
       "nankankeiba-south-kanto-calendar"
     ]
   },
   "absence_reconciliation_mode": "per_family",
   "absence_reconciliation_families": {
-    "jra": true,
+    "jra": false,
     "banei": true,
     "south_kanto": false,
     "iwate": true,
