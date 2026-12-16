@@ -1,6 +1,6 @@
 {
   "schema_version": "public-timetable-meeting-list-v0",
-  "generated_at": "2026-12-16T20:18:44.198Z",
+  "generated_at": "2026-12-16T20:23:20.445Z",
   "canonical_source": "data/generated/timetable/canonical/meetings.json",
   "policy_source": "src/data/publicationDisplayPolicies.json",
   "readiness_source": "data/static/calendar-readiness-registry.json",
@@ -67567,6 +67567,26 @@
       "show_replay_label": false
     },
     {
+      "meeting_id": "brazil-cristal-2026-12-17",
+      "country_id": "brazil",
+      "authority_id": "jockey-club-do-rio-grande-do-sul",
+      "racecourse_id": "brazil--hipodromo-do-cristal",
+      "date": "2026-12-17",
+      "timezone": "America/Sao_Paulo",
+      "capability_rank": "C",
+      "max_public_rank": "C",
+      "effective_public_rank": "C",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "policy_id": "brazil-jcb-weekly-reviewed-c",
+      "source_status": "verified",
+      "official_source_url": "https://site.jcb.com.br/conteudo/Reunioes",
+      "last_checked_date": "2026-12-16",
+      "detail_path": null,
+      "show_live_label": false,
+      "show_replay_label": false
+    },
+    {
       "meeting_id": "chile-hipodromo-chile-2026-12-17",
       "country_id": "chile",
       "authority_id": "teletrak-chile",
@@ -68053,16 +68073,16 @@
       "racecourse_id": "club-hipico-de-santiago-racecourse",
       "date": "2026-12-18",
       "timezone": "America/Santiago",
-      "capability_rank": "C",
-      "max_public_rank": "C",
-      "effective_public_rank": "C",
-      "first_race_time_local": null,
-      "last_race_time_local": null,
+      "capability_rank": "A",
+      "max_public_rank": "A",
+      "effective_public_rank": "A",
+      "first_race_time_local": "13:00",
+      "last_race_time_local": "21:30",
       "policy_id": "chile-teletrak-reviewed-a",
       "source_status": "verified",
-      "official_source_url": "https://teletrak.cl/",
-      "last_checked_date": "2026-12-12",
-      "detail_path": null,
+      "official_source_url": "https://static.clubhipico.cl/archivos/volantes/18-12-2026.pdf",
+      "last_checked_date": "2026-12-16",
+      "detail_path": "/timetable/meetings/chile-club-hipico-de-santiago-racecourse-2026-12-18/",
       "show_live_label": false,
       "show_replay_label": false
     },
@@ -79369,7 +79389,7 @@
   ],
   "publication_snapshot": {
     "schema_version": "calendar-publication-snapshot-v1",
-    "snapshot_id": "sha256:7bab11792a7bbd15773fdf24acfde4a7cd0a835252671ddd679078b246ede0a0",
-    "generated_at": "2026-12-16T20:18:44.198Z"
+    "snapshot_id": "sha256:9f6086e72e0dea188938d55c7865c1f9a746953738381f075c088b1446364a68",
+    "generated_at": "2026-12-16T20:23:20.445Z"
   }
 }
