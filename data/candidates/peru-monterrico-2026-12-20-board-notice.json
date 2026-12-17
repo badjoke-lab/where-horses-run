@@ -1,0 +1,45 @@
+{
+  "schema_version": "timetable-candidate-v1",
+  "generated_at": "2026-12-17T17:15:11Z",
+  "adapter_id": "monterrico-jcp-board-notice-review",
+  "country_id": "peru",
+  "authority_id": "hipodromo-de-monterrico",
+  "source_id": "monterrico-jcp-board-notice-elturf",
+  "candidate_window": {
+    "start_date": "2026-12-20",
+    "end_date_exclusive": "2026-12-21",
+    "timezone": "America/Lima"
+  },
+  "records": [
+    {
+      "candidate_id": "peru-monterrico-racecourse-2026-12-20",
+      "meeting_id": "peru-monterrico-racecourse-2026-12-20",
+      "country_id": "peru",
+      "authority_id": "hipodromo-de-monterrico",
+      "racing_system_id": "peru-monterrico-programme-system",
+      "racecourse_id": "monterrico-racecourse",
+      "date": "2026-12-20",
+      "timezone": "America/Lima",
+      "capability_rank": "C",
+      "first_race_time_local": null,
+      "last_race_time_local": null,
+      "timetable_rows": [],
+      "source": {
+        "source_id": "monterrico-jcp-board-notice-elturf",
+        "official_url": "https://storage.elturf.com/pdf_estudie_su_polla/pdf_mont/2026-12-05_2026-12-07.pdf#page=2",
+        "checked_at": "2026-12-17T17:15:11Z",
+        "extraction_method": "manual_import"
+      },
+      "confidence": "high",
+      "review_status": "needs_review",
+      "notes": "Jockey Club del Perú board notice, page 2 section 7, explicitly establishes date and venue; whole-meeting programme and race times were not confirmed."
+    }
+  ],
+  "review": {
+    "status": "needs_review",
+    "reviewed_at": null,
+    "reviewer": null,
+    "summary": "One positive date-and-venue fact only. Confirm source-specific ElTurf-hosted-document reuse and register the alternate source before any ordinary canonical promotion. Does not replace the unavailable recurring API.",
+    "promotion_target": null
+  }
+}
