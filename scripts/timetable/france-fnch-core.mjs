@@ -239,8 +239,10 @@ export function parseFnchProgrammeText(text) {
 
   const patterns = [
     // Cagnes obstacle programmes print the race heading and operation/departure
-    // times on separate lines. Only the explicitly labelled departure is used.
-    /(?:^|\n)\s*(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course[ \t]*\n[ \t]*operations[ \t]*:?[ \t]*\d{1,2}[ \t]*h\.?[ \t]*\d{2}[ \t]*[-:]?[ \t]*(?:\n[ \t]*)?de\s*part[ \t]*:?[ \t]*(\d{1,2})[ \t]*h\.?[ \t]*(\d{2})\b/gi,
+    // times on separate lines. The FNCH Pau layout may put the race title on
+    // the same extraction line as the numbered heading. Ignore that title and
+    // use only the explicitly labelled departure, not the operations clock.
+    /(?:^|\n)\s*(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course(?:[ \t]+prix[ \t]+[^\r\n]{1,120})?[ \t]*\r?\n[ \t]*operations[ \t]*:?[ \t]*\d{1,2}[ \t]*h\.?[ \t]*\d{2}[ \t]*[-:]?[ \t]*(?:\n[ \t]*)?de\s*part[ \t]*:?[ \t]*(\d{1,2})[ \t]*h\.?[ \t]*(\d{2})\b/gi,
     /(\d{1,2})(?:\s*(?:e|er|re|ere|eme))?\s*course\s*[-:]*\s*de\s*part\s*:\s*(\d{1,2})\s*h\.?\s*(\d{2})/gi,
     /(?:^|\n)\s*(\d{1,2})\s*(?:\n+\s*|\s{2,})(\d{1,2})\s*h\s*(\d{2})\b/gi,
     // Current FNCH PDFs can render compact single-line race-number/time headers,
