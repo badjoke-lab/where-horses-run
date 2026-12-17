@@ -19,6 +19,11 @@ const titledSplit = 'COURSE FORMATION\nDépart: 10h00\n1re Course PRIX SYNTHÉTI
 const titledTimes = ['10:30', '10:50'];
 assert.deepEqual(parseFnchProgrammeText(titledSplit).map(row => row.post_time_local), titledTimes);
 assert.deepEqual(parseFnchProgrammeText(titledSplit.replace(/\n/g, '\r\n')).map(row => row.post_time_local), titledTimes);
+// PDF.js may omit the ordinal glyph when it joins separate positioned items.
+// A page boundary cannot turn the unnumbered formation departure into a race.
+const titledPdfJs = titledSplit.replace('1re Course', '1 Course').replace('2e Course', '\f2 Course');
+assert.deepEqual(parseFnchProgrammeText(titledPdfJs).map(row => row.post_time_local), titledTimes);
+assert.deepEqual(parseFnchProgrammeText(titledPdfJs.replace('Départ: 10h30', 'Ouverture: 10h30')), []);
 assert.deepEqual(parseFnchProgrammeText(titledSplit.replace('2e Course', '3e Course')), []);
 assert.deepEqual(parseFnchProgrammeText(titledSplit.replace('10h50', '10h25')), []);
 
