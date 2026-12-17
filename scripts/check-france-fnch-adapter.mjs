@@ -13,6 +13,15 @@ import {
   resolveFranceRacecourseId,
 } from './timetable/france-fnch-core.mjs';
 
+// The public FNCH Pau layout places a race title beside the numbered heading.
+// Synthetic inputs only: timings/titles below are not source programme content.
+const titledSplit = 'COURSE FORMATION\nDépart: 10h00\n1re Course PRIX SYNTHÉTIQUE\nOpérations: 10h20 - Départ: 10h30\n2e Course PRIX FICTIF\nOpérations: 10h40 - Départ: 10h50';
+const titledTimes = ['10:30', '10:50'];
+assert.deepEqual(parseFnchProgrammeText(titledSplit).map(row => row.post_time_local), titledTimes);
+assert.deepEqual(parseFnchProgrammeText(titledSplit.replace(/\n/g, '\r\n')).map(row => row.post_time_local), titledTimes);
+assert.deepEqual(parseFnchProgrammeText(titledSplit.replace('2e Course', '3e Course')), []);
+assert.deepEqual(parseFnchProgrammeText(titledSplit.replace('10h50', '10h25')), []);
+
 const sourceUrl='https://www.fnch.fr/federation-test/programme-des-courses';
 const html=`<html><body><h1>Programme des courses</h1>
 <h2>Hippodrome Marseille-Borely</h2><div>Réunion</div><div>22 Sep. 2026 À 10h50</div><div>Discipline</div><div>Trot</div><a href="/sites/default/files/programs-fede/20260922_Hippodrome%20Marseille-Borely.pdf">Télécharger le programme</a>
