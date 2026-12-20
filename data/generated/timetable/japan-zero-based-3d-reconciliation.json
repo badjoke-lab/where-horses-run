@@ -1,6 +1,6 @@
 {
   "schema_version": "japan-zero-based-30d-reconciliation-v1",
-  "checked_at": "2026-12-20T16:09:53.713Z",
+  "checked_at": "2026-12-20T22:23:08.272Z",
   "range": {
     "start": "2026-12-21",
     "end_exclusive": "2026-12-24",
@@ -303,24 +303,39 @@
           "2026-12-23"
         ]
       },
-      "fetch_started_at": "2026-12-20T16:09:53.713Z",
-      "fetch_ended_at": "2026-12-20T16:09:53.876Z",
-      "result": "failed",
-      "completeness": "failed",
+      "result": "complete",
+      "completeness": "complete",
       "parsed_meeting_count": 0,
       "parsed_detail_count": 0,
       "pending_count": 0,
-      "failure_count": 1,
-      "source_visible_horizon": null,
+      "failure_count": 0,
+      "source_visible_horizon": "2026-12-23",
       "source_urls": [
-        "https://www.jra.go.jp/keiba/calendar/"
+        "https://www.jra.go.jp/keiba/common/calendar/json/202612.json"
       ],
-      "failures": [
+      "calendar_source_urls": [
+        "https://www.jra.go.jp/keiba/common/calendar/json/202612.json"
+      ],
+      "calendar_diagnostics": [
         {
-          "source_url": "https://www.jra.go.jp/keiba/calendar/",
-          "reason": "JRA official calendar JSON discovery incomplete with no meetings in the requested window"
+          "source_url": "https://www.jra.go.jp/keiba/common/calendar/json/202612.json",
+          "year": 2026,
+          "month": 12,
+          "structural_valid": true,
+          "calendar_date_count": 21,
+          "racing_date_count": 0,
+          "meeting_count": 0
         }
-      ]
+      ],
+      "successful_programme_dates": [],
+      "programme_not_published_count": 0,
+      "programme_not_published_dates": [],
+      "programme_failure_count": 0,
+      "programme_failures": [],
+      "programme_source_urls": [],
+      "failures": [],
+      "fetch_started_at": "2026-12-20T22:23:08.272Z",
+      "fetch_ended_at": "2026-12-20T22:23:08.881Z"
     },
     {
       "source_id": "nar-monthly-convene-info",
@@ -334,8 +349,8 @@
           "2026-12-23"
         ]
       },
-      "fetch_started_at": "2026-12-20T16:09:53.876Z",
-      "fetch_ended_at": "2026-12-20T16:09:54.306Z",
+      "fetch_started_at": "2026-12-20T22:23:08.881Z",
+      "fetch_ended_at": "2026-12-20T22:23:09.293Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 12,
@@ -360,8 +375,8 @@
           "2026-12-23"
         ]
       },
-      "fetch_started_at": "2026-12-20T16:10:05.662Z",
-      "fetch_ended_at": "2026-12-20T16:10:06.878Z",
+      "fetch_started_at": "2026-12-20T22:23:21.734Z",
+      "fetch_ended_at": "2026-12-20T22:23:23.335Z",
       "result": "complete",
       "completeness": "complete",
       "parsed_meeting_count": 1,
@@ -404,8 +419,8 @@
         }
       ],
       "supplemental_failures": [],
-      "fetch_started_at": "2026-12-20T16:09:54.306Z",
-      "fetch_ended_at": "2026-12-20T16:09:55.195Z"
+      "fetch_started_at": "2026-12-20T22:23:09.293Z",
+      "fetch_ended_at": "2026-12-20T22:23:10.229Z"
     },
     {
       "source_id": "iwatekeiba-official-calendar",
@@ -436,8 +451,8 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:09:55.195Z",
-      "fetch_ended_at": "2026-12-20T16:09:55.766Z"
+      "fetch_started_at": "2026-12-20T22:23:10.229Z",
+      "fetch_ended_at": "2026-12-20T22:23:10.948Z"
     },
     {
       "source_id": "hyogo-urban-keiba-official-calendar",
@@ -462,8 +477,8 @@
         "https://www.sonoda-himeji.jp/schedule/2026/12"
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:09:55.766Z",
-      "fetch_ended_at": "2026-12-20T16:09:56.446Z"
+      "fetch_started_at": "2026-12-20T22:23:10.948Z",
+      "fetch_ended_at": "2026-12-20T22:23:11.749Z"
     },
     {
       "source_id": "tokai-region-joint-official-calendar",
@@ -495,8 +510,8 @@
         "end": "2027-03-31"
       },
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:09:56.446Z",
-      "fetch_ended_at": "2026-12-20T16:09:58.172Z"
+      "fetch_started_at": "2026-12-20T22:23:11.749Z",
+      "fetch_ended_at": "2026-12-20T22:23:13.370Z"
     },
     {
       "source_id": "hokkaido-keiba-official-calendar",
@@ -523,8 +538,8 @@
       "requested_month_count": 1,
       "successful_month_count": 1,
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:09:58.172Z",
-      "fetch_ended_at": "2026-12-20T16:10:00.727Z"
+      "fetch_started_at": "2026-12-20T22:23:13.370Z",
+      "fetch_ended_at": "2026-12-20T22:23:16.140Z"
     },
     {
       "source_id": "kanazawa-keiba-official-calendar",
@@ -592,8 +607,8 @@
         }
       ],
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:10:00.727Z",
-      "fetch_ended_at": "2026-12-20T16:10:02.484Z"
+      "fetch_started_at": "2026-12-20T22:23:16.140Z",
+      "fetch_ended_at": "2026-12-20T22:23:18.211Z"
     },
     {
       "source_id": "kochi-keiba-official-calendar",
@@ -637,8 +652,8 @@
       "published_plan_as_of": "2026-02-26",
       "schedule_status": "official_published_plan_subject_to_change",
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:10:02.484Z",
-      "fetch_ended_at": "2026-12-20T16:10:03.843Z"
+      "fetch_started_at": "2026-12-20T22:23:18.211Z",
+      "fetch_ended_at": "2026-12-20T22:23:19.453Z"
     },
     {
       "source_id": "saga-keiba-official-calendar",
@@ -805,8 +820,8 @@
       },
       "schedule_status": "annual_official_plan_plus_published_monthly_positive_union",
       "failures": [],
-      "fetch_started_at": "2026-12-20T16:10:03.843Z",
-      "fetch_ended_at": "2026-12-20T16:10:05.662Z"
+      "fetch_started_at": "2026-12-20T22:23:19.453Z",
+      "fetch_ended_at": "2026-12-20T22:23:21.733Z"
     }
   ],
   "mother_set_complete": false,
@@ -814,13 +829,12 @@
     "complete": false,
     "missing_source_ids": [],
     "incomplete_source_ids": [
-      "jra-racing-calendar-programme",
       "nankankeiba-south-kanto-calendar"
     ]
   },
   "absence_reconciliation_mode": "per_family",
   "absence_reconciliation_families": {
-    "jra": false,
+    "jra": true,
     "banei": true,
     "south_kanto": false,
     "iwate": true,
