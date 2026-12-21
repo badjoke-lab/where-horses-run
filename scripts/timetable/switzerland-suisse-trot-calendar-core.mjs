@@ -42,6 +42,15 @@ export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={})
       source_url:sourceUrl
     });
   }
+  // St. Moritz appears as a punctuated event heading, not an opening-time field.
+  for(const match of html.matchAll(/<h[234]\b[^>]*>([\s\S]*?)<\/h[234]>/gi)){
+    const label=visibleText(match[1]);
+    const hit=/^st\.?[ -]+moritz\s*[–—-]\s*(\d{1,2})\s+([a-z]+)\s+(20\d{2})$/.exec(norm(label));
+    if(!hit||!MONTHS[hit[2]])continue;
+    const date=hit[3]+'-'+MONTHS[hit[2]]+'-'+pad(hit[1]);
+    if(Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
+    rows.push({date,racecourse_id:'switzerland--lake-st-moritz',venue_name:'Lake St. Moritz Racecourse',source_venue_label:'ST. MORITZ',source_url:sourceUrl});
+  }
   const out=[...new Map(rows.map(r=>[r.date+'|'+r.racecourse_id,r])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
   if(!out.length){
     // The live lists can explicitly be empty between seasons. The generic

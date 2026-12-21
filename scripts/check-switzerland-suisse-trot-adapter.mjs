@@ -2,6 +2,16 @@ import fs from 'node:fs';import {execFileSync} from 'node:child_process';import 
 import {buildSuisseTrotRecord,parseSuisseTrotCalendarHtml} from './timetable/switzerland-suisse-trot-calendar-core.mjs';
 
 const html='<h1>CALENDRIER 2026</h1><p>MAIENFELD – 4 OCTOBRE 2026</p><p>MAIENFELD – 11 OCTOBRE 2026</p><p>AVENCHES – 15 OCTOBRE 2026</p><p>AVENCHES – 20 OCTOBRE 2026</p>';
+const stMoritz=['7','14','21','7'].map(day=>'<h4><a>ST. MORITZ – '+day+' FEVRIER 2027</a></h4><span>11:00</span>').join('');
+const stRows=parseSuisseTrotCalendarHtml('<h1>CALENDRIER 2026</h1>'+stMoritz);
+assert.deepEqual(stRows.map(r=>r.date),['2027-02-07','2027-02-14','2027-02-21']);
+for(const row of stRows){
+  assert.equal(row.racecourse_id,'switzerland--lake-st-moritz');
+  const record=buildSuisseTrotRecord(row,{checkedAt:'2026-12-21T00:00:00Z'});
+  assert.equal(record.capability_rank,'C');
+  assert.equal(record.first_race_time_local,null);
+  assert.deepEqual(record.timetable_rows,[]);
+}
 const rows=parseSuisseTrotCalendarHtml(html);
 assert.deepEqual(rows.map(r=>r.date),['2026-10-04','2026-10-11','2026-10-15','2026-10-20']);
 assert.equal(rows[0].racecourse_id,'switzerland--rossriet-maienfeld');
