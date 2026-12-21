@@ -74,10 +74,22 @@ export async function discoverUaeEraCurrentSeasonFixtures({ startDate, days = 30
     throw new Error(`ERA current-season request left the official hostname: ${response.url}`);
   }
   const endDateExclusive = addDays(startDate, days);
+  const html = await response.text();
+  const fixtures = parseUaeEraCurrentSeasonFixtures(html, { startDate, endDateExclusive });
+  // A real season page can have no fixtures in the requested window. Without
+  // any recognised season row, an HTTP 200 shell is not an empty calendar.
+  if (!fixtures.length && !parseUaeEraCurrentSeasonFixtures(html, {
+    startDate: '0001-01-01', endDateExclusive: '9999-12-31',
+  }).some(({ date }) => {
+    const day = new Date(`${date}T00:00:00Z`);
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === date;
+  })) {
+    throw new Error('ERA current-season response has no recognised dated season rows');
+  }
   return {
     official_url: OFFICIAL_URL,
     start_date: startDate,
     end_date_exclusive: endDateExclusive,
-    fixtures: parseUaeEraCurrentSeasonFixtures(await response.text(), { startDate, endDateExclusive }),
+    fixtures,
   };
 }
