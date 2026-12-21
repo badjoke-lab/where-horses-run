@@ -6,10 +6,56 @@
   "programme_state": {
     "country_target": 98,
     "countries_with_closed_decision": 98,
-    "readiness_records": 146,
+    "readiness_records": 147,
     "next_backfill_work_ids": []
   },
   "records": [
+    {
+      "readiness_id": "new-zealand--new-zealand-harness-system--hrnz-thetrots-westport-boxing-day-manual",
+      "country_id": "new-zealand",
+      "country_tracker_delivery_no": "15",
+      "system_id": "new-zealand-harness-system",
+      "system_name_en": "Harness Racing New Zealand system",
+      "authority_source_key": "new-zealand/harness-racing-new-zealand/hrnz-thetrots-westport-boxing-day-manual",
+      "racecourse_ids": [
+        "patterson-park-racecourse"
+      ],
+      "coverage_scope": "single_racecourse",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "html",
+      "access_mode": "direct",
+      "automation_mode": "manual_confirmation",
+      "refresh_classes": [
+        "manual"
+      ],
+      "readiness": "prototype_ready",
+      "implementation_status": "not_started",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "partial",
+      "checked_date": "2026-12-21",
+      "evidence_reviewed_at": "2026-12-21",
+      "revalidation_trigger": "Exact Dec 26 2026 event notice changes or is withdrawn; no extrapolation.",
+      "blocked_reason": null,
+      "source_test_ref": "docs/timetable-source-tests/15-new-zealand/westport-boxing-day-2026-manual-source.json",
+      "limitations": [
+        "Dec 26 2026 only; Patterson Park only; bare date and venue.",
+        "No event material, first race time, programme, recurring collection or December 28 coverage.",
+        "Source omission is not a cancellation."
+      ],
+      "notes": "Technical registration only; the candidate remains needs_review until scope and isolated exact one-meeting differential are verified."
+    },
     {
       "readiness_id": "united-arab-emirates--uae-national-racing-system--era-season-calendar",
       "country_id": "united-arab-emirates",
