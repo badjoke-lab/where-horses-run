@@ -18,6 +18,12 @@ function isoFromEraDate(day, month, year) {
   return `${year}-${month}-${day}`;
 }
 
+function isValidIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function visibleText(html) {
   return String(html)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
@@ -34,7 +40,7 @@ export function parseUaeEraCurrentSeasonFixtures(html, { startDate, endDateExclu
   for (const match of visibleText(html).matchAll(pattern)) {
     const [, code, day, month, year] = match;
     const date = isoFromEraDate(day, month, year);
-    if (date < startDate || date >= endDateExclusive) continue;
+    if (!isValidIsoDate(date) || date < startDate || date >= endDateExclusive) continue;
     const racecourseId = RACECOURSE_BY_CODE[code];
     const meetingId = `era-${racecourseId}-${date}`;
     if (seen.has(meetingId)) continue;
@@ -59,7 +65,7 @@ export function parseUaeEraCurrentSeasonFixtures(html, { startDate, endDateExclu
 }
 
 export async function discoverUaeEraCurrentSeasonFixtures({ startDate, days = 30, fetchImpl = fetch }) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) throw new Error('startDate must be YYYY-MM-DD');
+  if (!isValidIsoDate(startDate)) throw new Error('startDate must be a valid YYYY-MM-DD calendar date');
   if (!Number.isInteger(days) || days < 1 || days > 90) throw new Error('days must be an integer from 1 through 90');
   const response = await fetchImpl(OFFICIAL_URL, {
     headers: {
@@ -80,10 +86,7 @@ export async function discoverUaeEraCurrentSeasonFixtures({ startDate, days = 30
   // any recognised season row, an HTTP 200 shell is not an empty calendar.
   if (!fixtures.length && !parseUaeEraCurrentSeasonFixtures(html, {
     startDate: '0001-01-01', endDateExclusive: '9999-12-31',
-  }).some(({ date }) => {
-    const day = new Date(`${date}T00:00:00Z`);
-    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === date;
-  })) {
+  }).length) {
     throw new Error('ERA current-season response has no recognised dated season rows');
   }
   return {

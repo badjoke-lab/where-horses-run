@@ -27,4 +27,13 @@ for (const html of ['', '<html><p>Temporarily unavailable</p></html>', '<script>
 }
 await assert.rejects(request(stub('', 403)), /request failed: 403/);
 await assert.rejects(request(stub('', 200, 'https://example.invalid/')), /left the official hostname/);
-console.log('ERA season response fixtures: 8 passed');
+// An invalid date can sort within a cross-month window. Never emit it.
+const february = async html => discoverUaeEraCurrentSeasonFixtures({
+  startDate: '2028-02-27', days: 5, fetchImpl: async () => stub(html),
+});
+await assert.rejects(february('<p>MEY 30-02-2028</p>'), /no recognised dated season rows/);
+assert.deepEqual((await february('<p>MEY 30-02-2028</p><p>MEY 29-02-2028</p>')).fixtures.map(r=>r.date), ['2028-02-29']);
+const noLeap = await discoverUaeEraCurrentSeasonFixtures({startDate:'2027-02-27',days:5,fetchImpl:async()=>stub('<p>MEY 29-02-2027</p><p>MEY 01-03-2027</p>')});
+assert.deepEqual(noLeap.fixtures.map(r=>r.date),['2027-03-01']);
+await assert.rejects(discoverUaeEraCurrentSeasonFixtures({startDate:'2028-02-30',days:5,fetchImpl:async()=>{throw Error('must not fetch invalid input')}}), /valid YYYY-MM-DD/);
+console.log('ERA season response fixtures: 12 passed');
