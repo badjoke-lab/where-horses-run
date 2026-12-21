@@ -14,6 +14,7 @@ const paths = {
   tracker: 'docs/country-pages/98-country-tracker.tsv',
   racecourses: 'data/static/racecourses.json',
   racecourseExtensions: 'data/static/racecourses-extensions.json',
+  publicTimetableRacecourseIdentities: 'data/static/racecourses-public-timetable-identities-v1.json',
   sourceContract: 'docs/calendar/source-test-v2-contract.md',
   readinessContract: 'docs/calendar/calendar-readiness-contract.md',
   machineContract: 'docs/calendar/machine-readable-contracts.md',
@@ -69,6 +70,7 @@ const authoritySchema = readJson(paths.authoritySchema);
 const authorityInventory = readJson(paths.authorityInventory);
 const racecourses = readJson(paths.racecourses);
 const racecourseExtensions = readJson(paths.racecourseExtensions);
+const publicTimetableRacecourseIdentities = readJson(paths.publicTimetableRacecourseIdentities);
 const trackerText = readText(paths.tracker);
 
 if (sourceSchema?.schema_version !== 'source-test-v2-schema-v1') fail(`${paths.sourceSchema}.schema_version is invalid.`);
@@ -96,7 +98,13 @@ for (const row of trackerRows) {
 
 const authorityKeys = new Set((authorityInventory?.records ?? []).map((record) => `${record.country_id}/${record.authority_id}/${record.official_source_id}`));
 const racecourseCountry = new Map();
-for (const [file, records] of [[paths.racecourses, racecourses], [paths.racecourseExtensions, racecourseExtensions]]) {
+// Reviewed identity-only venues are part of the canonical runtime registry (see
+// docs/racecourses/identity-reconciliation.md); do not duplicate them in base data.
+for (const [file, records] of [
+  [paths.racecourses, racecourses],
+  [paths.racecourseExtensions, racecourseExtensions],
+  [paths.publicTimetableRacecourseIdentities, publicTimetableRacecourseIdentities],
+]) {
   if (!Array.isArray(records)) { fail(`${file} must be an array.`); continue; }
   for (const record of records) {
     if (!nonEmpty(record?.id)) continue;
