@@ -44,3 +44,35 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   assert.throws(()=>programmeDates(sample.replace('\n3\n','\n4\n'),2027,1),/continuous/);
   console.log('NRC alternate programme: 6 assertions passed');
 }
+
+export const NRC_PROGRAMME_LANDING = 'https://www.nicosiaraceclub.com.cy/races.aspx';
+export const NRC_PROGRAMME_DOCUMENT = 'https://www.nicosiaraceclub.com.cy/html_pages/teliko.pdf';
+
+// Exact independent public document linked from Races Schedule. Do not accept an
+// arbitrary PDF, an authentication redirect, or a different host/document.
+export function programmeDocumentLink(html, landingUrl = NRC_PROGRAMME_LANDING) {
+  const landing = new URL(landingUrl);
+  if (landing.href !== NRC_PROGRAMME_LANDING) throw Error('NRC alternate landing URL mismatch');
+  if (!/races\s+schedule/i.test(String(html).replace(/<[^>]*>/g, ' '))) throw Error('NRC alternate landing fingerprint missing');
+  const links = [...String(html).matchAll(/(?:href\s*=\s*["']|MM_openBrWindow\(\s*["'])([^"']+)["']/gi)];
+  for (const [, value] of links) {
+    try { if (new URL(value, landing).href === NRC_PROGRAMME_DOCUMENT) return NRC_PROGRAMME_DOCUMENT; } catch {}
+  }
+  throw Error('NRC alternate official programme link missing');
+}
+
+// Deliberately a review-only artifact rather than a rolling collector artifact.
+// It must not be consumed by apply-official-rolling-observations.
+export function buildProgrammeReview(text, {months, sourceUrl, checkedAt}) {
+  if (sourceUrl !== NRC_PROGRAMME_DOCUMENT) throw Error('NRC alternate document URL mismatch');
+  if (!Array.isArray(months) || !months.length || months.some(x=>!/^20\d{2}-(0[1-9]|1[0-2])$/.test(x))) throw Error('NRC alternate review requires explicit months');
+  const rows = [], failures = [];
+  for (const month of [...new Set(months)]) {
+    try {
+      for (const date of programmeDates(text, Number(month.slice(0,4)), Number(month.slice(5,7)))) {
+        rows.push({date,racecourse_id:'cyprus--nicosia-racecourse',source_url:sourceUrl,first_race_time_local:null,last_race_time_local:null,review_status:'needs_review'});
+      }
+    } catch (e) { failures.push({month,error:e.message}); }
+  }
+  return {schema_version:'cyprus-nrc-alternate-programme-review-v1',generated_at:checkedAt,source_url:sourceUrl,review_status:'needs_review',coverage_claim:'positive_observations_only',source_use_review_required:true,raw_body_retained:false,rows:rows.sort((a,b)=>a.date.localeCompare(b.date)),failures};
+}

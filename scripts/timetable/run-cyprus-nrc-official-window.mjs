@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {NRC_PROGRAMME_LANDING,NRC_PROGRAMME_DOCUMENT,programmeDocumentLink,buildProgrammeReview} from './cyprus-nrc-alternate-programme.mjs';
 import {CYPRUS_AUTHORITY_ID,CYPRUS_SCHEDULE_URL,CYPRUS_SOURCE_ID,CYPRUS_SYSTEM_ID,CYPRUS_TIMEZONE,buildCyprusMeetingRecord,parseNrcSchedulePage,parseNrcSchedulePdfText,resolveNrcWindow} from './cyprus-nrc-calendar-core.mjs';
 
 function arg(n,f=null){const p='--'+n+'=';const v=process.argv.find(x=>x.startsWith(p));return v?v.slice(p.length):f;}
@@ -88,6 +89,29 @@ const output=arg('output'),days=Number(arg('days','30')),start=arg('as-of',local
 if(!output) throw new Error('--output=<path> is required');
 if(!/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('--as-of must be YYYY-MM-DD');
 if(!Number.isInteger(days)||days<1||days>120) throw new Error('--days must be 1..120');
+
+// Explicit independent-source review path only. Never dispatched by the regular
+// schedule; produces a distinct non-promotion artifact. No fallback on denial.
+if (process.argv.includes('--alternate-programme-review')) {
+  const checkedAt=new Date().toISOString();
+  const reviewedFetch=async (url,accept)=>{
+    const response=await fetch(approvedNrcUrl(url),{redirect:'error',headers:{accept,'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)'},signal:AbortSignal.timeout(20000)});
+    if(!response.ok) throw new Error('NRC alternate review HTTP '+response.status);
+    const buffer=Buffer.from(await response.arrayBuffer());
+    if(!buffer.length||buffer.length>8*1024*1024) throw new Error('NRC alternate review invalid response size');
+    return {buffer,url:approvedNrcUrl(response.url)};
+  };
+  const landing=await reviewedFetch(NRC_PROGRAMME_LANDING,'text/html');
+  const documentUrl=programmeDocumentLink(landing.buffer.toString('utf8'),landing.url);
+  const pdf=await reviewedFetch(documentUrl,'application/pdf');
+  if(pdf.buffer.subarray(0,5).toString('ascii')!=='%PDF-') throw new Error('NRC alternate programme is not a PDF');
+  if (pdf.url!==NRC_PROGRAMME_DOCUMENT) throw new Error('NRC alternate programme redirected to a different document');
+  const artifact=buildProgrammeReview(await pdfText(pdf.buffer),{months:monthsForWindow(start,days),sourceUrl:pdf.url,checkedAt});
+  artifact.rows=artifact.rows.filter(r=>r.date>=start&&r.date<plusDays(start,days));
+  write(output,artifact);
+  console.log(JSON.stringify({output,rows:artifact.rows.length,failures:artifact.failures,review_status:artifact.review_status}));
+  process.exit(artifact.rows.length ? 0 : 1);
+}
 
 const end=plusDays(start,days),generatedAt=new Date().toISOString(),sourceErrors=[],parseFailures=[],sourceWarnings=[];
 let allRows=[],scheduleUrl=CYPRUS_SCHEDULE_URL,links=[];
