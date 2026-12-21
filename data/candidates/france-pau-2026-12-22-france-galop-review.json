@@ -1,0 +1,86 @@
+{
+  "schema_version": "timetable-candidate-v1",
+  "generated_at": "2026-12-21T13:46:41Z",
+  "adapter_id": "france-galop-pau-programme-review",
+  "country_id": "france",
+  "authority_id": "france-galop",
+  "source_id": "france-galop-calendar",
+  "candidate_window": {
+    "start_date": "2026-12-22",
+    "end_date_exclusive": "2026-12-23",
+    "timezone": "Europe/Paris"
+  },
+  "records": [
+    {
+      "candidate_id": "france-galop-pau-racecourse-2026-12-22",
+      "meeting_id": "france-galop-pau-racecourse-2026-12-22",
+      "country_id": "france",
+      "authority_id": "france-galop",
+      "racing_system_id": "france-france-galop-system",
+      "racecourse_id": "pau-racecourse",
+      "date": "2026-12-22",
+      "timezone": "Europe/Paris",
+      "capability_rank": "A",
+      "first_race_time_local": "11:51",
+      "last_race_time_local": "15:57",
+      "timetable_rows": [
+        {
+          "number": 1,
+          "label": "Race 1",
+          "post_time_local": "11:51"
+        },
+        {
+          "number": 2,
+          "label": "Race 2",
+          "post_time_local": "12:23"
+        },
+        {
+          "number": 3,
+          "label": "Race 3",
+          "post_time_local": "12:55"
+        },
+        {
+          "number": 4,
+          "label": "Race 4",
+          "post_time_local": "13:27"
+        },
+        {
+          "number": 5,
+          "label": "Race 5",
+          "post_time_local": "14:12"
+        },
+        {
+          "number": 6,
+          "label": "Race 6",
+          "post_time_local": "14:47"
+        },
+        {
+          "number": 7,
+          "label": "Race 7",
+          "post_time_local": "15:22"
+        },
+        {
+          "number": 8,
+          "label": "Race 8",
+          "post_time_local": "15:57"
+        }
+      ],
+      "source": {
+        "source_id": "france-galop-calendar",
+        "official_url": "https://www.france-galop.com/fr/courses/reunion/20261222/czJJOTRmUnYrSGlGOGVjT0txTkYydz09",
+        "checked_at": "2026-12-21T13:46:41Z",
+        "extraction_method": "manual_import"
+      },
+      "confidence": "high",
+      "review_status": "needs_review",
+      "notes": "France Galop meeting HTML numbers eight scheduled races. The 11:21 operations time is excluded. Store times only; no race names or programme content."
+    }
+  ],
+  "review": {
+    "status": "needs_review",
+    "reviewed_at": null,
+    "reviewer": null,
+    "summary": "One meeting from the registered direct HTML route. Review before canonical promotion. No automated ingestion or deployment claimed.",
+    "promotion_target": null
+  }
+}
