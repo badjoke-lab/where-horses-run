@@ -36,4 +36,11 @@ assert.deepEqual((await february('<p>MEY 30-02-2028</p><p>MEY 29-02-2028</p>')).
 const noLeap = await discoverUaeEraCurrentSeasonFixtures({startDate:'2027-02-27',days:5,fetchImpl:async()=>stub('<p>MEY 29-02-2027</p><p>MEY 01-03-2027</p>')});
 assert.deepEqual(noLeap.fixtures.map(r=>r.date),['2027-03-01']);
 await assert.rejects(discoverUaeEraCurrentSeasonFixtures({startDate:'2028-02-30',days:5,fetchImpl:async()=>{throw Error('must not fetch invalid input')}}), /valid YYYY-MM-DD/);
-console.log('ERA season response fixtures: 12 passed');
+// Positive fixtures for every existing physical venue must survive the fail-closed guard.
+const fiveVenues = await request(stub('<p>ABU 12-01-2028</p><p>AEC 12-01-2028</p><p>JEB 12-01-2028</p><p>MEY 12-01-2028</p><p>SHJ 12-01-2028</p>'));
+assert.deepEqual(fiveVenues.fixtures.map(r=>r.racecourse_id).sort(), [
+  'abu-dhabi-turf-club', 'al-ain-racecourse', 'jebel-ali-racecourse', 'meydan-racecourse', 'sharjah-racecourse',
+]);
+// Invalid in-window text cannot turn a real, out-of-window calendar into a fictional meeting.
+assert.deepEqual((await february('<p>MEY 30-02-2028</p><p>SHJ 15-03-2028</p>')).fixtures, []);
+console.log('ERA season response fixtures: 14 passed');
