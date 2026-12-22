@@ -3,8 +3,8 @@
   "delivery_no": "53",
   "country_id": "cyprus",
   "country_name_en": "Cyprus",
-  "checked_date": "2026-10-02",
-  "evidence_reviewed_at": "2026-10-02",
+  "checked_date": "2026-12-22",
+  "evidence_reviewed_at": "2026-12-22",
   "country_completeness": "complete",
   "records": [
     {
@@ -50,6 +50,49 @@
         "Source-visible absence is not non-running evidence."
       ],
       "notes": "Live GitHub Actions acquisition on 2026-10-02 fetched the official schedule page and current monthly PDFs successfully. The sole authorised organiser and single physical racecourse close the countrywide denominator."
+    },
+    {
+      "readiness_id": "cyprus--nicosia-national-racing-system--nrc-official-race-programme",
+      "system_id": "nicosia-national-racing-system",
+      "system_name_en": "Nicosia national racing system",
+      "authority_source_key": "cyprus/nicosia-race-club/nrc-official-race-programme",
+      "racecourse_ids": [
+        "cyprus--nicosia-racecourse"
+      ],
+      "coverage_scope": "countrywide",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "mixed",
+      "access_mode": "direct",
+      "automation_mode": "automatic",
+      "refresh_classes": [
+        "daily",
+        "weekly",
+        "near_meeting"
+      ],
+      "readiness": "ready",
+      "implementation_status": "active",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "verified",
+      "revalidation_trigger": "Revalidate the exact linked NRC document, numbered headers, year, publication scope and direct access when the season or document changes.",
+      "blocked_reason": null,
+      "limitations": [
+        "Proposed C date/venue-only alternate route, triggered only by a confirmed wrong-year primary monthly PDF; no alternate on access refusal or network error.",
+        "Numbered positive dates only, never completeness or non-running evidence.",
+        "No racecard, race or performance times, results, or raw programme text."
+      ],
+      "notes": "The public NRC Races Schedule page links the 2027 dated programme; only calendar facts are emitted. Technical review passed synthetic PDF.js end-to-end fixtures; live bytes and source-specific use approval remain pre-merge gates."
     }
   ],
   "public_safe": true

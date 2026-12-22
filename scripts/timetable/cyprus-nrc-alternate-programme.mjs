@@ -1,4 +1,4 @@
-// Offline evidence-only prototype: no network, generated/public writes, or promotion.
+// Parse only numbered positive meeting-date headers; never expose the programme body.
 export function programmeDates(text, year, month) {
   if (!Number.isInteger(year) || year < 2000 || year > 2099 ||
       !Number.isInteger(month) || month < 1 || month > 12) throw Error('valid expected year/month required');
@@ -75,4 +75,26 @@ export function buildProgrammeReview(text, {months, sourceUrl, checkedAt}) {
     } catch (e) { failures.push({month,error:e.message}); }
   }
   return {schema_version:'cyprus-nrc-alternate-programme-review-v1',generated_at:checkedAt,source_url:sourceUrl,review_status:'needs_review',coverage_claim:'positive_observations_only',source_use_review_required:true,raw_body_retained:false,rows:rows.sort((a,b)=>a.date.localeCompare(b.date)),failures};
+}
+
+export const NRC_PROGRAMME_SOURCE_ID = 'nrc-official-race-programme';
+
+// Only the proven wrong-year condition triggers this separate route. In
+// particular, no missing-link, transport, access-denial or other parse error
+// is converted into a successful alternate observation.
+export function staleMonthlyProgrammeMonths({parseFailures,sourceErrors,sourceWarnings,verifiedMonths}) {
+  if (sourceErrors.length || sourceWarnings.some(x=>/HTTP\s+(?:401|403|429|451)\b|returned error:\s*(?:401|403|429|451)\b/i.test(x.error??''))) return [];
+  return [...new Set(parseFailures.filter(x=>x.stage==='monthly_pdf_parse' &&
+    /^20\d{2}-(0[1-9]|1[0-2])$/.test(x.month) &&
+    x.error==='NRC monthly PDF source year mismatch: '+x.month &&
+    !verifiedMonths.includes(x.month)).map(x=>x.month))];
+}
+
+export function alternateProgrammeRows(text,{months,sourceUrl,checkedAt}) {
+  const review=buildProgrammeReview(text,{months,sourceUrl,checkedAt});
+  return {
+    rows:review.rows.map(r=>({date:r.date,racecourse_id:r.racecourse_id,
+      source_id:NRC_PROGRAMME_SOURCE_ID,source_url:r.source_url})),
+    failures:review.failures,
+  };
 }
