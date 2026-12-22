@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {buildCyprusMeetingRecord,parseNrcSchedulePage,parseNrcSchedulePdfText,resolveNrcWindow} from './timetable/cyprus-nrc-calendar-core.mjs';
 
-import {programmeDates,programmeDocumentLink,buildProgrammeReview,NRC_PROGRAMME_DOCUMENT,staleMonthlyProgrammeMonths,alternateProgrammeRows,NRC_PROGRAMME_SOURCE_ID} from './timetable/cyprus-nrc-alternate-programme.mjs';
+import {programmeDates,programmeDocumentLink,buildProgrammeReview,NRC_PROGRAMME_DOCUMENT,unusableMonthlyProgrammeMonths,alternateProgrammeRows,NRC_PROGRAMME_SOURCE_ID} from './timetable/cyprus-nrc-alternate-programme.mjs';
 const alternateHtml='<h1>Races Schedule</h1><a href="html_pages/teliko.pdf">go</a>';
 assert.equal(programmeDocumentLink(alternateHtml),NRC_PROGRAMME_DOCUMENT);
 assert.throws(()=>programmeDocumentLink(alternateHtml.replace('teliko.pdf','wrong.pdf')),/link missing/);
@@ -23,11 +23,12 @@ assert.throws(()=>buildProgrammeReview(altText,{months:['2027-01'],sourceUrl:'ht
 
 const mismatch={stage:'monthly_pdf_parse',month:'2027-01',error:'NRC monthly PDF source year mismatch: 2027-01'};
 const altContext={parseFailures:[mismatch],sourceErrors:[],sourceWarnings:[],verifiedMonths:['2026-12']};
-assert.deepEqual(staleMonthlyProgrammeMonths(altContext),['2027-01']);
-assert.deepEqual(staleMonthlyProgrammeMonths({...altContext,sourceErrors:[{error:'HTTP 403'}]}),[]);
-assert.deepEqual(staleMonthlyProgrammeMonths({...altContext,sourceWarnings:[{error:'HTTP 429'}]}),[]);
-assert.deepEqual(staleMonthlyProgrammeMonths({...altContext,verifiedMonths:['2027-01']}),[]);
-assert.deepEqual(staleMonthlyProgrammeMonths({...altContext,parseFailures:[{...mismatch,error:'missing header'}]}),[]);
+assert.deepEqual(unusableMonthlyProgrammeMonths(altContext),['2027-01']);
+assert.deepEqual(unusableMonthlyProgrammeMonths({...altContext,sourceErrors:[{error:'HTTP 403'}]}),[]);
+assert.deepEqual(unusableMonthlyProgrammeMonths({...altContext,sourceWarnings:[{error:'HTTP 429'}]}),[]);
+assert.deepEqual(unusableMonthlyProgrammeMonths({...altContext,verifiedMonths:['2027-01']}),[]);
+assert.deepEqual(unusableMonthlyProgrammeMonths({...altContext,parseFailures:[{...mismatch,error:'missing header'}]}),[]);
+assert.deepEqual(unusableMonthlyProgrammeMonths({...altContext,parseFailures:[{...mismatch,error:'NRC monthly schedule meeting dates missing'}]}),['2027-01']);
 const altRows=alternateProgrammeRows(altText,{months:['2027-01'],sourceUrl:NRC_PROGRAMME_DOCUMENT,checkedAt:'2026-12-22T00:00:00Z'});
 assert.equal(altRows.rows.length,3);
 const altRecord=buildCyprusMeetingRecord(altRows.rows[0],{checkedAt:'2026-12-22T00:00:00Z'});

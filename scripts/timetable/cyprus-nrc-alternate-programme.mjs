@@ -79,14 +79,14 @@ export function buildProgrammeReview(text, {months, sourceUrl, checkedAt}) {
 
 export const NRC_PROGRAMME_SOURCE_ID = 'nrc-official-race-programme';
 
-// Only the proven wrong-year condition triggers this separate route. In
+// Only a proven wrong-year or a recognized monthly PDF with no meeting dates triggers this separate route. In
 // particular, no missing-link, transport, access-denial or other parse error
 // is converted into a successful alternate observation.
-export function staleMonthlyProgrammeMonths({parseFailures,sourceErrors,sourceWarnings,verifiedMonths}) {
+export function unusableMonthlyProgrammeMonths({parseFailures,sourceErrors,sourceWarnings,verifiedMonths}) {
   if (sourceErrors.length || sourceWarnings.some(x=>/HTTP\s+(?:401|403|429|451)\b|returned error:\s*(?:401|403|429|451)\b/i.test(x.error??''))) return [];
   return [...new Set(parseFailures.filter(x=>x.stage==='monthly_pdf_parse' &&
     /^20\d{2}-(0[1-9]|1[0-2])$/.test(x.month) &&
-    x.error==='NRC monthly PDF source year mismatch: '+x.month &&
+    (x.error==='NRC monthly PDF source year mismatch: '+x.month || x.error==='NRC monthly schedule meeting dates missing') &&
     !verifiedMonths.includes(x.month)).map(x=>x.month))];
 }
 

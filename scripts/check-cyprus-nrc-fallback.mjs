@@ -17,11 +17,13 @@ function pdf(lines) {
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'whr-nrc-fallback-'));
 try{
   const monthly2026=pdf(['Performance Date Day Start Time','1 02/01/26 Friday 15:00']);
+  const monthlyEmpty=pdf(['Performance Date Day Start Time','No dated rows']);
+  const monthlyUnknown=pdf(['Unrecognised layout','No dated rows']);
   const monthly2027=pdf(['Performance Date Day Start Time','1 06/01/27 Wednesday 15:00']);
   const programme2027=pdf(['RACE PROGRAMME TABLE','1 2 3','FRIDAY 1/1/27 WEDNESDAY 6/1/27 SUNDAY 10/1/27']);
   const programme2026=pdf(['RACE PROGRAMME TABLE','1','FRIDAY 2/1/26']);
   const mock=path.join(tmp,'mock.mjs');
-  const responses={monthly2026:monthly2026.toString('base64'),monthly2027:monthly2027.toString('base64'),programme2027:programme2027.toString('base64'),programme2026:programme2026.toString('base64')};
+  const responses={monthlyEmpty:monthlyEmpty.toString('base64'),monthlyUnknown:monthlyUnknown.toString('base64'),monthly2026:monthly2026.toString('base64'),monthly2027:monthly2027.toString('base64'),programme2027:programme2027.toString('base64'),programme2026:programme2026.toString('base64')};
   fs.writeFileSync(mock,`import fs from 'node:fs';
 const responses=${JSON.stringify(responses)}, base='https://www.nicosiaraceclub.com.cy/', mode=process.env.NRC_TEST_MODE;
 globalThis.fetch=async url=>{
@@ -30,7 +32,7 @@ globalThis.fetch=async url=>{
   if(url===base+'schedule.aspx')return ok(Buffer.from("<h1>Race Meetings Schedule</h1><a href='#' onClick=\\"MM_openBrWindow('html_pages/schedule_jan.pdf','','toolbar=no')\\">January</a>"));
   if(url===base+'html_pages/schedule_jan.pdf'){
     if(mode==='denied')return {ok:false,status:403,url};
-    return ok(bytes(mode==='normal' ? responses.monthly2027 : responses.monthly2026));
+    return ok(bytes(mode==='normal' ? responses.monthly2027 : mode==='empty' ? responses.monthlyEmpty : mode==='unknown' ? responses.monthlyUnknown : responses.monthly2026));
   }
   if(url===base+'races.aspx')return ok(Buffer.from('<h1>Races Schedule</h1><a href="html_pages/teliko.pdf">go</a>'));
   if(url===base+'html_pages/teliko.pdf'){
@@ -56,6 +58,13 @@ globalThis.fetch=async url=>{
   assert.equal(fallback.a.window.coverage_claim,'source_visible_partial');
   assert.deepEqual(fallback.a.discovery.verified_months,[]);
   assert.equal(fallback.a.diagnostics.parse_failures.length,1);
+  const empty=run('empty');
+  assert.equal(empty.requests.length,4);
+  assert.deepEqual(empty.a.records.map(x=>x.date),['2027-01-01','2027-01-06','2027-01-10']);
+  assert.equal(empty.a.window.coverage_claim,'source_visible_partial');
+  const unknown=run('unknown');
+  assert.equal(unknown.requests.length,2);
+  assert.equal(unknown.a.records.length,0);
   const denied=run('denied');
   assert.equal(denied.requests.length,2);
   assert.equal(denied.a.records.length,0);
@@ -68,5 +77,5 @@ globalThis.fetch=async url=>{
   assert.equal(alternateDenied.requests.length,4);
   assert.equal(alternateDenied.a.records.length,0);
   assert.equal(alternateDenied.a.acquisition_attempt.status,'network_error');
-  console.log('CYPRUS_NRC_FALLBACK: 5 end-to-end cases passed (real PDF.js, mocked network)');
+  console.log('CYPRUS_NRC_FALLBACK: 7 end-to-end cases passed (real PDF.js, mocked network)');
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

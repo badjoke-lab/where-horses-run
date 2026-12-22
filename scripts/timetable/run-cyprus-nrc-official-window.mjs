@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
-import {NRC_PROGRAMME_LANDING,NRC_PROGRAMME_DOCUMENT,programmeDocumentLink,buildProgrammeReview,staleMonthlyProgrammeMonths,alternateProgrammeRows} from './cyprus-nrc-alternate-programme.mjs';
+import {NRC_PROGRAMME_LANDING,NRC_PROGRAMME_DOCUMENT,programmeDocumentLink,buildProgrammeReview,unusableMonthlyProgrammeMonths,alternateProgrammeRows} from './cyprus-nrc-alternate-programme.mjs';
 import {CYPRUS_AUTHORITY_ID,CYPRUS_SCHEDULE_URL,CYPRUS_SOURCE_ID,CYPRUS_SYSTEM_ID,CYPRUS_TIMEZONE,buildCyprusMeetingRecord,parseNrcSchedulePage,parseNrcSchedulePdfText,resolveNrcWindow} from './cyprus-nrc-calendar-core.mjs';
 
 function arg(n,f=null){const p='--'+n+'=';const v=process.argv.find(x=>x.startsWith(p));return v?v.slice(p.length):f;}
@@ -166,10 +166,10 @@ if(links.length){
   }
 }
 
-// Separate documented source only for the known stale-year failure. Never after
+// Separate documented source only for the known stale-year or recognized-empty monthly PDF failure. Never after
 // a fetch denial or network error. The primary month remains unverified even
 // when alternate dates are available: keep partial coverage and diagnostics.
-const alternateMonths=staleMonthlyProgrammeMonths({parseFailures,sourceErrors,sourceWarnings,verifiedMonths});
+const alternateMonths=unusableMonthlyProgrammeMonths({parseFailures,sourceErrors,sourceWarnings,verifiedMonths});
 let alternateCount=0;
 if(alternateMonths.length){
   try{
@@ -193,7 +193,7 @@ const artifact={
   collection_target_rank:'best_available',raw_body_retained:false,
   acquisition_attempt:{attempted_at:generatedAt,status,source_id:CYPRUS_SOURCE_ID,route_id:'nrc-meetings-schedule',error_code:status==='network_error'?'nrc_schedule_fetch_failed':(status==='parser_failure'?'nrc_schedule_parse_failed':null)},
   discovery:{method:'official_nrc_schedule_page_and_monthly_pdfs',source_url:scheduleUrl,source_visible_rows:allRows.length,alternate_programme_positive_rows:alternateCount,alternate_programme_months:alternateMonths,requested_months:requestedMonths,verified_months:verifiedMonths,source_documents:links.filter(x=>requestedMonths.some(key=>Number(key.slice(5,7))===x.month)).map(x=>x.url),rank_counts:ranks(records),completion_counts:completions(records)},
-  window:{start_date:start,end_date_exclusive:end,days,coverage_claim:result.coverage_claim,coverage_note:'Nicosia Race Club is the sole authorised Cyprus organiser and states that all races are held at Nicosia Racecourse. The automatic route publishes official monthly-PDF meeting dates plus that physical venue at rank C. Only a confirmed wrong-year monthly PDF can use the separately registered official programme date headers; this is positive evidence, never complete-month coverage. Performance Start Time is not interpreted as race post time; source absence is not non-running evidence.'},
+  window:{start_date:start,end_date_exclusive:end,days,coverage_claim:result.coverage_claim,coverage_note:'Nicosia Race Club is the sole authorised Cyprus organiser and states that all races are held at Nicosia Racecourse. The automatic route publishes official monthly-PDF meeting dates plus that physical venue at rank C. Only a confirmed wrong-year or recognized-empty monthly PDF can use the separately registered official programme date headers; this is positive evidence, never complete-month coverage. Performance Start Time is not interpreted as race post time; source absence is not non-running evidence.'},
   records,diagnostics:{source_errors:sourceErrors,parse_failures:parseFailures,unknown_venues:[],source_warnings:sourceWarnings}
 };
 write(output,artifact);
