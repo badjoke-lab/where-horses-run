@@ -6,7 +6,7 @@
   "programme_state": {
     "country_target": 98,
     "countries_with_closed_decision": 98,
-    "readiness_records": 147,
+    "readiness_records": 148,
     "next_backfill_work_ids": []
   },
   "records": [
@@ -3531,6 +3531,54 @@
       "notes": "The sole authorised Cyprus organiser and its official statement that all races are held at Nicosia Racecourse support a countrywide C-level automatic calendar route."
     },
     {
+      "readiness_id": "cyprus--nicosia-national-racing-system--nrc-official-race-programme",
+      "country_id": "cyprus",
+      "country_tracker_delivery_no": "53",
+      "system_id": "nicosia-national-racing-system",
+      "system_name_en": "Nicosia national racing system",
+      "authority_source_key": "cyprus/nicosia-race-club/nrc-official-race-programme",
+      "racecourse_ids": [
+        "cyprus--nicosia-racecourse"
+      ],
+      "coverage_scope": "countrywide",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "mixed",
+      "access_mode": "direct",
+      "automation_mode": "automatic",
+      "refresh_classes": [
+        "daily",
+        "weekly",
+        "near_meeting"
+      ],
+      "readiness": "ready",
+      "implementation_status": "active",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "verified",
+      "checked_date": "2026-12-22",
+      "evidence_reviewed_at": "2026-12-22",
+      "revalidation_trigger": "Revalidate the exact linked NRC document, numbered headers, year, publication scope and direct access when the season or document changes.",
+      "blocked_reason": null,
+      "source_test_ref": "docs/timetable-source-tests/53-cyprus/source-test-v2.json",
+      "limitations": [
+        "Proposed C date/venue-only alternate route, triggered only by a confirmed wrong-year or recognized-empty primary monthly PDF; no alternate on access refusal or network error.",
+        "Numbered positive dates only, never completeness or non-running evidence.",
+        "No racecard, race or performance times, results, or raw programme text."
+      ],
+      "notes": "The public NRC Races Schedule page links the 2027 dated programme; only calendar facts are emitted. Technical review passed synthetic PDF.js end-to-end fixtures; live bytes and source-specific use approval remain pre-merge gates."
+    },
+    {
       "readiness_id": "panama--presidente-remon-racing-system--presidente-remon-programa-oficial",
       "country_id": "panama",
       "country_tracker_delivery_no": "54",
@@ -6892,5 +6940,5 @@
       "notes": "Oman Horse Racing Club's 2026/27 National Day announcement carried by ONA/Al Watan; human-reviewed one-date date/venue source. Original RHRC recurring source remains blocked."
     }
   ],
-  "last_updated": "2026-11-21"
+  "last_updated": "2026-12-22"
 }
