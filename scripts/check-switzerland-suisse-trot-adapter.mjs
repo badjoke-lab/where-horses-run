@@ -5,6 +5,8 @@ const html='<h1>CALENDRIER 2026</h1><p>MAIENFELD – 4 OCTOBRE 2026</p><p>MAIENF
 const stMoritz=['7','14','21','7'].map(day=>'<h4><a>ST. MORITZ – '+day+' FEVRIER 2027</a></h4><span>11:00</span>').join('');
 const stRows=parseSuisseTrotCalendarHtml('<h1>CALENDRIER 2026</h1>'+stMoritz);
 assert.deepEqual(stRows.map(r=>r.date),['2027-02-07','2027-02-14','2027-02-21']);
+assert.deepEqual(parseSuisseTrotCalendarHtml('<h1>CALENDRIER 2027</h1>'+stMoritz),stRows);
+assert.throws(()=>parseSuisseTrotCalendarHtml('<h1>Other page</h1>'+stMoritz),/annual calendar fingerprint missing/);
 for(const row of stRows){
   assert.equal(row.racecourse_id,'switzerland--lake-st-moritz');
   const record=buildSuisseTrotRecord(row,{checkedAt:'2026-12-21T00:00:00Z'});
@@ -22,6 +24,8 @@ assert.equal(rec.capability_rank,'C');assert.equal(rec.first_race_time_local,nul
 // Both official lists explicitly empty, with their annual calendar reference.
 const empty='<h1>CALENDRIER 2026</h1><h2>Prochaines courses</h2><p>Pas d’événement actuellement programmé.</p><h2>Calendrier complet</h2><a>CALENDRIER 2026 - update 09.06.2026</a><p>Pas d’événement actuellement programmé.</p>';
 assert.deepEqual(parseSuisseTrotCalendarHtml(empty),[]);
+assert.deepEqual(parseSuisseTrotCalendarHtml(empty.replaceAll('2026','2027')),[]);
+assert.throws(()=>parseSuisseTrotCalendarHtml(empty.replaceAll('2026','2027').replace('update 09.06.2027','')),/meeting rows missing/);
 assert.throws(()=>parseSuisseTrotCalendarHtml('<h1>CALENDRIER 2026</h1>'),/meeting rows missing/);
 assert.throws(()=>parseSuisseTrotCalendarHtml(empty.replace('Prochaines courses','Autres informations')),/meeting rows missing/);
 assert.throws(()=>parseSuisseTrotCalendarHtml(empty+'<h4>UNKNOWN – 6 DECEMBRE 2026</h4>'),/meeting rows missing/);

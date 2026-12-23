@@ -25,7 +25,7 @@ function pad(v){return String(Number(v)).padStart(2,'0');}
 export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={}){
   if(typeof html!=='string'||!html.trim()) throw new Error('Suisse Trot calendar HTML must be non-empty');
   const text=visibleText(html);
-  if(!/CALENDRIER 2026|CALENDRIER\s+2026/i.test(text)) throw new Error('Suisse Trot 2026 calendar fingerprint missing');
+  if(!/\bCALENDRIER\s+20\d{2}\b/i.test(text)) throw new Error('Suisse Trot annual calendar fingerprint missing');
   const rows=[];
   const rx=/([A-Za-zÀ-ÿ' -]+)\s*[–—-]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+(20\d{2})/g;
   for(const m of text.matchAll(rx)){
@@ -60,7 +60,7 @@ export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={})
     const upcoming=normalized.indexOf('prochaines courses');
     const complete=normalized.indexOf('calendrier complet',upcoming+1);
     const notice=/pas d[' ]evenement actuellement programme/;
-    const hasAnnual=/calendrier\s+2026\s*-\s*update\s+\d{2}\.\d{2}\.\d{4}/.test(normalized);
+    const hasAnnual=/calendrier\s+20\d{2}\s*-\s*update\s+\d{2}\.\d{2}\.\d{4}/.test(normalized);
     const noDatedText=!/\b\d{1,2}\s+(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+20\d{2}\b/.test(normalized);
     const noMore=/afficher plus|load more/i.test(normalized)===false;
     if(upcoming>=0&&complete>upcoming&&hasAnnual&&noDatedText&&noMore
