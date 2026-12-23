@@ -6,10 +6,102 @@
   "programme_state": {
     "country_target": 98,
     "countries_with_closed_decision": 98,
-    "readiness_records": 148,
+    "readiness_records": 150,
     "next_backfill_work_ids": []
   },
   "records": [
+    {
+      "readiness_id": "new-zealand--new-zealand-harness-system--hrnz-thetrots-reefton-summer-races-2026-manual",
+      "country_id": "new-zealand",
+      "country_tracker_delivery_no": "15",
+      "system_id": "new-zealand-harness-system",
+      "system_name_en": "Harness Racing New Zealand system",
+      "authority_source_key": "new-zealand/harness-racing-new-zealand/hrnz-thetrots-reefton-summer-races-2026-manual",
+      "racecourse_ids": [
+        "reefton-racecourse"
+      ],
+      "coverage_scope": "single_racecourse",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "html",
+      "access_mode": "direct",
+      "automation_mode": "manual_confirmation",
+      "refresh_classes": [
+        "manual"
+      ],
+      "readiness": "prototype_ready",
+      "implementation_status": "not_started",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "partial",
+      "checked_date": "2026-12-23",
+      "evidence_reviewed_at": "2026-12-23",
+      "revalidation_trigger": "Exact 2026-12-30 event notice changes or is withdrawn; no extrapolation.",
+      "blocked_reason": null,
+      "source_test_ref": "docs/timetable-source-tests/15-new-zealand/reefton-summer-races-2026-manual-source.json",
+      "limitations": [
+        "2026-12-30 only; Reefton Racecourse only; bare date and physical venue.",
+        "No programme, clocks, event material or recurring collection. Scope approval pending.",
+        "Source omission is not cancellation."
+      ],
+      "notes": "Technical registration for review only. No canonical/public promotion until maintainer approves source scope and isolated exact one-meeting differential is verified."
+    },
+    {
+      "readiness_id": "new-zealand--new-zealand-harness-system--hrnz-thetrots-westport-summer-races-2026-manual",
+      "country_id": "new-zealand",
+      "country_tracker_delivery_no": "15",
+      "system_id": "new-zealand-harness-system",
+      "system_name_en": "Harness Racing New Zealand system",
+      "authority_source_key": "new-zealand/harness-racing-new-zealand/hrnz-thetrots-westport-summer-races-2026-manual",
+      "racecourse_ids": [
+        "patterson-park-racecourse"
+      ],
+      "coverage_scope": "single_racecourse",
+      "technical_rank": "C",
+      "public_ceiling": "C",
+      "confirmed_fields": {
+        "meeting_date": true,
+        "racecourse": true,
+        "first_race_time": false,
+        "last_race_time": false,
+        "per_race_post_times": false,
+        "race_name": false,
+        "distance": false,
+        "surface": false,
+        "course": false
+      },
+      "source_format": "html",
+      "access_mode": "direct",
+      "automation_mode": "manual_confirmation",
+      "refresh_classes": [
+        "manual"
+      ],
+      "readiness": "prototype_ready",
+      "implementation_status": "not_started",
+      "fallback": "keep_last_verified_and_mark_stale",
+      "source_status": "partial",
+      "checked_date": "2026-12-23",
+      "evidence_reviewed_at": "2026-12-23",
+      "revalidation_trigger": "Exact 2026-12-28 event notice changes or is withdrawn; no extrapolation.",
+      "blocked_reason": null,
+      "source_test_ref": "docs/timetable-source-tests/15-new-zealand/westport-summer-races-2026-manual-source.json",
+      "limitations": [
+        "2026-12-28 only; Patterson Park only; bare date and physical venue.",
+        "No programme, clocks, event material or recurring collection. Scope approval pending.",
+        "Source omission is not cancellation."
+      ],
+      "notes": "Technical registration for review only. No canonical/public promotion until maintainer approves source scope and isolated exact one-meeting differential is verified."
+    },
     {
       "readiness_id": "new-zealand--new-zealand-harness-system--hrnz-thetrots-westport-boxing-day-manual",
       "country_id": "new-zealand",
@@ -6941,5 +7033,5 @@
       "notes": "Oman Horse Racing Club's 2026/27 National Day announcement carried by ONA/Al Watan; human-reviewed one-date date/venue source. Original RHRC recurring source remains blocked."
     }
   ],
-  "last_updated": "2026-12-22"
+  "last_updated": "2026-12-23"
 }
