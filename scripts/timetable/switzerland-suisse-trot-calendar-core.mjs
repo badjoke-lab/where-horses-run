@@ -25,7 +25,7 @@ function pad(v){return String(Number(v)).padStart(2,'0');}
 export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={}){
   if(typeof html!=='string'||!html.trim()) throw new Error('Suisse Trot calendar HTML must be non-empty');
   const text=visibleText(html);
-  if(!/CALENDRIER 2026|CALENDRIER\s+2026/i.test(text)) throw new Error('Suisse Trot 2026 calendar fingerprint missing');
+  if(!/\bCALENDRIER\s+20\d{2}\b/i.test(text)) throw new Error('Suisse Trot annual calendar fingerprint missing');
   const rows=[];
   const rx=/([A-Za-zÀ-ÿ' -]+)\s*[–—-]\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+(20\d{2})/g;
   for(const m of text.matchAll(rx)){
@@ -42,6 +42,15 @@ export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={})
       source_url:sourceUrl
     });
   }
+  // St. Moritz appears as a punctuated event heading, not an opening-time field.
+  for(const match of html.matchAll(/<h[234]\b[^>]*>([\s\S]*?)<\/h[234]>/gi)){
+    const label=visibleText(match[1]);
+    const hit=/^st\.?[ -]+moritz\s*[–—-]\s*(\d{1,2})\s+([a-z]+)\s+(20\d{2})$/.exec(norm(label));
+    if(!hit||!MONTHS[hit[2]])continue;
+    const date=hit[3]+'-'+MONTHS[hit[2]]+'-'+pad(hit[1]);
+    if(Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
+    rows.push({date,racecourse_id:'switzerland--lake-st-moritz',venue_name:'Lake St. Moritz Racecourse',source_venue_label:'ST. MORITZ',source_url:sourceUrl});
+  }
   const out=[...new Map(rows.map(r=>[r.date+'|'+r.racecourse_id,r])).values()].sort((a,b)=>a.date.localeCompare(b.date)||a.racecourse_id.localeCompare(b.racecourse_id));
   if(!out.length){
     // The live lists can explicitly be empty between seasons. The generic
@@ -51,7 +60,7 @@ export function parseSuisseTrotCalendarHtml(html,{sourceUrl=SUISSE_TROT_URL}={})
     const upcoming=normalized.indexOf('prochaines courses');
     const complete=normalized.indexOf('calendrier complet',upcoming+1);
     const notice=/pas d[' ]evenement actuellement programme/;
-    const hasAnnual=/calendrier\s+2026\s*-\s*update\s+\d{2}\.\d{2}\.\d{4}/.test(normalized);
+    const hasAnnual=/calendrier\s+20\d{2}\s*-\s*update\s+\d{2}\.\d{2}\.\d{4}/.test(normalized);
     const noDatedText=!/\b\d{1,2}\s+(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+20\d{2}\b/.test(normalized);
     const noMore=/afficher plus|load more/i.test(normalized)===false;
     if(upcoming>=0&&complete>upcoming&&hasAnnual&&noDatedText&&noMore
