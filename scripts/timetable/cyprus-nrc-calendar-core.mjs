@@ -5,6 +5,8 @@ export const CYPRUS_TIMEZONE='Europe/Nicosia';
 export const CYPRUS_AUTHORITY_ID='nicosia-race-club';
 export const CYPRUS_SYSTEM_ID='nicosia-national-racing-system';
 export const CYPRUS_SOURCE_ID='nrc-meetings-schedule';
+export const CYPRUS_ALTERNATE_SOURCE_ID='nrc-official-race-programme';
+export const CYPRUS_ALTERNATE_DOCUMENT='https://www.nicosiaraceclub.com.cy/html_pages/teliko.pdf';
 export const CYPRUS_RACECOURSE_ID='cyprus--nicosia-racecourse';
 export const CYPRUS_SCHEDULE_URL='https://www.nicosiaraceclub.com.cy/schedule.aspx';
 
@@ -51,21 +53,26 @@ export function parseNrcSchedulePdfText(text,{sourceUrl,expectedMonth}={}){
   return out;
 }
 
-function evidence(url,checkedAt){return {source_id:CYPRUS_SOURCE_ID,official_source_url:url,observed_at:checkedAt,successfully_verified_at:checkedAt,acquisition_method:'automatic'};}
+function evidence(url,checkedAt,sourceId){return {source_id:sourceId,official_source_url:url,observed_at:checkedAt,successfully_verified_at:checkedAt,acquisition_method:'automatic'};}
 
 export function buildCyprusMeetingRecord(row,{checkedAt}={}){
   const meetingId='cyprus-nicosia-'+row.date;
-  const e=evidence(row.source_url,checkedAt);
+  const alternate=row.source_id===CYPRUS_ALTERNATE_SOURCE_ID;
+  if(alternate&&row.source_url!==CYPRUS_ALTERNATE_DOCUMENT) throw new Error('NRC alternate record source mismatch');
+  if(row.source_id&&!alternate&&row.source_id!==CYPRUS_SOURCE_ID) throw new Error('Unrecognised NRC source');
+  const sourceId=alternate?CYPRUS_ALTERNATE_SOURCE_ID:CYPRUS_SOURCE_ID;
+  const routeId=alternate?'nrc-official-race-programme':'nrc-meetings-schedule';
+  const e=evidence(row.source_url,checkedAt,sourceId);
   const record={
     candidate_id:meetingId,meeting_id:meetingId,country_id:'cyprus',
     authority_id:CYPRUS_AUTHORITY_ID,racing_system_id:CYPRUS_SYSTEM_ID,
     racecourse_id:CYPRUS_RACECOURSE_ID,date:row.date,timezone:CYPRUS_TIMEZONE,
     racing_type:'thoroughbred-flat',first_race_time_local:null,last_race_time_local:null,timetable_rows:[],
-    source:{source_id:CYPRUS_SOURCE_ID,official_url:row.source_url,checked_at:checkedAt,extraction_method:'official_nrc_monthly_schedule_pdf'},
-    route_id:'nrc-meetings-schedule',confidence:'high',review_status:'needs_review',
-    notes:'Official Nicosia Race Club monthly schedule confirms the meeting date and Nicosia Racecourse physical identity. Performance Start Time is not interpreted as race post time; automatic publication remains rank C.',
+    source:{source_id:sourceId,official_url:row.source_url,checked_at:checkedAt,extraction_method:alternate?'official_nrc_numbered_programme_date_header':'official_nrc_monthly_schedule_pdf'},
+    route_id:routeId,confidence:'high',review_status:'needs_review',
+    notes:alternate?'Official Nicosia Race Club programme confirms this numbered meeting date; C date and venue only, not a complete-month claim.':'Official Nicosia Race Club monthly schedule confirms the meeting date and Nicosia Racecourse physical identity. Performance Start Time is not interpreted as race post time; automatic publication remains rank C.',
     detail_observation:{status:'not_applicable',evaluated_capability_rank:'C',race_count:0,calendar_url:row.source_url},
-    acquisition_attempt:{attempted_at:checkedAt,status:'success',source_id:CYPRUS_SOURCE_ID,route_id:'nrc-meetings-schedule',error_code:null},
+    acquisition_attempt:{attempted_at:checkedAt,status:'success',source_id:sourceId,route_id:routeId,error_code:null},
     evidence_support:{meeting_identity:e,meeting_date:e}
   };
   const capability_rank=deriveBestAvailableRank(record,[]);
