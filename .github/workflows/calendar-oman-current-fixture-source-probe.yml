@@ -1,0 +1,16 @@
+name: Calendar Oman current official fixture source probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar-oman-current-fixture-source-probe.yml'
+      - 'scripts/timetable/probe-oman-current-official-fixtures.py'
+permissions:
+  contents: read
+jobs:
+  source-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check current public official pages without retaining source content
+        run: python3 scripts/timetable/probe-oman-current-official-fixtures.py
