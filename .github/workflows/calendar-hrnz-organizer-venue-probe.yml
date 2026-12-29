@@ -1,0 +1,66 @@
+name: Calendar HRNZ independent organizer venue probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar-hrnz-organizer-venue-probe.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect independent public organizer schedules
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, urllib.robotparser, urllib.parse, re, json, html, datetime
+          agent='WhereHorsesRun/1.0'
+          sources=[
+            ('southern-harness','https://www.southernharness.co.nz/racing'),
+            ('nelson-club','https://www.nhrc.co.nz/'),
+            ('event-discovery','https://thetrots.nz/events')
+          ]
+          def get(url):
+            req=urllib.request.Request(url,headers={'User-Agent':agent+' (+https://whr.badjoke-lab.com/)'})
+            with urllib.request.urlopen(req,timeout=25) as response:
+              return response.status,response.geturl(),response.read(3000000).decode('utf-8','replace')
+          for name,url in sources:
+            result={'source':name,'url':url}
+            try:
+              u=urllib.parse.urlsplit(url)
+              robots=urllib.parse.urlunsplit((u.scheme,u.netloc,'/robots.txt','',''))
+              try:
+                status,final,rules=get(robots)
+                rp=urllib.robotparser.RobotFileParser()
+                rp.parse(rules.splitlines())
+                if not rp.can_fetch(agent,url):
+                  result['status']='robots_disallowed';print('ORGANIZER '+json.dumps(result));continue
+              except urllib.error.HTTPError as e:
+                if e.code!=404: raise
+              status,final,body=get(url)
+              result.update(http=status,final_url=final)
+              if urllib.parse.urlsplit(final).netloc.removeprefix('www.')!=u.netloc.removeprefix('www.'):
+                result['status']='unexpected_redirect';print('ORGANIZER '+json.dumps(result));continue
+              from html.parser import HTMLParser
+              class Text(HTMLParser):
+                def __init__(self): super().__init__();self.parts=[];self.hidden=0
+                def handle_starttag(self,tag,attrs):
+                  if tag in ('script','style'): self.hidden+=1
+                def handle_endtag(self,tag):
+                  if tag in ('script','style') and self.hidden: self.hidden-=1
+                def handle_data(self,s):
+                  if not self.hidden and s.strip(): self.parts.append(' '.join(s.split()))
+              parser=Text();parser.feed(body)
+              lines=parser.parts
+              pattern=re.compile(r'\b(?:Manawat[uū]|Westport|Patterson Park|Reefton|Omakau|Roxburgh|Wyndham|Cromwell|Nelson|Richmond Park)\b',re.I)
+              # Diagnostic snippets only; never treat nearby names as a proven match.
+              candidates=[]
+              for i,line in enumerate(lines):
+                if pattern.search(line):
+                  snippet=' | '.join(lines[max(i-2,0):i+3])
+                  if re.search(r'\b(?:Dec(?:ember)?|Jan(?:uary)?|202[67])\b',snippet,re.I):
+                    candidates.append(snippet[:350])
+              result.update(status='observed',candidate_count=len(candidates),samples=list(dict.fromkeys(candidates))[:24])
+            except Exception as e: result.update(status='source_error',error=str(e))
+            print('ORGANIZER '+json.dumps(result,ensure_ascii=False))
+          PY
