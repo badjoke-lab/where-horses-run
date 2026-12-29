@@ -1,0 +1,37 @@
+name: Calendar Peru acquisition refusal regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/run-peru-monterrico-official-window.mjs'
+      - 'scripts/check-peru-*.mjs'
+      - '.github/workflows/calendar-peru-refusal-verification.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check-peru-fetch-failure-retention.mjs
+      - run: node scripts/check-peru-runtime-refusal.mjs
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read-only bounded production-route observation
+        run: |
+          node scripts/timetable/run-peru-monterrico-official-window.mjs --days=3 --output=.calendar-peru-probe/peru.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const a=JSON.parse(fs.readFileSync('.calendar-peru-probe/peru.json','utf8'));
+          console.log('PERU_LIVE '+JSON.stringify({status:a.acquisition_attempt.status,coverage:a.window.coverage_claim,successful:a.discovery.date_requests_successful,attempted:a.discovery.date_requests_attempted,meetings:a.records.length,errors:a.diagnostics.error_counts}));
+          if(a.discovery.date_requests_successful===0||a.diagnostics.source_refusal)process.exit(1);
+          JS

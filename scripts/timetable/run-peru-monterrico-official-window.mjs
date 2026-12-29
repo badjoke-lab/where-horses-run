@@ -26,6 +26,14 @@ function localDate(now=new Date()) {
   const v=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
   return v.year+'-'+v.month+'-'+v.day;
 }
+const refusalStatuses=new Set([401,403,429,451]);
+function failureCode(error){
+  if(error?.httpStatus)return 'http_'+error.httpStatus;
+  if(error?.name==='TimeoutError'||error?.name==='AbortError')return 'timeout';
+  if(error?.code==='invalid_json'||error?.message==='invalid_json')return 'invalid_json';
+  if(error?.cause?.code)return 'transport_'+String(error.cause.code);
+  return 'fetch_or_parse_error';
+}
 async function get(url,accept) {
   let lastError=null;
   for(let attempt=1;attempt<=3;attempt+=1) {
@@ -38,10 +46,19 @@ async function get(url,accept) {
         origin:'https://hipodromodemonterrico.com.pe',
         'x-requested-with':'XMLHttpRequest'
       },signal:AbortSignal.timeout(20000)});
-      if(!response.ok) throw new Error('HTTP '+response.status);
+      if(!response.ok){
+        const error=new Error('HTTP '+response.status);
+        error.httpStatus=response.status;
+        throw error;
+      }
       return {body:await response.text(),contentType:response.headers.get('content-type')??'',url:response.url||url};
     } catch(error) {
       lastError=error;
+      // Do not retry access refusal or rate limiting, including on subsequent dates.
+      if(refusalStatuses.has(error?.httpStatus))throw error;
+      // A missing endpoint is not a transient fetch failure or proof of no meeting.
+      // Check other dates independently, but do not retry the same 404/410 URL.
+      if([404,410].includes(error?.httpStatus))throw error;
       if(attempt<3) await new Promise((resolve)=>setTimeout(resolve,300*attempt));
     }
   }
@@ -72,16 +89,26 @@ if(!Number.isInteger(days)||days<1||days>62) throw new Error('--days must be 1..
 const generatedAt=new Date().toISOString();
 const records=[], dates=[], errors=[];
 let successfulDateRequests=0;
+let attemptedDateRequests=0;
+let sourceRefusal=null;
 for(let i=0;i<days;i+=1) {
   const date=plusDays(start,i);
+  if(sourceRefusal){
+    dates.push({date,status:'source_error',reunion_ids:[],error_code:'not_attempted_after_'+sourceRefusal});
+    errors.push({date,stage:'date_discovery_skipped',source_url:PERU_MONTERRICO_DATE_API_PREFIX+date,error:'Not attempted after source access refusal',error_code:'not_attempted_after_'+sourceRefusal});
+    continue;
+  }
   let found;
   try {
+    attemptedDateRequests+=1;
     found=await discover(date);
     successfulDateRequests+=1;
   } catch(error) {
     const message=String(error?.message??error);
-    dates.push({date,status:'source_error',reunion_ids:[]});
-    errors.push({date,stage:'date_discovery',source_url:PERU_MONTERRICO_DATE_API_PREFIX+date,error:message});
+    const code=failureCode(error);
+    if(refusalStatuses.has(error?.httpStatus))sourceRefusal=code;
+    dates.push({date,status:'source_error',reunion_ids:[],error_code:code});
+    errors.push({date,stage:'date_discovery',source_url:PERU_MONTERRICO_DATE_API_PREFIX+date,error:message,error_code:code});
     continue;
   }
   if(found.ids.length===0) {
@@ -101,10 +128,12 @@ for(let i=0;i<days;i+=1) {
     dates.push({date,status:'available',source_url:p.url,reunion_ids:found.ids,race_count:record.timetable_rows.length,capability_rank:record.capability_rank});
   } catch(error) {
     const message=String(error?.message??error);
+    const code=failureCode(error);
+    if(refusalStatuses.has(error?.httpStatus))sourceRefusal=code;
     const pending=/complete race table/i.test(message);
     records.push(buildMonterricoFallbackRecord({date,reunionId,checkedAt:generatedAt,status:pending?'not_published':'source_error',errorCode:pending?'programme_not_published':'programme_fetch_or_parse_failed'}));
     dates.push({date,status:pending?'not_published':'source_error',reunion_ids:found.ids,error:message});
-    errors.push({date,stage:'programme_detail',source_url:PERU_MONTERRICO_REUNION_API_PREFIX+reunionId,error:message});
+    errors.push({date,stage:'programme_detail',source_url:PERU_MONTERRICO_REUNION_API_PREFIX+reunionId,error:message,error_code:code});
   }
 }
 
@@ -113,7 +142,7 @@ const acquisitionAttempt=successfulDateRequests===0 ? {
   status:'network_error',
   source_id:PERU_MONTERRICO_SOURCE_ID,
   route_id:'monterrico-date-api-to-reunion-api',
-  error_code:errors.some(row=>/timeout|timed out|aborted/i.test(row.error))?'timeout':'fetch_error'
+  error_code:sourceRefusal??(errors.length===days&&errors.every(row=>row.error_code==='http_404')?'http_404':errors.length===days&&errors.every(row=>row.error_code==='http_410')?'http_410':errors.some(row=>row.error_code==='timeout'||/timeout|timed out|aborted/i.test(row.error))?'timeout':'fetch_error')
 } : {
   attempted_at:generatedAt,
   status:'success',
@@ -124,6 +153,8 @@ const acquisitionAttempt=successfulDateRequests===0 ? {
 
 const rankCounts=Object.fromEntries(['C','B','B+','A','A+'].map(rank=>[rank,records.filter(r=>r.capability_rank===rank).length]));
 const detailCounts=Object.fromEntries(['available','not_published','source_error'].map(status=>[status,records.filter(r=>r.detail_observation?.status===status).length]));
+const errorCounts={};
+for(const row of errors){const key=row.error_code??'other';errorCounts[key]=(errorCounts[key]??0)+1;}
 const artifact={
   schema_version:'peru-monterrico-official-window-candidates-v1',
   generated_at:generatedAt,
@@ -144,6 +175,7 @@ const artifact={
     detail_source_url:PERU_MONTERRICO_REUNION_API_PREFIX,
     date_requests_successful:successfulDateRequests,
     date_requests_total:days,
+    date_requests_attempted:attemptedDateRequests,
     rank_counts:rankCounts,
     detail_status_counts:detailCounts
   },
@@ -152,12 +184,12 @@ const artifact={
     end_date_exclusive:plusDays(start,days),
     days,
     coverage_claim:successfulDateRequests===0?'fetch_failed':errors.length?'partial':'source_window_complete',
-    coverage_note:'Every requested date is attempted through the official Monterrico date API. Discovered reunion ids are resolved through the same official site reunion JSON API, whose carreras array supplies complete per-race times, names and distances through rank A. Transient official API failures are retried; unresolved dates remain explicit acquisition gaps rather than false no-meeting observations.'
+    coverage_note:'Requested dates are evaluated through the official Monterrico date API; dates skipped after source access refusal remain explicitly unresolved. Discovered reunion ids are resolved through the same official site reunion JSON API, whose carreras array supplies complete per-race times, names and distances through rank A. Transient official API failures are retried; unresolved dates remain explicit acquisition gaps rather than false no-meeting observations.'
   },
   records,
-  diagnostics:{dates,source_errors:errors}
+  diagnostics:{dates,source_errors:errors,source_refusal:sourceRefusal,error_counts:errorCounts}
 };
 const target=path.resolve(output);
 fs.mkdirSync(path.dirname(target),{recursive:true});
 fs.writeFileSync(target,JSON.stringify(artifact,null,2)+'\n');
-console.log(JSON.stringify({output,start_date:start,end_date_exclusive:plusDays(start,days),meetings_emitted:records.length,rank_counts:rankCounts,detail_status_counts:detailCounts,successful_date_requests:successfulDateRequests,source_errors:errors.length ,raw_body_retained:false}));
+console.log(JSON.stringify({output,start_date:start,end_date_exclusive:plusDays(start,days),meetings_emitted:records.length,rank_counts:rankCounts,detail_status_counts:detailCounts,successful_date_requests:successfulDateRequests,attempted_date_requests:attemptedDateRequests,source_errors:errors.length,source_refusal:sourceRefusal,error_counts:errorCounts,raw_body_retained:false}));
