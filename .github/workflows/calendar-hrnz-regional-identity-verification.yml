@@ -1,0 +1,35 @@
+name: Calendar HRNZ regional venue verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/timetable/hrnz-regional-identity.mjs'
+      - 'scripts/check-hrnz-regional-identity.mjs'
+      - 'scripts/timetable/run-new-zealand-official-window.mjs'
+      - '.github/workflows/calendar-hrnz-regional-identity-verification.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: node scripts/check-hrnz-regional-identity.mjs
+      - name: Live regional identity and national PDF join
+        run: |
+          node scripts/timetable/run-new-zealand-official-window.mjs --days=30 --regional-venue-probe=true --thoroughbred-output=.calendar-hrnz-probe/tb.json --harness-output=.calendar-hrnz-probe/harness.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const h=JSON.parse(fs.readFileSync('.calendar-hrnz-probe/harness.json','utf8'));
+          const p=h.diagnostics.regional_venue_probe;
+          console.log('HRNZ_REGIONAL_LIVE '+JSON.stringify({mother:h.acquisition_attempt.status,attempted:p?.attempted,matched:p?.matched,unmatched:p?.unmatched,errors:p?.errors,records:p?.records.map(r=>({date:r.date,id:r.meeting_id,time:r.first_race_time_local,rank:r.capability_rank,identity:r.evidence_support.meeting_identity}))}));
+          assert.equal(h.acquisition_attempt.status,'success');
+          assert.ok(p?.attempted>0);
+          assert.equal(p.matched,p.attempted);
+          assert.ok(p.records.every(r=>r.capability_rank==='B'&&!h.records.some(x=>x.meeting_id===r.meeting_id)));
+          JS
