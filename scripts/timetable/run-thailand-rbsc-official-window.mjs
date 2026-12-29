@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   THAILAND_AUTHORITY_ID,THAILAND_SOURCE_ID,THAILAND_SOURCE_URL,THAILAND_SYSTEM_ID,THAILAND_TIMEZONE,
-  buildThailandMeetingRecord,parseRbscRacingCalendarPage,isRbscIncompleteResponse,THAILAND_EVENTS_URL,discoverRbscMonthlyNoticeUrls,parseRbscMonthlyNotice
+  buildThailandMeetingRecord,parseRbscRacingCalendarPage,isRbscIncompleteResponse,THAILAND_EVENTS_URL,discoverRbscMonthlyNoticeUrls,parseRbscMonthlyNotice,parseRbscEventIndexNotices
 } from './thailand-rbsc-calendar-core.mjs';
 
 function arg(n,f=null){const p='--'+n+'=';const v=process.argv.find(x=>x.startsWith(p));return v?v.slice(p.length):f;}
@@ -53,13 +53,14 @@ if(sourceErrors.length||parseFailures.length){
     };
     let discovered=[];
     let indexUrl=THAILAND_EVENTS_URL;
+    let byMonth=new Map();
     try{
       const index=await getHtml(THAILAND_EVENTS_URL);
       indexUrl=index.url;
+      byMonth=parseRbscEventIndexNotices(index.html,{sourceUrl:index.url,monthKeys:[...monthKeys]});
       discovered=discoverRbscMonthlyNoticeUrls(index.html,{months:[...months],sourceUrl:index.url});
     }catch(e){sourceWarnings.push({stage:'rbsc_monthly_index',source_url:THAILAND_EVENTS_URL,error:String(e?.message??e)});}
     const urls=[...new Set([...monthKeys].flatMap(key=>reviewedNoticeUrls[key]??[]).concat(discovered))];
-    const byMonth=new Map();
     for(const url of urls){
       try{
         const page=await getHtml(url);
@@ -68,7 +69,7 @@ if(sourceErrors.length||parseFailures.length){
         if(!monthKeys.has(key)) continue;
         const previous=byMonth.get(key);
         const dates=rows.map(r=>r.date).join(',');
-        if(previous&&previous.dates!==dates) byMonth.set(key,{conflict:true});
+        if(previous&&(previous.conflict||previous.dates!==dates)) byMonth.set(key,{conflict:true});
         else if(!previous) byMonth.set(key,{dates,rows});
       }catch(e){sourceWarnings.push({stage:'rbsc_monthly_notice',source_url:url,error:String(e?.message??e)});}
     }
