@@ -1,0 +1,43 @@
+name: Calendar HRNZ independent source probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar-hrnz-independent-source-probe.yml'
+permissions:
+  contents: read
+jobs:
+  current-window:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Compare independently published official season PDFs without persistence
+        run: |
+          node --input-type=module <<'JS'
+          import {createHash} from 'node:crypto';
+          import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
+          import {HRNZ_FINAL_CALENDAR_URL} from './scripts/timetable/new-zealand-official-core.mjs';
+          const urls=[
+            ['HRNZ',HRNZ_FINAL_CALENDAR_URL],
+            ['TAB_NZ','https://cdn.sanity.io/files/3hv6m2p5/production/cc865691438d051ee262403455e707b66872c8ff.pdf']
+          ];
+          const results=[];
+          for(const [source,url] of urls){
+            try{
+              const res=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(30000),headers:{'user-agent':'Mozilla/5.0 (compatible; WhereHorsesRun/1.0; +https://whr.badjoke-lab.com/)','accept':'application/pdf'}});
+              if(!res.ok){results.push({source,url,http:res.status});continue;}
+              const bytes=new Uint8Array(await res.arrayBuffer());
+              if(String.fromCharCode(...bytes.slice(0,4))!=='%PDF')throw Error('not PDF');
+              const hash=createHash('sha256').update(bytes).digest('hex');
+              const doc=await getDocument({data:bytes,disableWorker:true}).promise;
+              const text=[];
+              for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n);const items=await page.getTextContent();text.push(items.items.map(i=>i.str??'').join(' '));}
+              results.push({source,url,http:res.status,sha256:hash,pages:doc.numPages,season_fingerprint:text.some(t=>/2026\/27\s*-\s*FINAL RACING CALENDAR\s*-\s*TAB NEW ZEALAND/i.test(t)),text_sha256:createHash('sha256').update(text.join('\n')).digest('hex')});
+            }catch(e){results.push({source,url,error:String(e.message)});}
+          }
+          console.log('HRNZ_OFFICIAL_DOCUMENT_PROBE '+JSON.stringify(results));
+          JS
