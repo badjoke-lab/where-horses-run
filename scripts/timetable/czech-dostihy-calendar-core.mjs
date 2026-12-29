@@ -30,6 +30,18 @@ export function extractCzechEventLinks(html,{sourceUrl=CZECH_CALENDAR_URL}={}){
   }
   return [...new Set(out)];
 }
+// Only an explicit year-specific statement on an official response is
+// publication-pending evidence. Zero links alone is not proof of no racing.
+export function classifyCzechEmptyCalendar(html,{start,end}){
+  const text=visibleText(html).normalize('NFC');
+  const pendingYears=[...new Set([...text.matchAll(/Dostihový\s+kalendář\s+(20\d{2})\s+zatím\s+není\s+zveřejněn\b/giu)].map(m=>Number(m[1])))];
+  const years=new Set();
+  for(let d=new Date(start+'T00:00:00Z');d<new Date(end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1)) years.add(d.getUTCFullYear());
+  const requestedYears=[...years];
+  const pending=requestedYears.filter(y=>pendingYears.includes(y));
+  const unresolved=requestedYears.filter(y=>!pendingYears.includes(y));
+  return {pending_years:pending,unresolved_years:unresolved,status:pending.length&&!unresolved.length?'pending_publication':'parse_error'};
+}
 export function parseCzechEventDetail(html,{sourceUrl}={}){
   if(typeof html!=='string'||!html.trim()) throw new Error('Czech event detail HTML must be non-empty');
   const text=visibleText(html);
