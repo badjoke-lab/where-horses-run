@@ -52,6 +52,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-package-lock --no-audit --no-fund
+      - name: Check separate official season programme (read only)
+        if: startsWith(github.head_ref, 'fix/qrec-season-programme-probe')
+        run: node scripts/timetable/probe-qrec-season-programme.mjs --live
+        continue-on-error: true
       - run: npm run validate:qatar-qrec
       - name: Exercise Qatar QREC production path
         run: |
